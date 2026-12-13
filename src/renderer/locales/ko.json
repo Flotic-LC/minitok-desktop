@@ -1,0 +1,35 @@
+{
+  "app": {
+    "title": "Minitok Desktop",
+    "loading": "워크스페이스 로딩 중"
+  },
+  "sidebar": {
+    "chat": "AI 채팅",
+    "search": "검색",
+    "editor": "탐색기",
+    "terminal": "터미널",
+    "extensions": "확장 프로그램",
+    "git": "소스 제어",
+    "goals": "목표",
+    "issues": "이슈",
+    "plugins": "플러그인",
+    "browser": "브라우저",
+    "archives": "보관함",
+    "team": "에이전트 팀",
+    "mobile": "모바일",
+    "discussions": "토론",
+    "settings": "설정"
+  },
+  "approval": {
+    "criticalTitle": "위험 작업 승인 필요",
+    "guardedTitle": "보호된 작업",
+    "approve": "승인",
+    "deny": "거부",
+    "alwaysAllow": "항상 허용"
+  },
+  "settings": {
+    "language": "언어",
+    "inference": "추론 제공자",
+    "model": "기본 모델"
+  }
+}

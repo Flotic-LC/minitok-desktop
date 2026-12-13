@@ -1,6 +1,7 @@
-import { app } from 'electron';
+import { app, ipcMain } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import { storeApiKey, retrieveApiKey, deleteApiKey } from './keychain.js';
 
 export type InferenceMode = 'byo' | 'local' | 'proxy';
 
@@ -144,4 +145,20 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
 export function getActiveProvider(): ProviderConfig {
   const s = getSettings();
   return s.inference.providers[s.inference.activeProviderId] ?? s.inference.providers.local ?? DEFAULTS.inference.providers.local;
+}
+
+export function registerKeychainIpc(): void {
+  ipcMain.handle('keychain:store', async (_e, providerId: string, apiKey: string) => {
+    if (typeof providerId !== 'string' || !providerId.trim()) throw new Error('providerId required');
+    if (typeof apiKey !== 'string') throw new Error('apiKey must be string');
+    return storeApiKey(providerId.trim(), apiKey);
+  });
+  ipcMain.handle('keychain:retrieve', async (_e, providerId: string) => {
+    if (typeof providerId !== 'string' || !providerId.trim()) return null;
+    return retrieveApiKey(providerId.trim());
+  });
+  ipcMain.handle('keychain:delete', async (_e, providerId: string) => {
+    if (typeof providerId !== 'string' || !providerId.trim()) return false;
+    return deleteApiKey(providerId.trim());
+  });
 }

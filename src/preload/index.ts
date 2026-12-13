@@ -39,6 +39,14 @@ const api = {
     }) =>
       ipcRenderer.invoke('settings:set', patch),
   },
+  keychain: {
+    store: (providerId: string, apiKey: string) =>
+      ipcRenderer.invoke('keychain:store', providerId, apiKey) as Promise<{ ok: boolean; method: 'keychain' | 'file' }>,
+    retrieve: (providerId: string) =>
+      ipcRenderer.invoke('keychain:retrieve', providerId) as Promise<string | null>,
+    delete: (providerId: string) =>
+      ipcRenderer.invoke('keychain:delete', providerId) as Promise<boolean>,
+  },
   quickNote: {
     get: () => ipcRenderer.invoke('quicknote:get') as Promise<string>,
     save: (text: string) => ipcRenderer.invoke('quicknote:save', text) as Promise<boolean>,

@@ -55,7 +55,7 @@ import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import ExcelJS from 'exceljs';
-import { getSettings, updateSettings } from './settings.js';
+import { getSettings, updateSettings, registerKeychainIpc } from './settings.js';
 import { TerminalManager } from './terminal/manager.js';
 import { registerPluginHostIpc } from './plugin-host.js';
 import { registerCollaborationIpc } from './collaboration/index.js';
@@ -909,6 +909,7 @@ app.whenReady().then(() => {
     callback(permission === 'media');
   });
   registerIpc();
+  registerKeychainIpc();
   registerChatIpc();
   registerSearchIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerAgentIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));

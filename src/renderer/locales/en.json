@@ -1,0 +1,35 @@
+{
+  "app": {
+    "title": "Minitok Desktop",
+    "loading": "Loading workspace"
+  },
+  "sidebar": {
+    "chat": "AI Chat",
+    "search": "Search",
+    "editor": "Explorer",
+    "terminal": "Terminal",
+    "extensions": "Extensions",
+    "git": "Source Control",
+    "goals": "Goals",
+    "issues": "Issues",
+    "plugins": "Plugins",
+    "browser": "Browser",
+    "archives": "Archives",
+    "team": "Agent Team",
+    "mobile": "Mobile",
+    "discussions": "Discussions",
+    "settings": "Settings"
+  },
+  "approval": {
+    "criticalTitle": "Critical Action Requires Approval",
+    "guardedTitle": "Guarded Action",
+    "approve": "Approve",
+    "deny": "Deny",
+    "alwaysAllow": "Always Allow"
+  },
+  "settings": {
+    "language": "Language",
+    "inference": "Inference Provider",
+    "model": "Default Model"
+  }
+}
