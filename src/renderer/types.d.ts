@@ -85,7 +85,7 @@ declare global {
       chat: {
         send: (req: ChatRequest) => Promise<{ messageId: string }>;
         stop: () => Promise<void>;
-        listModels: () => Promise<OllamaModelInfo[]>;
+        listModels: () => Promise<ModelInfo[]>;
         onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => () => void;
         onError: (cb: (err: { messageId: string; error: string }) => void) => () => void;
       };
@@ -664,7 +664,7 @@ declare global {
     error?: string;
   }
 
-  interface OllamaModelInfo {
+  interface ModelInfo {
     name: string;
     size: number;
     modified_at: string;

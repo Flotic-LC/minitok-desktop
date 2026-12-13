@@ -4,7 +4,7 @@ import { FolderOpen, Save, Trash2, Plus, Play } from 'lucide-react';
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [envOverride, setEnvOverride] = useState<string | null>(null);
-  const [models, setModels] = useState<OllamaModelInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>([]);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceState | null>(null);
   const [status, setStatus] = useState('');

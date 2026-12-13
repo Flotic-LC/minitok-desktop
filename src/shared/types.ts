@@ -17,7 +17,7 @@ export interface ChatRequest {
   system?: string;
 }
 
-export interface OllamaModelInfo {
+export interface ModelInfo {
   name: string;
   size: number;
   modified_at: string;

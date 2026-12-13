@@ -1,5 +1,5 @@
 import { ipcMain, BrowserWindow } from 'electron';
-import type { ChatRequest, OllamaModelInfo } from '../shared/types.js';
+import type { ChatRequest, ModelInfo } from '../shared/types.js';
 import { getActiveProvider } from './settings.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
 import { streamChatCompletions } from './inference/provider.js';
@@ -12,7 +12,7 @@ function getMainWindow(): BrowserWindow | null {
 }
 
 export function registerChatIpc(): void {
-  ipcMain.handle('chat:list-models', async (): Promise<OllamaModelInfo[]> => {
+  ipcMain.handle('chat:list-models', async (): Promise<ModelInfo[]> => {
     const provider = getActiveProvider();
     if (provider.mode !== 'local') return [];
     try {

@@ -37,7 +37,7 @@ export function ChatPanel() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [agentBlocks, setAgentBlocks] = useState<AgentBlock[]>([]);
   const [input, setInput] = useState('');
-  const [models, setModels] = useState<OllamaModelInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>([]);
   const [model, setModel] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [allowWrite, setAllowWrite] = useState(false);
