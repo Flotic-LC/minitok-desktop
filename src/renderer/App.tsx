@@ -34,6 +34,11 @@ export function App() {
 
   useEffect(() => {
     void window.minitok.app.getVersion().then(setVersion).catch(() => {});
+    const splash = document.getElementById('mt-splash');
+    if (splash) {
+      splash.setAttribute('data-hidden', 'true');
+      setTimeout(() => splash.remove(), 160);
+    }
   }, []);
 
   return (
