@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { Workbench } from './components/Workbench';
 import './i18n';
 import '@fontsource/pretendard/400.css';
 import '@fontsource/pretendard/500.css';
@@ -13,6 +13,6 @@ const container = document.getElementById('root');
 if (!container) throw new Error('root element not found');
 createRoot(container).render(
   <React.StrictMode>
-    <App />
+    <Workbench />
   </React.StrictMode>,
 );

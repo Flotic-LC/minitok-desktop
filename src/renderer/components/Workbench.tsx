@@ -83,6 +83,14 @@ export function Workbench() {
     return () => window.removeEventListener('minitok:settings-changed', handler);
   }, []);
 
+  useEffect(() => {
+    const splash = document.getElementById('mt-splash');
+    if (splash) {
+      splash.setAttribute('data-hidden', 'true');
+      setTimeout(() => splash.remove(), 160);
+    }
+  }, []);
+
   const finishOnboarding = () => {
     setOnboardingOpen(false);
     void window.minitok.settings.set({ onboardingCompleted: true }).catch(() => {});

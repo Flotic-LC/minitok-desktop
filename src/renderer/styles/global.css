@@ -154,7 +154,8 @@ input {
   padding: 0;
 }
 .activity-btn:hover { background: var(--bg-elev-2); color: var(--text-1); }
-.activity-btn:active { transform: scale(0.92); }
+/* (0,3,0): must outrank generic button:active:not(:disabled) (0,2,1) */
+.workbench-activity-bar .activity-btn:active { transform: scale(0.92); }
 .activity-btn.active {
   background: color-mix(in srgb, var(--tint-blue) 15%, transparent);
   color: var(--tint-blue);
