@@ -18,6 +18,11 @@
   --color-text-tertiary: var(--mt-color-text-tertiary);
   --animate-fade-in: fadeIn var(--mt-animation-duration) ease-out;
   --animate-slide-up: slideUp var(--mt-animation-duration) ease-out;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-decel: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --duration-micro: 80ms;
+  --duration-short: 140ms;
+  --duration-medium: 200ms;
 }
 
 :root {

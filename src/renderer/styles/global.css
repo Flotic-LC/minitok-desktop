@@ -145,12 +145,21 @@ input {
   border: none;
   color: var(--text-3);
   cursor: pointer;
-  transition: all 120ms ease;
+  transition: background var(--duration-short) var(--ease-decel),
+              color var(--duration-short) var(--ease-decel),
+              transform var(--duration-micro) var(--ease-spring);
   border-left: 2px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-md);
+  margin: 2px 4px;
   padding: 0;
 }
 .activity-btn:hover { background: var(--bg-elev-2); color: var(--text-1); }
+.activity-btn:active { transform: scale(0.92); }
+.activity-btn.active {
+  background: color-mix(in srgb, var(--tint-blue) 15%, transparent);
+  color: var(--tint-blue);
+  border-left-color: var(--tint-blue);
+}
 
 .activity-spacer { flex: 1; }
 
@@ -353,12 +362,17 @@ input {
 
 .chat-msg {
   max-width: 85%;
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
+  padding: 9px 14px;
+  border-radius: var(--r-lg);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
+  animation: msg-in var(--duration-medium) var(--ease-decel);
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .chat-msg--user {
@@ -644,10 +658,16 @@ input {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  background: #0e0e0e;
+  padding: 16px;
+  background: var(--bg-elev-1);
   border: 1px solid var(--separator);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-lg);
+  transition: border-color var(--duration-short) var(--ease-decel),
+              box-shadow var(--duration-short) var(--ease-decel);
+}
+.settings-section:hover {
+  border-color: color-mix(in srgb, var(--separator) 80%, var(--tint-blue));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .settings-heading {
