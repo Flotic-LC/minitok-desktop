@@ -2,6 +2,7 @@ import { app, ipcMain } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { Cron } from 'croner';
 import type { Goal, GoalStatus } from '../shared/types.js';
 
 const MAX_GOALS = 200;
@@ -118,7 +119,64 @@ export function goalStore(): GoalStore {
   return defaultStore;
 }
 
-export function registerGoalsIpc(): void {
+interface ScheduledGoal {
+  job: Cron;
+  expression: string;
+}
+
+const scheduledGoals = new Map<string, ScheduledGoal>();
+
+export function scheduleGoal(
+  id: string,
+  expression: string,
+  onTick: (goalId: string) => void,
+): { ok: boolean; error?: string; nextRunAt?: number | null } {
+  const goal = goalStore().get(id);
+  if (!goal) return { ok: false, error: 'Unknown goal' };
+  try {
+    unscheduleGoal(id);
+    const job = new Cron(expression, { maxRuns: Infinity }, () => {
+      if (goalStore().get(id)?.status !== 'active') {
+        unscheduleGoal(id);
+        return;
+      }
+      goalStore().markRun(id);
+      onTick(id);
+    });
+    scheduledGoals.set(id, { job, expression });
+    return { ok: true, nextRunAt: job.nextRun()?.getTime() ?? null };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export function unscheduleGoal(id: string): boolean {
+  const entry = scheduledGoals.get(id);
+  if (!entry) return false;
+  entry.job.stop();
+  scheduledGoals.delete(id);
+  return true;
+}
+
+export function listScheduledGoals(): Array<{ id: string; expression: string; nextRunAt: number | null }> {
+  return [...scheduledGoals.entries()].map(([id, entry]) => ({
+    id,
+    expression: entry.expression,
+    nextRunAt: entry.job.nextRun()?.getTime() ?? null,
+  }));
+}
+
+export function stopAllSchedules(): void {
+  for (const entry of scheduledGoals.values()) entry.job.stop();
+  scheduledGoals.clear();
+}
+
+export function registerGoalsIpc(onScheduledRun?: (goalId: string) => void): void {
+  ipcMain.handle('goals:schedule', (_e, id: string, expression: string) =>
+    scheduleGoal(String(id), String(expression), onScheduledRun ?? (() => {})),
+  );
+  ipcMain.handle('goals:unschedule', (_e, id: string) => unscheduleGoal(String(id)));
+  ipcMain.handle('goals:schedules', () => listScheduledGoals());
   ipcMain.handle('goals:list', () => goalStore().list());
   ipcMain.handle('goals:save', (_e, input: { id?: string; title?: string; description?: string; status?: GoalStatus }) => {
     const store = goalStore();

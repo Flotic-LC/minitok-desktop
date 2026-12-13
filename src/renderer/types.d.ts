@@ -160,6 +160,9 @@ declare global {
         save: (input: { id?: string; title?: string; description?: string; status?: GoalStatus }) => Promise<Goal | null>;
         remove: (id: string) => Promise<boolean>;
         markRun: (id: string) => Promise<Goal | null>;
+        schedule: (id: string, expression: string) => Promise<{ ok: boolean; error?: string; nextRunAt?: number | null }>;
+        unschedule: (id: string) => Promise<boolean>;
+        schedules: () => Promise<Array<{ id: string; expression: string; nextRunAt: number | null }>>;
       };
       issues: {
         list: (filter?: { status?: IssueStatus; label?: string; query?: string }) => Promise<Issue[]>;

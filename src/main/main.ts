@@ -42,7 +42,7 @@ import { docKindOf, readDocFile, registerDocsIpc } from './docs.js';
 import { applyHunk, getHunks, registerHunksIpc } from './hunks.js';
 import { registerSttIpc, transcribeBuffer } from './stt.js';
 import http from 'node:http';
-import { GoalStore, registerGoalsIpc } from './goals.js';
+import { GoalStore, registerGoalsIpc, stopAllSchedules } from './goals.js';
 import { AgentHistoryStore, registerAgentHistoryIpc } from './agent-history.js';
 import { IssueStore, registerIssuesIpc } from './issues.js';
 import { applyPluginHooks, PluginStore, registerPluginsIpc, runPluginCommand } from './plugins.js';
@@ -1021,5 +1021,6 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('before-quit', () => {
+  stopAllSchedules();
   terminalManager.killAll();
 });

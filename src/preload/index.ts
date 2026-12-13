@@ -220,6 +220,11 @@ const api = {
       ipcRenderer.invoke('goals:save', input),
     remove: (id: string) => ipcRenderer.invoke('goals:remove', id) as Promise<boolean>,
     markRun: (id: string) => ipcRenderer.invoke('goals:mark-run', id),
+    schedule: (id: string, expression: string) =>
+      ipcRenderer.invoke('goals:schedule', id, expression) as Promise<{ ok: boolean; error?: string; nextRunAt?: number | null }>,
+    unschedule: (id: string) => ipcRenderer.invoke('goals:unschedule', id) as Promise<boolean>,
+    schedules: () =>
+      ipcRenderer.invoke('goals:schedules') as Promise<Array<{ id: string; expression: string; nextRunAt: number | null }>>,
   },
   issues: {
     list: (filter?: { status?: 'open' | 'closed'; label?: string; query?: string }) =>
