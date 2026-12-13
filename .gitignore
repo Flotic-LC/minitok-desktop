@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+release6/
+*.log
+test-results/
+test-screenshots/
+
+# Code signing material — never commit private keys
+build/*.pfx
+build/*.cer
+build/*.p12
+build/*.key
+.env
+*.env.local

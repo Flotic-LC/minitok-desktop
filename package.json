@@ -95,7 +95,7 @@
     "productName": "Minitok Desktop",
     "icon": "build/icon.png",
     "directories": {
-      "output": "release6",
+      "output": "release",
       "buildResources": "build"
     },
     "files": [
@@ -109,7 +109,9 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "signAndEditExecutable": true,
+      "verifyUpdateCodeSignature": false
     },
     "mac": {
       "target": [
