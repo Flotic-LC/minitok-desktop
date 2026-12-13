@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2 } from 'lucide-react';
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
@@ -54,6 +55,21 @@ export function ChatPanel() {
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const recorderRef = useRef<RecordingHandle | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const chatItems = mode === 'chat' ? messages : agentBlocks;
+  const virtualizer = useVirtualizer({
+    count: chatItems.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => 80,
+    overscan: 5,
+  });
+
+  useEffect(() => {
+    if (chatItems.length > 0) {
+      virtualizer.scrollToIndex(chatItems.length - 1, { align: 'end' });
+    }
+  }, [chatItems.length, streaming]);
 
   useEffect(() => () => { recorderRef.current?.cancel(); }, []);
 
@@ -384,53 +400,54 @@ export function ChatPanel() {
         </div>
       </div>
 
-      <div className="chat-messages">
-        {mode === 'chat' ? (
-          <>
-            {messages.length === 0 && (
-              <div className="chat-empty">
-                {models.length === 0
-                  ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
-                  : '메시지를 보내 대화를 시작하세요.'}
-              </div>
-            )}
-            {messages.map(m => (
-              <div key={m.id} className={`chat-msg chat-msg--${m.role}`}>
-                <div className="chat-msg-role">{m.role === 'user' ? 'You' : 'AI'}</div>
-                <div className="chat-msg-content">{m.content || (streaming ? '▌' : '')}</div>
-              </div>
-            ))}
-          </>
+      <div className="chat-messages" ref={scrollContainerRef}>
+        {chatItems.length === 0 ? (
+          <div className="chat-empty">
+            {models.length === 0
+              ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
+              : mode === 'chat' ? '메시지를 보내 대화를 시작하세요.' : 'Agent 모드: 작업을 설명하면 파일 탐색·검색·편집·명령 실행을 스스로 수행합니다.'}
+          </div>
         ) : (
-          <>
-            {agentBlocks.length === 0 && (
-              <div className="chat-empty">
-                {models.length === 0
-                  ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
-                  : 'Agent 모드: 작업을 설명하면 파일 탐색·검색·편집·명령 실행을 스스로 수행합니다.'}
-              </div>
-            )}
-            {agentBlocks.map(b => b.type === 'tool' ? (
-              <div key={b.id} className={`agent-tool ${b.running ? 'running' : b.ok ? 'ok' : 'fail'}`}>
-                <div className="agent-tool-head">
-                  <Wrench size={12} />
-                  <span className="agent-tool-name">{b.tool}</span>
-                  <span className="agent-tool-status">{b.running ? 'running…' : b.ok ? 'done' : 'failed'}</span>
+          <div style={{ height: `${virtualizer.getTotalSize()}px`, width: '100%', position: 'relative' }}>
+            {virtualizer.getVirtualItems().map((virtualRow) => {
+              const item = chatItems[virtualRow.index];
+              return (
+                <div
+                  key={item.id}
+                  data-index={virtualRow.index}
+                  ref={virtualizer.measureElement}
+                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${virtualRow.start}px)` }}
+                >
+                  {mode === 'chat' ? (
+                    <div className={`chat-msg chat-msg--${(item as ChatMessage).role}`}>
+                      <div className="chat-msg-role">{(item as ChatMessage).role === 'user' ? 'You' : 'AI'}</div>
+                      <div className="chat-msg-content">{(item as ChatMessage).content || (streaming ? '▌' : '')}</div>
+                    </div>
+                  ) : (
+                    (item as AgentBlock).type === 'tool' ? (
+                      <div className={`agent-tool ${(item as AgentBlock).running ? 'running' : (item as AgentBlock).ok ? 'ok' : 'fail'}`}>
+                        <div className="agent-tool-head">
+                          <Wrench size={12} />
+                          <span className="agent-tool-name">{(item as AgentBlock).tool}</span>
+                          <span className="agent-tool-status">{(item as AgentBlock).running ? 'running…' : (item as AgentBlock).ok ? 'done' : 'failed'}</span>
+                        </div>
+                        {(item as AgentBlock).args && (item as AgentBlock).args !== '{}' && <div className="agent-tool-args">{(item as AgentBlock).args}</div>}
+                        {(item as AgentBlock).result && <pre className="agent-tool-result">{(item as AgentBlock).result}</pre>}
+                      </div>
+                    ) : (
+                      <div className={`chat-msg chat-msg--${(item as AgentBlock).type === 'user' ? 'user' : 'assistant'}`}>
+                        <div className="chat-msg-role">{(item as AgentBlock).type === 'user' ? 'You' : 'Agent'}</div>
+                        <div className="chat-msg-content">
+                          {(item as AgentBlock).text || (streaming && item.id === activeTextIdRef.current ? '▌' : '')}
+                        </div>
+                      </div>
+                    )
+                  )}
                 </div>
-                {b.args && b.args !== '{}' && <div className="agent-tool-args">{b.args}</div>}
-                {b.result && <pre className="agent-tool-result">{b.result}</pre>}
-              </div>
-            ) : (
-              <div key={b.id} className={`chat-msg chat-msg--${b.type === 'user' ? 'user' : 'assistant'}`}>
-                <div className="chat-msg-role">{b.type === 'user' ? 'You' : 'Agent'}</div>
-                <div className="chat-msg-content">
-                  {b.text || (streaming && b.id === activeTextIdRef.current ? '▌' : '')}
-                </div>
-              </div>
-            ))}
-          </>
+              );
+            })}
+          </div>
         )}
-        <div ref={bottomRef} />
       </div>
 
       <div className="chat-input-wrap">
