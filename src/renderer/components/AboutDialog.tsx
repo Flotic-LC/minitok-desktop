@@ -24,7 +24,7 @@ export function AboutDialog({ open, onClose }: Props) {
         <div className="about-icon">
           <svg viewBox="0 0 24 24"><path d="M8.5 7 4 12l4.5 5"/><path d="M15.5 7 20 12l-4.5 5"/><path d="M13.2 5.5 10.8 18.5"/></svg>
         </div>
-        <div className="about-name">Minitok Desktop</div>
+        <div className="about-name">minitok</div>
         <div className="about-version">Version {version || '0.1.0'}</div>
         <p className="about-desc">AI coding workbench for your local workspace.</p>
         <button className="primary about-close" onClick={onClose}>Done</button>

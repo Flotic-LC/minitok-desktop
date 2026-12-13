@@ -98,7 +98,7 @@ export class MobileServer {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         ok: true,
-        app: 'Minitok Desktop',
+        app: 'minitok',
         version: app.getVersion?.() ?? '',
         workspace: ctx.active,
         roots: ctx.roots,
@@ -115,7 +115,7 @@ export class MobileServer {
       }
       const ctx = this.getContext();
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minitok Mobile</title><body style="font-family:-apple-system,system-ui;background:#0b0b0b;color:#ddd;padding:24px;line-height:1.5"><h2 style="color:#0a84ff">Minitok Desktop</h2><p><b>Active workspace</b><br>${escapeHtml(ctx.active ?? '(none)')}</p><p><b>Roots</b><br>${ctx.roots.map((r) => escapeHtml(r)).join('<br>') || '(none)'}</p><pre id="s" style="background:#111;padding:12px;border-radius:8px;overflow:auto;font-size:11px"></pre><script>const t=${JSON.stringify(this.token)};const load=async()=>{try{const r=await fetch('/api/status?token='+t);document.getElementById('s').textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.getElementById('s').textContent=String(e)}};load();setInterval(load,5000);</script></body>`);
+      res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minitok Mobile</title><body style="font-family:-apple-system,system-ui;background:#0b0b0b;color:#ddd;padding:24px;line-height:1.5"><h2 style="color:#0a84ff">minitok</h2><p><b>Active workspace</b><br>${escapeHtml(ctx.active ?? '(none)')}</p><p><b>Roots</b><br>${ctx.roots.map((r) => escapeHtml(r)).join('<br>') || '(none)'}</p><pre id="s" style="background:#111;padding:12px;border-radius:8px;overflow:auto;font-size:11px"></pre><script>const t=${JSON.stringify(this.token)};const load=async()=>{try{const r=await fetch('/api/status?token='+t);document.getElementById('s').textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.getElementById('s').textContent=String(e)}};load();setInterval(load,5000);</script></body>`);
       return;
     }
 

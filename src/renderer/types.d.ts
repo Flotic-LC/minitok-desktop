@@ -29,6 +29,7 @@ declare global {
         set: (patch: {
           ollamaUrl?: string;
           defaultModel?: string;
+          inference?: AppSettings['inference'];
           sttUrl?: string;
           sttModel?: string;
           sttLanguage?: string;

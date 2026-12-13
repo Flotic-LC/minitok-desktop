@@ -92,7 +92,7 @@
   },
   "build": {
     "appId": "com.minitok.desktop",
-    "productName": "Minitok Desktop",
+    "productName": "minitok",
     "icon": "build/icon.png",
     "directories": {
       "output": "release",

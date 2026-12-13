@@ -32,12 +32,13 @@ export function BrowserPanel() {
 
   useEffect(() => {
     const handler = (_e: unknown, s: BrowserState) => setState(s);
-    const ipcRenderer = (window as Record<string, unknown>).__electron_ipc as
+    const ipcRenderer = (window as unknown as Record<string, unknown>).__electron_ipc as
       | { on: (ch: string, cb: (...args: unknown[]) => void) => void; removeListener: (ch: string, cb: (...args: unknown[]) => void) => void }
       | undefined;
     if (ipcRenderer && typeof ipcRenderer.on === 'function') {
-      ipcRenderer.on('browser:state', handler);
-      return () => ipcRenderer.removeListener('browser:state', handler);
+      const wrapped = (...args: unknown[]) => handler(args[0], args[1] as BrowserState);
+      ipcRenderer.on('browser:state', wrapped);
+      return () => ipcRenderer.removeListener('browser:state', wrapped);
     }
   }, []);
 
@@ -52,15 +53,15 @@ export function BrowserPanel() {
   }, [urlInput]);
 
   const goBack = useCallback(() => {
-    void (window.minitok as Record<string, unknown>)?.browser?.back?.();
+    void window.minitok?.inAppBrowser?.back?.();
   }, []);
 
   const goForward = useCallback(() => {
-    void (window.minitok as Record<string, unknown>)?.browser?.forward?.();
+    void window.minitok?.inAppBrowser?.forward?.();
   }, []);
 
   const reload = useCallback(() => {
-    void (window.minitok as Record<string, unknown>)?.browser?.reload?.();
+    void window.minitok?.inAppBrowser?.reload?.();
   }, []);
 
   return (

@@ -704,7 +704,7 @@ function systemPrompt(roots: string[], active: string | null, skills: SkillSumma
     ? skills.map((s) => `- ${s.id}: ${s.description || s.name}`).join('\n')
     : '- (none installed)';
   return [
-    'You are Minitok Agent, a local coding agent inside the Minitok Desktop workbench.',
+    'You are Minitok Agent, a local coding agent inside the minitok workbench.',
     `Active workspace root: ${active ?? '(none)'}`,
     `Workspace roots:\n${rootList}`,
     `Available skills (call read_skill with the id when a skill matches the task):\n${skillList}`,

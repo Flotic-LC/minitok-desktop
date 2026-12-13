@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Minitok Desktop.
+All notable changes to minitok.
 
 ## [0.1.0] - 2026-12-13
 

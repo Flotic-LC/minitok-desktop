@@ -185,7 +185,7 @@ function createWindow(): void {
   const iconFile = appIconPath();
   mainWindow = new BrowserWindow({
     width: 1400, height: 900, minWidth: 960, minHeight: 640,
-    title: 'Minitok Desktop', backgroundColor: '#0a0a0a', autoHideMenuBar: true,
+    title: 'minitok', backgroundColor: '#0a0a0a', autoHideMenuBar: true,
     frame: false,
     icon: fs.existsSync(iconFile) ? iconFile : undefined,
     webPreferences: {
@@ -233,7 +233,7 @@ function createTray(): void {
     icon = nativeImage.createEmpty();
   }
   tray = new Tray(icon);
-  tray.setToolTip('Minitok Desktop');
+  tray.setToolTip('minitok');
   const menu = Menu.buildFromTemplate([
     { label: 'Show', click: () => mainWindow?.show() },
     { label: 'New Window', click: () => createWindow() },

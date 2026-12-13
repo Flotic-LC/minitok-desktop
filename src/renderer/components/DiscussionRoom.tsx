@@ -45,7 +45,7 @@ export function DiscussionRoom() {
   useEffect(() => {
     void window.minitok?.discussions?.list?.().then((threads) => {
       setSessions(
-        threads.map((t: Record<string, unknown>) => ({
+        threads.map((t) => ({
           id: String(t.id ?? ''),
           topic: String(t.title ?? ''),
           state: String(t.status ?? 'open'),
@@ -58,8 +58,8 @@ export function DiscussionRoom() {
   useEffect(() => {
     if (!activeSession) return;
     void window.minitok?.discussions?.get?.(activeSession).then((data) => {
-      if (data && Array.isArray((data as Record<string, unknown>).messages)) {
-        setMessages((data as Record<string, unknown>).messages as Message[]);
+      if (data && Array.isArray(data.messages)) {
+        setMessages(data.messages as unknown as Message[]);
       }
     }).catch(() => {});
   }, [activeSession]);
@@ -77,7 +77,7 @@ export function DiscussionRoom() {
       body: inputText.trim(),
     }).catch(() => null);
     if (result) {
-      setMessages((prev) => [...prev, result as Message]);
+      setMessages((prev) => [...prev, result as unknown as Message]);
       setInputText('');
       setReplyTo(null);
     }
@@ -89,10 +89,10 @@ export function DiscussionRoom() {
     const thread = await window.minitok?.discussions?.create?.({ title: topic, author: 'you' }).catch(() => null);
     if (thread) {
       setSessions((prev) => [
-        { id: String((thread as Record<string, unknown>).id), topic, state: 'open', participants: ['you'] },
+        { id: String(thread.id), topic, state: 'open', participants: ['you'] },
         ...prev,
       ]);
-      setActiveSession(String((thread as Record<string, unknown>).id));
+      setActiveSession(String(thread.id));
     }
   }, []);
 

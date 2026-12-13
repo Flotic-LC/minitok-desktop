@@ -1,4 +1,4 @@
-# Minitok Desktop
+# minitok
 
 Qoder-style AI development workbench for desktop. Open-source, fully local, and free.
 

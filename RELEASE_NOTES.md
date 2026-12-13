@@ -1,4 +1,4 @@
-# Minitok Desktop v0.1.0
+# minitok v0.1.0
 
 **First public release** — A free, local-first AI development workbench inspired by Qoder.
 
@@ -34,7 +34,7 @@ Start a local server and view workspace status on your phone. Token-gated for se
 
 ## Installation
 
-1. Download `Minitok Desktop Setup 0.1.0.exe`
+1. Download `minitok Setup 0.1.0.exe`
 2. Run the installer (NSIS one-click)
 3. Launch from Start Menu or Desktop shortcut
 
@@ -42,7 +42,7 @@ Start a local server and view workspace status on your phone. Token-gated for se
 
 | File | SHA-256 |
 |------|---------|
-| `Minitok Desktop Setup 0.1.0.exe` | `1a283b0a8ee0f6d4898f5d0fb73af458d0c761777b881832d5ea9b9b6eb908df` |
+| `minitok Setup 0.1.0.exe` | `1a283b0a8ee0f6d4898f5d0fb73af458d0c761777b881832d5ea9b9b6eb908df` |
 
 ## Requirements
 
@@ -61,7 +61,7 @@ Start a local server and view workspace status on your phone. Token-gated for se
 
 ```
 SHA256: c3987951a7c8370863f3cc30a15551f00a383d7c1b2ce3e25a282facc965a3f2
-File:   Minitok Desktop Setup 0.1.0.exe
+File:   minitok Setup 0.1.0.exe
 Size:   131 MB
 ```
 

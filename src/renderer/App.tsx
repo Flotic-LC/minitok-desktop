@@ -17,7 +17,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.08, duration: 0.2, ease: 'easeOut' },
+    transition: { delay: i * 0.08, duration: 0.2, ease: 'easeOut' as const },
   }),
 };
 
@@ -44,15 +44,7 @@ export function App() {
   return (
     <div className="flex h-screen flex-col bg-bg-surface text-text-primary">
       <DynamicIsland />
-      <header className="flex items-center justify-between border-b border-separator px-6 py-3">
-        <motion.h1
-          className="text-lg font-semibold"
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          Minitok Desktop
-        </motion.h1>
+      <header className="flex items-center justify-end gap-3 border-b border-separator px-6 py-3">
         <div className="flex items-center gap-3">
           <Input
             placeholder="Search..."

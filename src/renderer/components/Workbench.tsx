@@ -166,11 +166,7 @@ export function Workbench() {
   return (
     <div className="workbench">
       {uiPrefs.dynamicIsland && (
-        <DynamicIsland
-          view={view}
-          onNavigate={(v) => go(v as ViewId)}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
+        <DynamicIsland />
       )}
       {uiPrefs.desktopPet && <DesktopPet />}
       <div className="workbench-activity-bar">
