@@ -1,10 +1,12 @@
 import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let app: ElectronApplication;
 
 test.beforeAll(async () => {
-  const mainJs = path.join(__dirname, '..', '..', 'dist', 'main', 'index.js');
+  const mainJs = path.join(__dirname, '..', '..', 'dist', 'main', 'boot.js');
   app = await electron.launch({ args: [mainJs] });
 });
 

@@ -1,13 +1,15 @@
 import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let app: ElectronApplication;
 const outDir = path.join(__dirname, '..', '..', 'test-screenshots');
 
 test.beforeAll(async () => {
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
-  const mainJs = path.join(__dirname, '..', '..', 'dist', 'main', 'index.js');
+  const mainJs = path.join(__dirname, '..', '..', 'dist', 'main', 'boot.js');
   app = await electron.launch({ args: [mainJs] });
 });
 
