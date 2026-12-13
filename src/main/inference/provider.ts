@@ -1,5 +1,4 @@
 import { ProxyAgent, fetch as undiciFetch } from 'undici';
-import { SocksProxyAgent } from 'socks';
 
 export type InferenceMode = 'byo' | 'local' | 'proxy';
 
@@ -50,14 +49,9 @@ function getFetchFn(provider: ProviderConfig): typeof fetch {
   const proxyUrl = provider.proxyUrl || process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.ALL_PROXY;
   if (!proxyUrl) return fetch;
   try {
-    if (/^socks[45]?:\/\//i.test(proxyUrl)) {
-      const agent = new SocksProxyAgent(proxyUrl);
-      return ((url: string | URL | Request, init?: RequestInit) =>
-        undiciFetch(url as string, { ...init, dispatcher: agent as any })) as typeof fetch;
-    }
     const agent = new ProxyAgent(proxyUrl);
     return ((url: string | URL | Request, init?: RequestInit) =>
-      undiciFetch(url as string, { ...init, dispatcher: agent })) as typeof fetch;
+      undiciFetch(url as string, { ...init, dispatcher: agent } as any)) as typeof fetch;
   } catch {
     return fetch;
   }
