@@ -22,8 +22,7 @@ import { DynamicIsland } from './DynamicIsland';
 import { DesktopPet } from './DesktopPet';
 import { OnboardingOverlay } from './OnboardingOverlay';
 import { CompanionActivity } from './CompanionActivity';
-import { OnboardingOverlay } from './OnboardingOverlay';
-import { CompanionActivity } from './CompanionActivity';
+import { ApprovalGateDialog } from './ApprovalGateDialog';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
 import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle } from 'lucide-react';
@@ -256,6 +255,7 @@ export function Workbench() {
       />
       {onboardingOpen && <OnboardingOverlay onDone={finishOnboarding} />}
       {uiPrefs.companionActivity && <CompanionActivity view={view} />}
+      <ApprovalGateDialog />
     </div>
   );
 }

@@ -79,7 +79,9 @@ declare global {
       agent: {
         run: (req: AgentRunRequest) => Promise<{ runId: string }>;
         stop: (runId?: string) => Promise<void>;
+        approve: (gateId: string, decision: 'approve' | 'deny' | 'always') => Promise<{ ok: boolean; error?: string }>;
         onEvent: (cb: (ev: AgentToolEvent) => void) => () => void;
+        onApprovalRequest: (cb: (req: { runId: string; gateId: string; tool: string; args: string; level: string; reason: string }) => void) => () => void;
       };
       agentHistory: {
         get: () => Promise<AgentHistoryMessage[]>;

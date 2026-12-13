@@ -105,10 +105,17 @@ const api = {
   agent: {
     run: (req: unknown) => ipcRenderer.invoke('agent:run', req) as Promise<{ runId: string }>,
     stop: (runId?: string) => ipcRenderer.invoke('agent:stop', runId) as Promise<void>,
+    approve: (gateId: string, decision: 'approve' | 'deny' | 'always') =>
+      ipcRenderer.invoke('agent:approval-response', gateId, decision) as Promise<{ ok: boolean; error?: string }>,
     onEvent: (cb: (ev: unknown) => void) => {
       const listener = (_e: unknown, ev: unknown) => cb(ev);
       ipcRenderer.on('agent:event', listener);
       return () => ipcRenderer.removeListener('agent:event', listener);
+    },
+    onApprovalRequest: (cb: (req: { runId: string; gateId: string; tool: string; args: string; level: string; reason: string }) => void) => {
+      const listener = (_e: unknown, req: { runId: string; gateId: string; tool: string; args: string; level: string; reason: string }) => cb(req);
+      ipcRenderer.on('agent:approval-request', listener);
+      return () => ipcRenderer.removeListener('agent:approval-request', listener);
     },
   },
   agentHistory: {

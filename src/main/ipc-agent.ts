@@ -11,7 +11,43 @@ import { createCheckpoint } from './checkpoint.js';
 import { hookStore, runHooks } from './hooks.js';
 import { pluginSkillDirs } from './plugins.js';
 import { normalizeBrowserUrl } from './browser.js';
+import { classifyTool, requiresApproval } from './policy.js';
+import { analyzeFailure } from './failure-analysis.js';
 import type { AgentRunRequest, AgentToolEvent, AgentToolResult, SkillSummary } from '../shared/types.js';
+
+interface PendingApproval {
+  resolve: (decision: 'approve' | 'deny' | 'always') => void;
+  tool: string;
+}
+const pendingApprovals = new Map<string, PendingApproval>();
+
+function requestApproval(
+  win: BrowserWindow,
+  runId: string,
+  gateId: string,
+  tool: string,
+  args: Record<string, unknown>,
+  level: string,
+  reason: string,
+  signal: AbortSignal,
+): Promise<'approve' | 'deny' | 'always'> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (decision: 'approve' | 'deny' | 'always') => {
+      if (settled) return;
+      settled = true;
+      pendingApprovals.delete(gateId);
+      signal.removeEventListener('abort', onAbort);
+      resolve(decision);
+    };
+    const onAbort = () => finish('deny');
+    pendingApprovals.set(gateId, { resolve: finish, tool });
+    signal.addEventListener('abort', onAbort, { once: true });
+    win.webContents.send('agent:approval-request', {
+      runId, gateId, tool, args: capText(JSON.stringify(args), 2000), level, reason,
+    });
+  });
+}
 
 interface ToolContext {
   roots: string[];
@@ -862,6 +898,20 @@ async function runAgentLoop(
           }
         }
         send({ type: 'tool-start', tool: name, args: capText(JSON.stringify(args), 1000), round });
+        const policy = classifyTool(name, args);
+        if (requiresApproval(policy.level, ctx.allowWrite)) {
+          const gateId = `${runId}-${round}-${name}-${Date.now()}`;
+          send({ type: 'tool-start', tool: 'approval-gate', args: JSON.stringify({ gateId, level: policy.level, reason: policy.reason }), round });
+          const decision = await requestApproval(win, runId, gateId, name, args, policy.level, policy.reason, controller.signal);
+          if (decision === 'deny') {
+            send({ type: 'tool-result', tool: name, ok: false, result: 'Denied by user approval gate.', round });
+            messages.push({ role: 'tool', tool_name: name, content: 'User denied this tool execution.' });
+            continue;
+          }
+          if (decision === 'always') {
+            ctx.allowWrite = true;
+          }
+        }
         const pre = await runHooks(hookStore(), 'tool-before', { runId, tool: name, args, workspace: ws.active }, hookCwd);
         let result: AgentToolResult;
         if (pre.blocked) {
@@ -872,6 +922,12 @@ async function runAgentLoop(
           result = { ok: false, output: `Blocked by hook.\n${reason}` };
         } else {
           result = await executeAgentTool(name, args, ctx);
+        }
+        if (!result.ok && result.output) {
+          const failure = analyzeFailure(name, result.output, checkpointed);
+          if (failure.action !== 'manual') {
+            result = { ...result, output: `${result.output}\n\n[Failure Analysis] ${failure.summary} (action: ${failure.action})` };
+          }
         }
         send({ type: 'tool-result', tool: name, ok: result.ok, result: capText(result.output, 4000), round });
         messages.push({ role: 'tool', tool_name: name, content: capText(result.output, 30000) });
@@ -919,5 +975,14 @@ export function registerAgentIpc(getWorkspace: () => { active: string | null; ro
   ipcMain.handle('agent:stop', async (_e, runId?: string) => {
     if (typeof runId === 'string') agentAborts.get(runId)?.abort();
     else for (const controller of agentAborts.values()) controller.abort();
+  });
+
+  ipcMain.handle('agent:approval-response', async (_e, gateId: string, decision: 'approve' | 'deny' | 'always') => {
+    const pending = pendingApprovals.get(gateId);
+    if (pending) {
+      pending.resolve(decision);
+      return { ok: true };
+    }
+    return { ok: false, error: 'Unknown or expired gate' };
   });
 }
