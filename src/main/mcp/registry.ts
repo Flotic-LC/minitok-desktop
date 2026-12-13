@@ -1,4 +1,3 @@
-import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { McpServerConfig } from '../../shared/types.js';
@@ -6,7 +5,13 @@ import { createMcpClient, destroyMcpClient, type ManagedClient } from './client.
 
 export class McpRegistry {
   private clients = new Map<string, ManagedClient>();
-  private configFile = path.join(app.getPath('userData'), 'mcp-servers.json');
+  private configFile: string;
+
+  constructor(userDataDir?: string) {
+    const dir = userDataDir ?? process.env.MINITOK_USER_DATA ?? '';
+    if (!dir) throw new Error('McpRegistry requires userDataDir or MINITOK_USER_DATA env');
+    this.configFile = path.join(dir, 'mcp-servers.json');
+  }
 
   loadConfigs(): McpServerConfig[] {
     try {

@@ -7,8 +7,29 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+function rmR(p: string, opts: { recursive?: boolean; force?: boolean } = { recursive: true, force: true }): void {
+  const delays = [100, 300, 700, 1500, 3000];
+  for (let i = 0; i <= delays.length; i++) {
+    try {
+      fs.rmSync(p, opts);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (i === delays.length || (code !== 'EPERM' && code !== 'EBUSY')) {
+        console.warn('[rmR] cleanup failed (non-fatal):', p, code);
+        return;
+      }
+      const sab = new Int32Array(new SharedArrayBuffer(4));
+      Atomics.wait(sab, 0, 0, delays[i]);
+    }
+  }
+}
 import { registerChatIpc } from './ipc-chat.js';
 import { McpRegistry } from './mcp/registry.js';
+import { McpHostClient } from './mcp/host-client.js';
+
+let mcpHostRef: McpHostClient | null = null;
 import { registerSearchIpc } from './ipc-search.js';
 import { registerAgentIpc, executeAgentTool } from './ipc-agent.js';
 import { discoverSkills, readSkillDetail, readSkillReference, registerSkillsIpc } from './skills.js';
@@ -55,7 +76,7 @@ import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import ExcelJS from 'exceljs';
-import { getSettings, updateSettings, registerKeychainIpc } from './settings.js';
+import { getSettings, updateSettings, registerKeychainIpc, registerSettingsIpc } from './settings.js';
 import { initAutoUpdater, registerUpdaterIpc } from './updater.js';
 import { registerSkillArchiveIpc } from './skill-archive.js';
 import { TerminalManager } from './terminal/manager.js';
@@ -256,11 +277,7 @@ function registerIpc(): void {
     node: process.versions.node,
     chrome: process.versions.chrome,
   }));
-  ipcMain.handle('settings:get', () => ({
-    ...getSettings(),
-    envOverride: process.env.MINITOK_OLLAMA_URL ?? null,
-  }));
-  ipcMain.handle('settings:set', (_e, patch: Parameters<typeof updateSettings>[0]) => updateSettings(patch ?? {}));
+  registerSettingsIpc();
 
   ipcMain.handle('window:minimize', () => { mainWindow?.minimize(); });
   ipcMain.handle('window:toggle-maximize', () => {
@@ -411,7 +428,7 @@ async function runSelfTest(): Promise<void> {
       signal: new AbortController().signal,
     };
     const toolDir = path.join(process.cwd(), '.minitok-selftest');
-    fs.rmSync(toolDir, { recursive: true, force: true });
+    rmR(toolDir, { recursive: true, force: true });
     fs.mkdirSync(toolDir, { recursive: true });
     const w = await executeAgentTool('write_file', { path: path.join(toolDir, 'agent.txt'), content: 'agent-ok' }, toolCtx);
     const r = await executeAgentTool('read_file', { path: path.join(toolDir, 'agent.txt') }, toolCtx);
@@ -460,9 +477,9 @@ async function runSelfTest(): Promise<void> {
         return { ok: true, output: 'review-report-ok' };
       },
     });
-    fs.rmSync(reviewRepo, { recursive: true, force: true });
+    rmR(reviewRepo, { recursive: true, force: true });
     const reviewNoRunner = await executeAgentTool('review_changes', {}, toolCtx);
-    fs.rmSync(toolDir, { recursive: true, force: true });
+    rmR(toolDir, { recursive: true, force: true });
     console.log('[selftest] agentTools', JSON.stringify({
       write: w.ok,
       read: r.ok && r.output.includes('agent-ok'),
@@ -489,7 +506,7 @@ async function runSelfTest(): Promise<void> {
     const detail = found.length ? readSkillDetail(found[0]) : null;
     const ref = found.length ? readSkillReference(found[0], 'references/note.txt') : { ok: false, content: '' };
     const skillTool = await executeAgentTool('read_skill', { name: 'demo-skill' }, { ...toolCtx, skills: found });
-    fs.rmSync(skillRoot, { recursive: true, force: true });
+    rmR(skillRoot, { recursive: true, force: true });
     console.log('[selftest] skills', JSON.stringify({
       found: found.length,
       name: found[0]?.name ?? '',
@@ -510,7 +527,7 @@ async function runSelfTest(): Promise<void> {
     const removed = mem.remove(m2.id);
     const memPrompt = buildMemoryPrompt(mem.list());
     const memCount = mem.list().length;
-    fs.rmSync(memFile, { force: true });
+    rmR(memFile, { force: true });
     console.log('[selftest] memory', JSON.stringify({
       count: memCount,
       dup: dup.id === m1.id,
@@ -617,11 +634,11 @@ async function runSelfTest(): Promise<void> {
         listed: wtList.some((w) => w.branch === 'selftest-wt'),
         removed: wtRemove.ok && !wtList2.some((w) => w.branch === 'selftest-wt'),
       };
-      fs.rmSync(`${gitRoot}.worktrees`, { recursive: true, force: true });
+      rmR(`${gitRoot}.worktrees`, { recursive: true, force: true });
     } catch (err) {
       gitChecks = { error: err instanceof Error ? err.message : String(err) };
     } finally {
-      fs.rmSync(gitRoot, { recursive: true, force: true });
+      rmR(gitRoot, { recursive: true, force: true });
     }
     console.log('[selftest] git', JSON.stringify(gitChecks));
     console.log('[selftest] checkpoints', JSON.stringify(ckptChecks));
@@ -636,7 +653,7 @@ async function runSelfTest(): Promise<void> {
     const hookRunDisabled = await runHooks(hookStoreTest, 'tool-before', { test: true }, process.cwd());
     const hookRunOther = await runHooks(hookStoreTest, 'agent-end', { test: true }, process.cwd());
     const hookRemoved = hookStoreTest.remove(hookOk.id) && hookStoreTest.remove(hookBlock.id);
-    fs.rmSync(hooksFile, { force: true });
+    rmR(hooksFile, { force: true });
     console.log('[selftest] hooks', JSON.stringify({
       added: Boolean(hookOk.id && hookBlock.id),
       blocked: hookRun.blocked,
@@ -658,7 +675,7 @@ async function runSelfTest(): Promise<void> {
     const docxDoc = await readDocFile(docxPath);
     const xlsxDoc = await readDocFile(xlsxPath);
     const unknownKind = docKindOf(path.join(docDir, 'note.exe'));
-    fs.rmSync(docDir, { recursive: true, force: true });
+    rmR(docDir, { recursive: true, force: true });
     console.log('[selftest] docs', JSON.stringify({
       pdf: pdfDoc.kind === 'pdf' && pdfDoc.data.byteLength > 0,
       docx: docxDoc.kind === 'docx' && docxDoc.data.byteLength > 0,
@@ -687,7 +704,7 @@ async function runSelfTest(): Promise<void> {
     const goalUpdated = goalStoreTest.update(goal1.id, { status: 'done' });
     const goalRun = goalStoreTest.markRun(goal1.id);
     const goalRemoved = goalStoreTest.remove(goal1.id);
-    fs.rmSync(goalsFile, { force: true });
+    rmR(goalsFile, { force: true });
     console.log('[selftest] goals', JSON.stringify({
       added: Boolean(goal1.id) && goalsList1.some((g) => g.id === goal1.id),
       updated: goalUpdated?.status === 'done',
@@ -705,7 +722,7 @@ async function runSelfTest(): Promise<void> {
     const issueClosed = issueStoreTest.update(issue1.id, { status: 'closed' });
     const issueLabels = issueStoreTest.allLabels();
     const issueRemoved = issueStoreTest.remove(issue2.id);
-    fs.rmSync(issuesFile, { force: true });
+    rmR(issuesFile, { force: true });
     console.log('[selftest] issues', JSON.stringify({
       added: Boolean(issue1.id) && issuesOpen.length >= 1,
       filtered: issuesBug.length === 1 && issuesBug[0].id === issue1.id,
@@ -738,9 +755,9 @@ async function runSelfTest(): Promise<void> {
     const pluginHookStore = new HookStore(pluginHooksFile);
     const hookApply = applyPluginHooks(pluginAdded, pluginHookStore);
     const pluginRun = await runPluginCommand(pluginAdded, 'hello', pluginDir);
-    fs.rmSync(pluginDir, { recursive: true, force: true });
-    fs.rmSync(pluginRegistry, { force: true });
-    fs.rmSync(pluginHooksFile, { force: true });
+    rmR(pluginDir, { recursive: true, force: true });
+    rmR(pluginRegistry, { force: true });
+    rmR(pluginHooksFile, { force: true });
     console.log('[selftest] plugins', JSON.stringify({
       added: Boolean(pluginAdded.id) && pluginList.some((p) => p.id === pluginAdded.id),
       counts: pluginAdded.skillsDirs.length === 1 && pluginAdded.hooks.length === 1 && pluginAdded.mcpServers.length === 1 && pluginAdded.commands.length === 1,
@@ -789,9 +806,9 @@ async function runSelfTest(): Promise<void> {
       && fs.readFileSync(path.join(restoreDir, 'sub', 'b.txt'), 'utf-8') === 'archive-b'
       && !fs.existsSync(path.join(restoreDir, 'node_modules', 'skip.txt'));
     const archiveRemoved = deleteArchive(archiveStoreTest, archived.id);
-    fs.rmSync(archiveWs, { recursive: true, force: true });
-    fs.rmSync(restoreDir, { recursive: true, force: true });
-    fs.rmSync(archiveStoreTest.dir, { recursive: true, force: true });
+    rmR(archiveWs, { recursive: true, force: true });
+    rmR(restoreDir, { recursive: true, force: true });
+    rmR(archiveStoreTest.dir, { recursive: true, force: true });
     console.log('[selftest] archives', JSON.stringify({
       created: archived.fileCount === 2 && archiveList1.some((a) => a.id === archived.id),
       restored: restoreOk && restored.restored === 2,
@@ -891,7 +908,7 @@ async function runSelfTest(): Promise<void> {
     const histLoaded = new AgentHistoryStore(histFile).get();
     const histCleared = histStore.clear();
     const histEmpty = new AgentHistoryStore(histFile).get().length === 0;
-    fs.rmSync(histFile, { force: true });
+    rmR(histFile, { force: true });
     console.log('[selftest] agentHistory', JSON.stringify({
       persisted: histLoaded.length === 2 && histLoaded[1]?.content === 'persisted-ok',
       roles: histLoaded[0]?.role === 'user' && histLoaded[1]?.role === 'assistant',
@@ -901,6 +918,7 @@ async function runSelfTest(): Promise<void> {
     console.log('[selftest] SELFTEST_OK');
   } catch (err) {
     console.log('[selftest] SELFTEST_FAIL', err instanceof Error ? err.message : String(err));
+    if (err instanceof Error && err.stack) console.log('[selftest] STACK', err.stack);
   }
   setTimeout(() => app.quit(), 300);
 }
@@ -964,33 +982,37 @@ app.whenReady().then(() => {
     return { ok: true, path: result.filePath };
   });
 
-  const mcpRegistry = new McpRegistry();
-  ipcMain.handle('mcp:list-configs', () => mcpRegistry.loadConfigs());
-  ipcMain.handle('mcp:save-config', (_e, config: import('../shared/types.js').McpServerConfig) => {
-    const list = mcpRegistry.loadConfigs().filter((c) => c.id !== config.id);
+  const mcpHost = new McpHostClient(path.join(__dirname, 'mcp', 'host-entry.js'), app.getPath('userData'));
+  mcpHostRef = mcpHost;
+  mcpHost.start();
+  ipcMain.handle('mcp:list-configs', () => mcpHost.request('loadConfigs'));
+  ipcMain.handle('mcp:save-config', async (_e, config: import('../shared/types.js').McpServerConfig) => {
+    const list = (await mcpHost.request<import('../shared/types.js').McpServerConfig[]>('loadConfigs')).filter((c) => c.id !== config.id);
     list.push(config);
-    mcpRegistry.saveConfigs(list);
+    await mcpHost.request('saveConfigs', list);
     return { ok: true };
   });
   ipcMain.handle('mcp:remove-config', async (_e, id: string) => {
-    await mcpRegistry.disconnect(id);
-    mcpRegistry.saveConfigs(mcpRegistry.loadConfigs().filter((c) => c.id !== id));
+    await mcpHost.request('disconnect', id);
+    const list = (await mcpHost.request<import('../shared/types.js').McpServerConfig[]>('loadConfigs')).filter((c) => c.id !== id);
+    await mcpHost.request('saveConfigs', list);
     return { ok: true };
   });
   ipcMain.handle('mcp:connect', async (_e, id: string) => {
-    const cfg = mcpRegistry.loadConfigs().find((c) => c.id === id);
+    const configs = await mcpHost.request<import('../shared/types.js').McpServerConfig[]>('loadConfigs');
+    const cfg = configs.find((c) => c.id === id);
     if (!cfg) throw new Error(`unknown server ${id}`);
-    await mcpRegistry.connect(cfg);
+    await mcpHost.request('connect', cfg);
     return { ok: true };
   });
   ipcMain.handle('mcp:disconnect', async (_e, id: string) => {
-    await mcpRegistry.disconnect(id);
+    await mcpHost.request('disconnect', id);
     return { ok: true };
   });
-  ipcMain.handle('mcp:status', () => mcpRegistry.statusAll());
-  ipcMain.handle('mcp:tools', async (_e, id: string) => mcpRegistry.listTools(id));
+  ipcMain.handle('mcp:status', () => mcpHost.request('statusAll'));
+  ipcMain.handle('mcp:tools', async (_e, id: string) => mcpHost.request('listTools', id));
   ipcMain.handle('mcp:call', async (_e, opts: { id: string; tool: string; args: Record<string, unknown> }) =>
-    mcpRegistry.callTool(opts.id, opts.tool, opts.args),
+    mcpHost.request('callTool', opts.id, opts.tool, opts.args),
   );
   ipcMain.handle('mcp:resource-read', async (_e, _uri: string) => {
     return { content: [], mimeType: 'text/plain' };
@@ -1021,6 +1043,7 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('before-quit', () => {
+  try { mcpHostRef?.stop(); } catch (e) { console.error('[quit] mcpHost.stop failed', e); }
   try { stopAllSchedules(); } catch (e) { console.error('[quit] stopAllSchedules failed', e); }
   try { terminalManager.killAll(); } catch (e) { console.error('[quit] killAll failed', e); }
   if (tray && !tray.isDestroyed()) { tray.destroy(); tray = null; }

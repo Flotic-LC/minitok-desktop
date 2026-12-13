@@ -147,6 +147,14 @@ export function getActiveProvider(): ProviderConfig {
   return s.inference.providers[s.inference.activeProviderId] ?? s.inference.providers.local ?? DEFAULTS.inference.providers.local;
 }
 
+export function registerSettingsIpc(): void {
+  ipcMain.handle('settings:get', () => ({
+    ...getSettings(),
+    envOverride: process.env.MINITOK_OLLAMA_URL ?? null,
+  }));
+  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => updateSettings(patch ?? {}));
+}
+
 export function registerKeychainIpc(): void {
   ipcMain.handle('keychain:store', async (_e, providerId: string, apiKey: string) => {
     if (typeof providerId !== 'string' || !providerId.trim()) throw new Error('providerId required');
