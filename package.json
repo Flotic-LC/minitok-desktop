@@ -5,13 +5,13 @@
   "description": "Qoder-style AI development workbench for desktop",
   "author": "Minitok Contributors",
   "license": "MIT",
-  "homepage": "https://github.com/minitok/desktop#readme",
+  "homepage": "https://github.com/Flotic-LC/minitok-desktop#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/minitok/desktop.git"
+    "url": "https://github.com/Flotic-LC/minitok-desktop.git"
   },
   "bugs": {
-    "url": "https://github.com/minitok/desktop/issues"
+    "url": "https://github.com/Flotic-LC/minitok-desktop/issues"
   },
   "type": "module",
   "main": "./dist/main/boot.js",
