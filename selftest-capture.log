@@ -1,0 +1,8 @@
+
+(node:35928) UnhandledPromiseRejectionWarning: ReferenceError: loadWorkspaceState is not defined
+    at C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\dist\main\index.js:325:5
+(Use `electron --trace-warnings ...` to show where the warning was created)
+(node:35928) UnhandledPromiseRejectionWarning: Unhandled promise rejection. This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). To terminate the node process on unhandled promise rejection, use the CLI flag `--unhandled-rejections=strict` (see https://nodejs.org/api/cli.html#cli_unhandled_rejections_mode). (rejection id: 1)
+[35928:1212/020129.337:ERROR:network_service_instance_impl.cc(612)] Network service crashed, restarting service.
+[35928:1212/020129.385:ERROR:gpu_process_host.cc(953)] GPU process exited unexpectedly: exit_code=143
+[35928:1212/020129.385:WARNING:gpu_process_host.cc(1389)] The GPU process has crashed 1 time(s)

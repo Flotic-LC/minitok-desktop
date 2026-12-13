@@ -1,0 +1,338 @@
+import { contextBridge, ipcRenderer } from 'electron';
+
+interface WorkspaceState {
+  roots: string[];
+  active: string | null;
+  recent: string[];
+}
+
+const api = {
+  windowCtl: {
+    minimize: () => ipcRenderer.invoke('window:minimize'),
+    toggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize') as Promise<boolean>,
+    close: () => ipcRenderer.invoke('window:close'),
+    isMaximized: () => ipcRenderer.invoke('window:is-maximized') as Promise<boolean>,
+    onMaximized: (cb: (maximized: boolean) => void) => {
+      const listener = (_e: unknown, maximized: boolean) => cb(maximized);
+      ipcRenderer.on('window:maximized', listener);
+      return () => ipcRenderer.removeListener('window:maximized', listener);
+    },
+  },
+  search: {
+    query: (opts: { query: string; root?: string; limit?: number }) => ipcRenderer.invoke('search:query', opts),
+  },
+  files: {
+    list: () => ipcRenderer.invoke('files:list') as Promise<{ root: string | null; files: string[] }>,
+  },
+  settings: {
+    get: () => ipcRenderer.invoke('settings:get'),
+    set: (patch: {
+      ollamaUrl?: string;
+      defaultModel?: string;
+      sttUrl?: string;
+      sttModel?: string;
+      sttLanguage?: string;
+      desktopPet?: boolean;
+      dynamicIsland?: boolean;
+      companionActivity?: boolean;
+      onboardingCompleted?: boolean;
+    }) =>
+      ipcRenderer.invoke('settings:set', patch),
+  },
+  quickNote: {
+    get: () => ipcRenderer.invoke('quicknote:get') as Promise<string>,
+    save: (text: string) => ipcRenderer.invoke('quicknote:save', text) as Promise<boolean>,
+    toggle: () => ipcRenderer.invoke('quicknote:toggle') as Promise<boolean>,
+    hide: () => ipcRenderer.send('quicknote:hide'),
+  },
+  editor: {
+    getSession: () => ipcRenderer.invoke('editor:getSession') as Promise<{ files: string[]; active: string | null }>,
+    setSession: (session: { files: string[]; active: string | null }) =>
+      ipcRenderer.invoke('editor:setSession', session) as Promise<{ files: string[]; active: string | null }>,
+  },
+  fs: {
+    getWorkspace: () => ipcRenderer.invoke('fs:getWorkspace') as Promise<WorkspaceState>,
+    setWorkspace: (root: string) => ipcRenderer.invoke('fs:setWorkspace', root) as Promise<{ ok: boolean; state?: WorkspaceState }>,
+    setActiveWorkspace: (root: string) => ipcRenderer.invoke('fs:setActiveWorkspace', root) as Promise<{ ok: boolean; state?: WorkspaceState }>,
+    removeWorkspace: (root: string) => ipcRenderer.invoke('fs:removeWorkspace', root) as Promise<{ ok: boolean; state?: WorkspaceState }>,
+    clearRecent: () => ipcRenderer.invoke('fs:clearRecent') as Promise<{ ok: boolean; state?: WorkspaceState }>,
+    selectDirectory: () => ipcRenderer.invoke('fs:selectDirectory'),
+    readDir: (path: string) => ipcRenderer.invoke('fs:readDir', path),
+    readFile: (path: string) => ipcRenderer.invoke('fs:readFile', path),
+    openFile: (path: string, line?: number) => ipcRenderer.invoke('fs:openFile', path, line),
+    saveFile: (path: string, content: string) => ipcRenderer.invoke('fs:saveFile', path, content),
+    onFileOpened: (cb: (file: { path: string; content: string; line?: number | null }) => void) => {
+      const listener = (_e: unknown, file: { path: string; content: string; line?: number | null }) => cb(file);
+      ipcRenderer.on('fs:fileOpened', listener);
+      return () => ipcRenderer.removeListener('fs:fileOpened', listener);
+    },
+  },
+  terminal: {
+    create: (opts?: { cols?: number; rows?: number; cwd?: string; shell?: string; args?: string[] }) =>
+      ipcRenderer.invoke('terminal:create', opts ?? {}) as Promise<string>,
+    write: (id: string, data: string) => ipcRenderer.invoke('terminal:write', id, data),
+    resize: (id: string, cols: number, rows: number) => ipcRenderer.invoke('terminal:resize', id, cols, rows),
+    kill: (id: string) => ipcRenderer.invoke('terminal:kill', id),
+    onData: (id: string, cb: (data: string) => void) => {
+      const channel = `terminal:data:${id}`;
+      const listener = (_e: unknown, data: string) => cb(data);
+      ipcRenderer.on(channel, listener);
+      return () => ipcRenderer.removeListener(channel, listener);
+    },
+    onExit: (id: string, cb: (code: number) => void) => {
+      const channel = `terminal:exit:${id}`;
+      const listener = (_e: unknown, code: number) => cb(code);
+      ipcRenderer.on(channel, listener);
+      return () => ipcRenderer.removeListener(channel, listener);
+    },
+  },
+  chat: {
+    send: (req: unknown) => ipcRenderer.invoke('chat:send', req) as Promise<{ messageId: string }>,
+    stop: () => ipcRenderer.invoke('chat:stop') as Promise<void>,
+    listModels: () =>
+      ipcRenderer.invoke('chat:list-models') as Promise<Array<{ name: string; size: number; modified_at: string }>>,
+    onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => {
+      const listener = (_e: unknown, chunk: { messageId: string; delta: string; done: boolean }) => cb(chunk);
+      ipcRenderer.on('chat:chunk', listener);
+      return () => ipcRenderer.removeListener('chat:chunk', listener);
+    },
+    onError: (cb: (err: { messageId: string; error: string }) => void) => {
+      const listener = (_e: unknown, err: { messageId: string; error: string }) => cb(err);
+      ipcRenderer.on('chat:error', listener);
+      return () => ipcRenderer.removeListener('chat:error', listener);
+    },
+  },
+  agent: {
+    run: (req: unknown) => ipcRenderer.invoke('agent:run', req) as Promise<{ runId: string }>,
+    stop: (runId?: string) => ipcRenderer.invoke('agent:stop', runId) as Promise<void>,
+    onEvent: (cb: (ev: unknown) => void) => {
+      const listener = (_e: unknown, ev: unknown) => cb(ev);
+      ipcRenderer.on('agent:event', listener);
+      return () => ipcRenderer.removeListener('agent:event', listener);
+    },
+  },
+  agentHistory: {
+    get: () => ipcRenderer.invoke('agent-history:get'),
+    save: (messages: Array<{ role: 'user' | 'assistant'; content: string }>) =>
+      ipcRenderer.invoke('agent-history:save', messages),
+    clear: () => ipcRenderer.invoke('agent-history:clear') as Promise<boolean>,
+  },
+  skills: {
+    list: () => ipcRenderer.invoke('skills:list'),
+    get: (id: string) => ipcRenderer.invoke('skills:get', id),
+    openFolder: () => ipcRenderer.invoke('skills:openFolder') as Promise<{ ok: boolean; dir: string }>,
+  },
+  memory: {
+    list: (query?: string) => ipcRenderer.invoke('memory:list', query),
+    add: (input: { content: string; tags?: string[]; scope?: 'global' | 'project' }) =>
+      ipcRenderer.invoke('memory:add', input),
+    update: (id: string, patch: { content?: string; tags?: string[]; scope?: 'global' | 'project' }) =>
+      ipcRenderer.invoke('memory:update', id, patch),
+    remove: (id: string) => ipcRenderer.invoke('memory:delete', id) as Promise<boolean>,
+    clear: () => ipcRenderer.invoke('memory:clear') as Promise<{ ok: boolean }>,
+    query: (opts: { text?: string; tags?: string[]; scope?: 'global' | 'project'; limit?: number }) =>
+      ipcRenderer.invoke('memory:query', opts),
+    upsert: (input: { id?: string; content: string; tags?: string[]; scope?: 'global' | 'project' }) =>
+      ipcRenderer.invoke('memory:upsert', input),
+  },
+  git: {
+    status: (root?: string) => ipcRenderer.invoke('git:status', root),
+    diff: (file?: string, staged?: boolean, root?: string) => ipcRenderer.invoke('git:diff', file, staged, root),
+    stage: (paths: string[], root?: string) => ipcRenderer.invoke('git:stage', paths, root),
+    unstage: (paths: string[], root?: string) => ipcRenderer.invoke('git:unstage', paths, root),
+    commit: (message: string, root?: string) => ipcRenderer.invoke('git:commit', message, root),
+    branches: (root?: string) => ipcRenderer.invoke('git:branches', root),
+    checkout: (name: string, root?: string) => ipcRenderer.invoke('git:checkout', name, root),
+    createBranch: (name: string, root?: string) => ipcRenderer.invoke('git:create-branch', name, root),
+    push: (root?: string) => ipcRenderer.invoke('git:push', root),
+    generateCommitMessage: (root?: string) => ipcRenderer.invoke('git:generate-commit-message', root),
+    fileAtHead: (path: string, root?: string) => ipcRenderer.invoke('git:file-at-head', path, root),
+    revertFile: (path: string, root?: string) => ipcRenderer.invoke('git:revert-file', path, root),
+    hunks: (file: string, staged?: boolean, root?: string) => ipcRenderer.invoke('git:hunks', file, staged, root),
+    applyHunk: (file: string, index: number, action: 'stage' | 'unstage' | 'revert', root?: string) =>
+      ipcRenderer.invoke('git:hunk-apply', file, index, action, root),
+  },
+  checkpoint: {
+    list: (root?: string) => ipcRenderer.invoke('checkpoint:list', root),
+    create: (label?: string, root?: string) => ipcRenderer.invoke('checkpoint:create', label, root),
+    restore: (id: string, root?: string) => ipcRenderer.invoke('checkpoint:restore', id, root),
+    delete: (id: string, root?: string) => ipcRenderer.invoke('checkpoint:delete', id, root),
+    diff: (id: string, root?: string) => ipcRenderer.invoke('checkpoint:diff', id, root),
+  },
+  worktree: {
+    list: () => ipcRenderer.invoke('worktree:list'),
+    create: (branch: string) => ipcRenderer.invoke('worktree:create', branch),
+    remove: (target: string) => ipcRenderer.invoke('worktree:remove', target),
+  },
+  hooks: {
+    list: () => ipcRenderer.invoke('hooks:list'),
+    save: (input: { id?: string; name?: string; event: string; command?: string; enabled?: boolean; timeoutMs?: number }) =>
+      ipcRenderer.invoke('hooks:save', input),
+    remove: (id: string) => ipcRenderer.invoke('hooks:remove', id) as Promise<boolean>,
+    test: (id: string) => ipcRenderer.invoke('hooks:test', id),
+  },
+  doc: {
+    read: (path: string) => ipcRenderer.invoke('doc:read', path),
+    openExternal: (path: string) => ipcRenderer.invoke('doc:open-external', path) as Promise<{ ok: boolean; error?: string }>,
+  },
+  stt: {
+    transcribe: (audio: ArrayBuffer) => ipcRenderer.invoke('stt:transcribe', audio),
+  },
+  goals: {
+    list: () => ipcRenderer.invoke('goals:list'),
+    save: (input: { id?: string; title?: string; description?: string; status?: 'active' | 'done' | 'paused' }) =>
+      ipcRenderer.invoke('goals:save', input),
+    remove: (id: string) => ipcRenderer.invoke('goals:remove', id) as Promise<boolean>,
+    markRun: (id: string) => ipcRenderer.invoke('goals:mark-run', id),
+  },
+  issues: {
+    list: (filter?: { status?: 'open' | 'closed'; label?: string; query?: string }) =>
+      ipcRenderer.invoke('issues:list', filter),
+    save: (input: {
+      id?: string;
+      title?: string;
+      description?: string;
+      status?: 'open' | 'closed';
+      priority?: 'low' | 'normal' | 'high';
+      labels?: string[];
+    }) => ipcRenderer.invoke('issues:save', input),
+    remove: (id: string) => ipcRenderer.invoke('issues:remove', id) as Promise<boolean>,
+    labels: () => ipcRenderer.invoke('issues:labels') as Promise<string[]>,
+  },
+  plugins: {
+    list: () => ipcRenderer.invoke('plugins:list'),
+    pickFolder: () => ipcRenderer.invoke('plugins:pick-folder') as Promise<{ canceled: boolean; path: string | null }>,
+    add: (dir: string) => ipcRenderer.invoke('plugins:add', dir),
+    enable: (id: string, enabled: boolean) => ipcRenderer.invoke('plugins:enable', id, enabled),
+    applyHooks: (id: string) => ipcRenderer.invoke('plugins:apply-hooks', id),
+    runCommand: (id: string, command: string) => ipcRenderer.invoke('plugins:run-command', id, command),
+  },
+  browser: {
+    normalize: (url: string) => ipcRenderer.invoke('browser:normalize', url) as Promise<string | null>,
+    openExternal: (url: string) => ipcRenderer.invoke('browser:open-external', url) as Promise<{ ok: boolean; error?: string }>,
+    onOpen: (cb: (url: string) => void) => {
+      const handler = (_e: Electron.IpcRendererEvent, payload: { url: string }) => cb(payload.url);
+      ipcRenderer.on('browser:open', handler);
+      return () => ipcRenderer.removeListener('browser:open', handler);
+    },
+  },
+  archives: {
+    list: () => ipcRenderer.invoke('archives:list'),
+    create: (label?: string) => ipcRenderer.invoke('archives:create', label),
+    restore: (id: string) => ipcRenderer.invoke('archives:restore', id),
+    remove: (id: string) => ipcRenderer.invoke('archives:remove', id) as Promise<boolean>,
+  },
+  mobile: {
+    status: () => ipcRenderer.invoke('mobile:status'),
+    start: () => ipcRenderer.invoke('mobile:start'),
+    stop: () => ipcRenderer.invoke('mobile:stop'),
+  },
+  discussions: {
+    list: () => ipcRenderer.invoke('discussions:list'),
+    get: (id: string) => ipcRenderer.invoke('discussions:get', id),
+    create: (input: { title: string; author?: string; body?: string }) =>
+      ipcRenderer.invoke('discussions:create', input),
+    addMessage: (threadId: string, input: { author?: string; body: string }) =>
+      ipcRenderer.invoke('discussions:add-message', threadId, input),
+    setStatus: (threadId: string, status: 'open' | 'closed') =>
+      ipcRenderer.invoke('discussions:set-status', threadId, status),
+    remove: (threadId: string) => ipcRenderer.invoke('discussions:remove', threadId) as Promise<boolean>,
+  },
+  mcp: {
+    listConfigs: () => ipcRenderer.invoke('mcp:list-configs'),
+    saveConfig: (config: unknown) => ipcRenderer.invoke('mcp:save-config', config),
+    removeConfig: (id: string) => ipcRenderer.invoke('mcp:remove-config', id),
+    connect: (id: string) => ipcRenderer.invoke('mcp:connect', id),
+    disconnect: (id: string) => ipcRenderer.invoke('mcp:disconnect', id),
+    status: () => ipcRenderer.invoke('mcp:status'),
+    tools: (id: string) => ipcRenderer.invoke('mcp:tools', id),
+    call: (opts: { id: string; tool: string; args: Record<string, unknown> }) =>
+      ipcRenderer.invoke('mcp:call', opts),
+  },
+  app: {
+    getVersion: () => ipcRenderer.invoke('app:getVersion'),
+    getInfo: () => ipcRenderer.invoke('app:getInfo'),
+  },
+  dynamicIsland: {
+    onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => {
+      const listener = (_e: unknown, state: { type: string; label: string; progress?: number; detail?: string }) => cb(state);
+      ipcRenderer.on('dynamic-island:update', listener);
+      return () => ipcRenderer.removeListener('dynamic-island:update', listener);
+    },
+  },
+  pluginView: {
+    open: (pluginDir: string) => ipcRenderer.invoke('plugin-view:open', { pluginDir }) as Promise<string>,
+    close: (id: string) => ipcRenderer.invoke('plugin-view:close', id) as Promise<boolean>,
+    send: (targetId: string | undefined, data: unknown) => ipcRenderer.send('plugin-view:message', { targetId, data }),
+    onClosed: (cb: (id: string) => void) => {
+      const listener = (_e: unknown, id: string) => cb(id);
+      ipcRenderer.on('plugin-view:closed', listener);
+      return () => ipcRenderer.removeListener('plugin-view:closed', listener);
+    },
+  },
+  inAppBrowser: {
+    navigate: (url: string) => ipcRenderer.invoke('browser:navigate', url) as Promise<{ ok: boolean; error?: string }>,
+    back: () => ipcRenderer.invoke('browser:back'),
+    forward: () => ipcRenderer.invoke('browser:forward'),
+    reload: () => ipcRenderer.invoke('browser:reload'),
+    onState: (cb: (state: { url: string; title: string; canGoBack: boolean; canGoForward: boolean; isLoading: boolean }) => void) => {
+      const listener = (_e: unknown, state: { url: string; title: string; canGoBack: boolean; canGoForward: boolean; isLoading: boolean }) => cb(state);
+      ipcRenderer.on('browser:state', listener);
+      return () => ipcRenderer.removeListener('browser:state', listener);
+    },
+  },
+  canvas: {
+    save: (data: unknown) => ipcRenderer.invoke('canvas:save', data) as Promise<{ ok: boolean }>,
+    load: (id: string) => ipcRenderer.invoke('canvas:load', id) as Promise<unknown>,
+    export: (data: unknown) => ipcRenderer.invoke('canvas:export', data) as Promise<{ ok: boolean; path?: string }>,
+  },
+  collaboration: {
+    createSession: (input: { topic: string; participants: string[] }) =>
+      ipcRenderer.invoke('collaboration:create-session', input) as Promise<{ id: string; topic: string; state: string }>,
+    listSessions: () =>
+      ipcRenderer.invoke('collaboration:list-sessions') as Promise<Array<{ id: string; topic: string; state: string; participants: string[] }>>,
+    getSession: (id: string) =>
+      ipcRenderer.invoke('collaboration:get-session', id) as Promise<{ id: string; topic: string; state: string; messages: unknown[] } | null>,
+    addMessage: (sessionId: string, input: { author: string; role: string; body: string; replyTo?: string }) =>
+      ipcRenderer.invoke('collaboration:add-message', sessionId, input) as Promise<unknown>,
+    setState: (sessionId: string, state: string) =>
+      ipcRenderer.invoke('collaboration:set-state', sessionId, state) as Promise<{ ok: boolean }>,
+    addReaction: (sessionId: string, messageId: string, reaction: string) =>
+      ipcRenderer.invoke('collaboration:add-reaction', sessionId, messageId, reaction) as Promise<{ ok: boolean }>,
+    removeSession: (id: string) =>
+      ipcRenderer.invoke('collaboration:remove-session', id) as Promise<{ ok: boolean }>,
+    onMessage: (cb: (data: { sessionId: string; message: unknown }) => void) => {
+      const listener = (_e: unknown, data: { sessionId: string; message: unknown }) => cb(data);
+      ipcRenderer.on('discussion:message', listener);
+      return () => ipcRenderer.removeListener('discussion:message', listener);
+    },
+    onState: (cb: (data: { sessionId: string; state: string }) => void) => {
+      const listener = (_e: unknown, data: { sessionId: string; state: string }) => cb(data);
+      ipcRenderer.on('discussion:state', listener);
+      return () => ipcRenderer.removeListener('discussion:state', listener);
+    },
+  },
+};
+
+const mcpApi = {
+  listTools: (id?: string) =>
+    id ? ipcRenderer.invoke('mcp:tools', id) : Promise.resolve([] as unknown[]),
+  callTool: (opts: { id: string; tool: string; args: Record<string, unknown> }) =>
+    ipcRenderer.invoke('mcp:call', opts),
+  readResource: (uri: string) => ipcRenderer.invoke('mcp:resource-read', uri),
+};
+
+const minitokAPI = {
+  ...api,
+  mcp: {
+    ...api.mcp,
+    listTools: mcpApi.listTools,
+    callTool: mcpApi.callTool,
+    readResource: mcpApi.readResource,
+  },
+};
+
+contextBridge.exposeInMainWorld('minitok', api);
+contextBridge.exposeInMainWorld('minitokAPI', minitokAPI);
+export type MinitokApi = typeof api;
+export type MinitokAPI = typeof minitokAPI;

@@ -1,0 +1,475 @@
+import { useEffect, useState } from 'react';
+import { FolderOpen, Save, Trash2, Plus, Play } from 'lucide-react';
+
+export function SettingsPanel() {
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [envOverride, setEnvOverride] = useState<string | null>(null);
+  const [models, setModels] = useState<OllamaModelInfo[]>([]);
+  const [info, setInfo] = useState<AppInfo | null>(null);
+  const [workspace, setWorkspace] = useState<WorkspaceState | null>(null);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [memories, setMemories] = useState<MemoryEntry[]>([]);
+  const [memInput, setMemInput] = useState('');
+  const [memTags, setMemTags] = useState('');
+  const [memScope, setMemScope] = useState<'global' | 'project'>('global');
+  const [memBusy, setMemBusy] = useState(false);
+  const [memStatus, setMemStatus] = useState('');
+  const [hooks, setHooks] = useState<HookConfig[]>([]);
+  const [hookName, setHookName] = useState('');
+  const [hookEvent, setHookEvent] = useState<HookEvent>('tool-before');
+  const [hookCommand, setHookCommand] = useState('');
+  const [hookTimeout, setHookTimeout] = useState(15);
+  const [hookStatus, setHookStatus] = useState('');
+
+  const refreshMemories = async () => {
+    setMemories(await window.minitok.memory.list());
+  };
+
+  const refreshHooks = async () => {
+    setHooks(await window.minitok.hooks.list());
+  };
+
+  const refreshWorkspace = async () => {
+    const ws = await window.minitok.fs.getWorkspace();
+    setWorkspace(ws);
+  };
+
+  useEffect(() => {
+    void window.minitok.settings.get().then(({ envOverride: env, ...rest }) => {
+      setSettings(rest);
+      setEnvOverride(env);
+    });
+    void window.minitok.chat.listModels().then(setModels);
+    void window.minitok.app.getInfo().then(setInfo);
+    void refreshWorkspace();
+    void window.minitok.memory.list().then(setMemories);
+    void window.minitok.hooks.list().then(setHooks);
+  }, []);
+
+  const save = async () => {
+    if (!settings) return;
+    setBusy(true);
+    setError('');
+    setStatus('');
+    try {
+      const saved = await window.minitok.settings.set({
+        ollamaUrl: settings.ollamaUrl,
+        defaultModel: settings.defaultModel,
+        sttUrl: settings.sttUrl,
+        sttModel: settings.sttModel,
+        sttLanguage: settings.sttLanguage,
+        desktopPet: settings.desktopPet === true,
+        dynamicIsland: settings.dynamicIsland !== false,
+        companionActivity: settings.companionActivity === true,
+      });
+      setSettings(saved);
+      window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+      setStatus('Saved.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pickWorkspace = async () => {
+    const picked = await window.minitok.fs.selectDirectory();
+    if (!picked) return;
+    await window.minitok.fs.setWorkspace(picked);
+    await refreshWorkspace();
+  };
+
+  const openRecent = async (folder: string) => {
+    await window.minitok.fs.setWorkspace(folder);
+    await refreshWorkspace();
+  };
+
+  const clearRecent = async () => {
+    await window.minitok.fs.clearRecent();
+    await refreshWorkspace();
+  };
+
+  const addMemory = async () => {
+    const content = memInput.trim();
+    if (!content || memBusy) return;
+    setMemBusy(true);
+    setMemStatus('');
+    try {
+      await window.minitok.memory.add({
+        content,
+        tags: memTags.split(',').map((t) => t.trim()).filter(Boolean),
+        scope: memScope,
+      });
+      setMemInput('');
+      setMemTags('');
+      await refreshMemories();
+      setMemStatus('Saved.');
+    } catch (err) {
+      setMemStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setMemBusy(false);
+    }
+  };
+
+  const removeMemory = async (id: string) => {
+    await window.minitok.memory.remove(id);
+    await refreshMemories();
+  };
+
+  const clearMemories = async () => {
+    await window.minitok.memory.clear();
+    await refreshMemories();
+  };
+
+  const addHook = async () => {
+    const command = hookCommand.trim();
+    if (!command) return;
+    setHookStatus('');
+    try {
+      await window.minitok.hooks.save({
+        name: hookName.trim(),
+        event: hookEvent,
+        command,
+        timeoutMs: hookTimeout * 1000,
+      });
+      setHookName('');
+      setHookCommand('');
+      await refreshHooks();
+      setHookStatus('Hook saved.');
+    } catch (err) {
+      setHookStatus(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const toggleHook = async (hook: HookConfig) => {
+    try {
+      await window.minitok.hooks.save({ id: hook.id, event: hook.event, enabled: !hook.enabled });
+      await refreshHooks();
+    } catch (err) {
+      setHookStatus(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const removeHook = async (id: string) => {
+    await window.minitok.hooks.remove(id);
+    await refreshHooks();
+  };
+
+  const testHookById = async (id: string) => {
+    setHookStatus('Running…');
+    try {
+      const res = await window.minitok.hooks.test(id);
+      if (!res) {
+        setHookStatus('No result');
+        return;
+      }
+      const detail = res.stderr.trim() || res.stdout.trim();
+      setHookStatus(`${res.ok ? 'ok' : `exit ${res.code}`} · ${res.durationMs} ms${detail ? ` · ${detail.slice(0, 200)}` : ''}`);
+    } catch (err) {
+      setHookStatus(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const basename = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p;
+
+  return (
+    <div className="settings-panel">
+      <div className="settings-title">Settings</div>
+
+      <section className="settings-section">
+        <div className="settings-heading">AI Connection</div>
+        {settings && (
+          <>
+            <label className="settings-label">Ollama URL</label>
+            <div className="settings-row">
+              <input
+                value={settings.ollamaUrl}
+                onChange={(e) => setSettings({ ...settings, ollamaUrl: e.target.value })}
+                placeholder="http://127.0.0.1:11434"
+              />
+              <button onClick={() => void save()} disabled={busy}>
+                <Save size={12} /> Save
+              </button>
+            </div>
+            {envOverride && (
+              <div className="settings-hint">
+                Environment override active: MINITOK_OLLAMA_URL={envOverride}
+              </div>
+            )}
+            <label className="settings-label">Default model</label>
+            <input
+              list="minitok-model-names"
+              value={settings.defaultModel}
+              onChange={(e) => setSettings({ ...settings, defaultModel: e.target.value })}
+              placeholder="(first available model)"
+            />
+            <datalist id="minitok-model-names">
+              {models.map((m) => <option key={m.name} value={m.name} />)}
+            </datalist>
+            <div className="settings-hint">
+              {models.length > 0 ? `${models.length} model(s) available` : 'Ollama not reachable'}
+              {status && ` · ${status}`}
+              {error && <span style={{ color: '#ef4444' }}> · {error}</span>}
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Voice Input</div>
+        <div className="settings-hint">
+          Records the microphone and sends 16 kHz WAV to a local speech-to-text server (whisper.cpp /inference or an OpenAI-compatible /v1/audio/transcriptions).
+        </div>
+        {settings && (
+          <>
+            <label className="settings-label">STT endpoint</label>
+            <div className="settings-row">
+              <input
+                value={settings.sttUrl}
+                onChange={(e) => setSettings({ ...settings, sttUrl: e.target.value })}
+                placeholder="http://127.0.0.1:8080/inference"
+              />
+              <button onClick={() => void save()} disabled={busy}>
+                <Save size={12} /> Save
+              </button>
+            </div>
+            <label className="settings-label">Model (OpenAI-compatible only)</label>
+            <input
+              value={settings.sttModel}
+              onChange={(e) => setSettings({ ...settings, sttModel: e.target.value })}
+              placeholder="whisper-1"
+            />
+            <label className="settings-label">Language (optional)</label>
+            <input
+              value={settings.sttLanguage}
+              onChange={(e) => setSettings({ ...settings, sttLanguage: e.target.value })}
+              placeholder="ko, en … (empty = auto)"
+            />
+          </>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Interface</div>
+        {settings && (
+          <>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={settings.desktopPet === true}
+                onChange={(e) => setSettings({ ...settings, desktopPet: e.target.checked })}
+              />
+              Desktop pet (floating corner character)
+            </label>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={settings.dynamicIsland !== false}
+                onChange={(e) => setSettings({ ...settings, dynamicIsland: e.target.checked })}
+              />
+              Dynamic Island (top status pill with agent state)
+            </label>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={settings.companionActivity === true}
+                onChange={(e) => setSettings({ ...settings, companionActivity: e.target.checked })}
+              />
+              Companion activity (floating agent activity feed)
+            </label>
+            <div className="settings-hint">Changes apply after Save. Quick Note: Ctrl+Alt+N.</div>
+          </>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Workspace</div>
+        <div className="settings-row">
+          <input
+            value={workspace?.active ?? ''}
+            readOnly
+            placeholder="No folder opened"
+          />
+          <button onClick={() => void pickWorkspace()}>
+            <FolderOpen size={12} /> Add Folder
+          </button>
+        </div>
+        {workspace && workspace.roots.length > 0 && (
+          <div className="settings-hint">
+            {workspace.roots.length} folder(s) in workspace
+          </div>
+        )}
+      </section>
+
+      {workspace && workspace.recent.length > 0 && (
+        <section className="settings-section">
+          <div className="settings-heading">
+            Recent Folders
+            <button
+              className="settings-recent-clear"
+              onClick={() => void clearRecent()}
+              title="Clear recent"
+            >
+              <Trash2 size={11} />
+            </button>
+          </div>
+          <div className="settings-recent">
+            {workspace.recent.map((folder) => (
+              <button
+                key={folder}
+                className="settings-recent-item"
+                onClick={() => void openRecent(folder)}
+                title={folder}
+              >
+                <FolderOpen size={12} />
+                <span>{basename(folder)}</span>
+                <span className="settings-recent-path">{folder}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="settings-section">
+        <div className="settings-heading">
+          Memory
+          <span className="settings-count">{memories.length}</span>
+        </div>
+        <div className="settings-hint">
+          Durable preferences and project facts the agent reuses across sessions.
+        </div>
+        <div className="settings-row">
+          <input
+            value={memInput}
+            onChange={(e) => setMemInput(e.target.value)}
+            placeholder="e.g. User prefers concise Korean reports"
+            onKeyDown={(e) => { if (e.key === 'Enter') void addMemory(); }}
+          />
+          <button onClick={() => void addMemory()} disabled={!memInput.trim() || memBusy}>
+            <Plus size={12} /> Add
+          </button>
+        </div>
+        <div className="settings-row">
+          <input
+            value={memTags}
+            onChange={(e) => setMemTags(e.target.value)}
+            placeholder="tags (comma separated)"
+          />
+          <select
+            className="search-scope"
+            value={memScope}
+            onChange={(e) => setMemScope(e.target.value as 'global' | 'project')}
+            title="Memory scope"
+          >
+            <option value="global">Global</option>
+            <option value="project">Project</option>
+          </select>
+        </div>
+        {memStatus && <div className="settings-hint">{memStatus}</div>}
+        <div className="memory-list">
+          {memories.map((m) => (
+            <div key={m.id} className="memory-item">
+              <span className={`memory-scope ${m.scope}`}>{m.scope}</span>
+              <span className="memory-content">{m.content}</span>
+              <button className="memory-remove" onClick={() => void removeMemory(m.id)} title="Delete memory">
+                <Trash2 size={11} />
+              </button>
+            </div>
+          ))}
+          {memories.length === 0 && <div className="settings-hint">No memories yet.</div>}
+        </div>
+        {memories.length > 0 && (
+          <button className="memory-clear" onClick={() => void clearMemories()}>
+            Clear all memories
+          </button>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">
+          Hooks
+          <span className="settings-count">{hooks.length}</span>
+        </div>
+        <div className="settings-hint">
+          Run local commands on agent lifecycle events. stdin receives JSON. A non-zero exit on tool-before blocks the tool.
+        </div>
+        <div className="settings-row">
+          <input
+            value={hookName}
+            onChange={(e) => setHookName(e.target.value)}
+            placeholder="hook name (optional)"
+          />
+          <select
+            className="search-scope"
+            value={hookEvent}
+            onChange={(e) => setHookEvent(e.target.value as HookEvent)}
+            title="Hook event"
+          >
+            <option value="tool-before">tool-before</option>
+            <option value="tool-after">tool-after</option>
+            <option value="agent-start">agent-start</option>
+            <option value="agent-end">agent-end</option>
+          </select>
+        </div>
+        <div className="settings-row">
+          <input
+            value={hookCommand}
+            onChange={(e) => setHookCommand(e.target.value)}
+            placeholder="command (e.g. node scripts/guard.js)"
+            onKeyDown={(e) => { if (e.key === 'Enter') void addHook(); }}
+          />
+          <input
+            className="hook-timeout"
+            type="number"
+            min={1}
+            max={60}
+            value={hookTimeout}
+            onChange={(e) => setHookTimeout(Number(e.target.value) || 15)}
+            title="Timeout (seconds)"
+          />
+          <button onClick={() => void addHook()} disabled={!hookCommand.trim()}>
+            <Plus size={12} /> Add
+          </button>
+        </div>
+        {hookStatus && <div className="settings-hint">{hookStatus}</div>}
+        <div className="hook-list">
+          {hooks.map((hook) => (
+            <div key={hook.id} className="hook-item">
+              <input
+                type="checkbox"
+                checked={hook.enabled}
+                onChange={() => void toggleHook(hook)}
+                title="Enabled"
+              />
+              <div className="hook-main">
+                <span className="hook-name">
+                  {hook.name} <span className="hook-event">{hook.event}</span>
+                </span>
+                <span className="hook-command" title={hook.command}>{hook.command}</span>
+              </div>
+              <button className="hook-btn" onClick={() => void testHookById(hook.id)} title="Test hook">
+                <Play size={11} />
+              </button>
+              <button className="hook-btn" onClick={() => void removeHook(hook.id)} title="Delete hook">
+                <Trash2 size={11} />
+              </button>
+            </div>
+          ))}
+          {hooks.length === 0 && <div className="settings-hint">No hooks configured.</div>}
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">About</div>
+        <div className="settings-about">
+          <span>Version</span><span>{info?.version ?? '—'}</span>
+          <span>Electron</span><span>{info?.electron ?? '—'}</span>
+          <span>Chromium</span><span>{info?.chrome ?? '—'}</span>
+          <span>Node</span><span>{info?.node ?? '—'}</span>
+        </div>
+      </section>
+    </div>
+  );
+}

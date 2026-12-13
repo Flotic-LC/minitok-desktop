@@ -1,0 +1,7 @@
+
+[probe] did-finish-load
+(node:24432) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `electron --trace-deprecation ...` to show where the warning was created)
+[selftest] {"roots":1,"active":"C:\\Users\\J1\\Documents\\Qoder\\2026-12-11\\d0fbe53b\\minitok-desktop","recent":1,"setOk":true,"activeOk":true,"files":3,"allRoots":1,"allFiles":3,"listed":70,"listedRoots":1,"opened":1,"csFiles":1,"ctx0":0,"ctx3":3,"settingsUrl":"http://127.0.0.1:11434","sessionFiles":0,"max":false}
+[selftest] SELFTEST_OK
+[24432:1212/023045.169:ERROR:command_buffer_proxy_impl.cc(325)] GPU state invalid after WaitForGetOffsetInRange.

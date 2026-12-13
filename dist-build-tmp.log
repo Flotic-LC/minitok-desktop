@@ -1,0 +1,143 @@
+
+> minitok-desktop@0.1.0 dist:tmp
+> npm run build && node scripts/dist-tmp.mjs
+
+
+> minitok-desktop@0.1.0 build
+> npm run build:main && npm run build:renderer
+
+
+> minitok-desktop@0.1.0 build:main
+> node -e "require('fs').rmSync('dist/main',{recursive:true,force:true})" && tsc -p tsconfig.main.json
+
+
+> minitok-desktop@0.1.0 build:renderer
+> vite build
+
+[36mvite v6.4.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 2656 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m../../dist/renderer/[22m[32mindex.html                           [39m[1m[2m     0.77 kB[22m[1m[22m[2m │ gzip:     0.43 kB[22m
+[2m../../dist/renderer/[22m[32massets/codicon-DCmgc-ay.ttf          [39m[1m[2m    80.34 kB[22m[1m[22m
+[2m../../dist/renderer/[22m[35massets/index-CuwIdvdX.css            [39m[1m[2m   145.69 kB[22m[1m[22m[2m │ gzip:    24.58 kB[22m
+[2m../../dist/renderer/[22m[36massets/azcli-BaLxmfj-.js             [39m[1m[2m     1.09 kB[22m[1m[22m[2m │ gzip:     0.46 kB[22m
+[2m../../dist/renderer/[22m[36massets/javascript-gGbAAFuB.js        [39m[1m[2m     1.19 kB[22m[1m[22m[2m │ gzip:     0.62 kB[22m
+[2m../../dist/renderer/[22m[36massets/ini-Drc7WvVn.js               [39m[1m[2m     1.35 kB[22m[1m[22m[2m │ gzip:     0.68 kB[22m
+[2m../../dist/renderer/[22m[36massets/csp-5Rap-vPy.js               [39m[1m[2m     1.67 kB[22m[1m[22m[2m │ gzip:     0.66 kB[22m
+[2m../../dist/renderer/[22m[36massets/pla-B03wrqEc.js               [39m[1m[2m     1.93 kB[22m[1m[22m[2m │ gzip:     0.79 kB[22m
+[2m../../dist/renderer/[22m[36massets/scheme-Bio4gycK.js            [39m[1m[2m     2.01 kB[22m[1m[22m[2m │ gzip:     0.96 kB[22m
+[2m../../dist/renderer/[22m[36massets/flow9-i9-g7ZhI.js             [39m[1m[2m     2.06 kB[22m[1m[22m[2m │ gzip:     1.00 kB[22m
+[2m../../dist/renderer/[22m[36massets/sb-CDntyWJ8.js                [39m[1m[2m     2.08 kB[22m[1m[22m[2m │ gzip:     0.97 kB[22m
+[2m../../dist/renderer/[22m[36massets/bat-CFOPXBzS.js               [39m[1m[2m     2.09 kB[22m[1m[22m[2m │ gzip:     1.01 kB[22m
+[2m../../dist/renderer/[22m[36massets/dockerfile-Zznr-cwX.js        [39m[1m[2m     2.12 kB[22m[1m[22m[2m │ gzip:     0.82 kB[22m
+[2m../../dist/renderer/[22m[36massets/pascaligo-Bc-ZgV77.js         [39m[1m[2m     2.25 kB[22m[1m[22m[2m │ gzip:     1.05 kB[22m
+[2m../../dist/renderer/[22m[36massets/lua-nf6ki56Z.js               [39m[1m[2m     2.37 kB[22m[1m[22m[2m │ gzip:     1.07 kB[22m
+[2m../../dist/renderer/[22m[36massets/cameligo-BFG1Mk7z.js          [39m[1m[2m     2.43 kB[22m[1m[22m[2m │ gzip:     1.10 kB[22m
+[2m../../dist/renderer/[22m[36massets/graphql-Cg7bfA9N.js           [39m[1m[2m     2.51 kB[22m[1m[22m[2m │ gzip:     1.17 kB[22m
+[2m../../dist/renderer/[22m[36massets/objective-c-B5zXfXm9.js       [39m[1m[2m     2.65 kB[22m[1m[22m[2m │ gzip:     1.20 kB[22m
+[2m../../dist/renderer/[22m[36massets/xml-y1M8JauX.js               [39m[1m[2m     2.67 kB[22m[1m[22m[2m │ gzip:     1.11 kB[22m
+[2m../../dist/renderer/[22m[36massets/lexon-YWi4-JPR.js             [39m[1m[2m     2.68 kB[22m[1m[22m[2m │ gzip:     1.07 kB[22m
+[2m../../dist/renderer/[22m[36massets/bicep-BfEKNvv3.js             [39m[1m[2m     2.78 kB[22m[1m[22m[2m │ gzip:     1.11 kB[22m
+[2m../../dist/renderer/[22m[36massets/sparql-DHaeiCBh.js            [39m[1m[2m     2.80 kB[22m[1m[22m[2m │ gzip:     1.30 kB[22m
+[2m../../dist/renderer/[22m[36massets/mips-B_c3zf-v.js              [39m[1m[2m     2.83 kB[22m[1m[22m[2m │ gzip:     1.22 kB[22m
+[2m../../dist/renderer/[22m[36massets/go-Cphgjts3.js                [39m[1m[2m     2.90 kB[22m[1m[22m[2m │ gzip:     1.29 kB[22m
+[2m../../dist/renderer/[22m[36massets/sophia-C5WLch3f.js            [39m[1m[2m     3.01 kB[22m[1m[22m[2m │ gzip:     1.35 kB[22m
+[2m../../dist/renderer/[22m[36massets/typespec-D-MeaMDU.js          [39m[1m[2m     3.04 kB[22m[1m[22m[2m │ gzip:     1.23 kB[22m
+[2m../../dist/renderer/[22m[36massets/m3-Cpb6xl2v.js                [39m[1m[2m     3.06 kB[22m[1m[22m[2m │ gzip:     1.47 kB[22m
+[2m../../dist/renderer/[22m[36massets/fsharp-CzKuDChf.js            [39m[1m[2m     3.23 kB[22m[1m[22m[2m │ gzip:     1.46 kB[22m
+[2m../../dist/renderer/[22m[36massets/pascal-CXOwvkN_.js            [39m[1m[2m     3.24 kB[22m[1m[22m[2m │ gzip:     1.54 kB[22m
+[2m../../dist/renderer/[22m[36massets/shell-CX-rkNHf.js             [39m[1m[2m     3.32 kB[22m[1m[22m[2m │ gzip:     1.35 kB[22m
+[2m../../dist/renderer/[22m[36massets/r-CdQndTaG.js                 [39m[1m[2m     3.38 kB[22m[1m[22m[2m │ gzip:     1.42 kB[22m
+[2m../../dist/renderer/[22m[36massets/qsharp-DXyYeYxl.js            [39m[1m[2m     3.44 kB[22m[1m[22m[2m │ gzip:     1.56 kB[22m
+[2m../../dist/renderer/[22m[36massets/java-B_fMsGYe.js              [39m[1m[2m     3.47 kB[22m[1m[22m[2m │ gzip:     1.55 kB[22m
+[2m../../dist/renderer/[22m[36massets/powershell-Dd3NCNK9.js        [39m[1m[2m     3.52 kB[22m[1m[22m[2m │ gzip:     1.53 kB[22m
+[2m../../dist/renderer/[22m[36massets/cypher-DrQuvNYM.js            [39m[1m[2m     3.63 kB[22m[1m[22m[2m │ gzip:     1.58 kB[22m
+[2m../../dist/renderer/[22m[36massets/kotlin-BSkB5QuD.js            [39m[1m[2m     3.69 kB[22m[1m[22m[2m │ gzip:     1.63 kB[22m
+[2m../../dist/renderer/[22m[36massets/redis-CVwtpugi.js             [39m[1m[2m     3.80 kB[22m[1m[22m[2m │ gzip:     1.64 kB[22m
+[2m../../dist/renderer/[22m[36massets/tcl-DnHyzjbg.js               [39m[1m[2m     3.82 kB[22m[1m[22m[2m │ gzip:     1.52 kB[22m
+[2m../../dist/renderer/[22m[36massets/coffee-CDGzqUPQ.js            [39m[1m[2m     3.84 kB[22m[1m[22m[2m │ gzip:     1.45 kB[22m
+[2m../../dist/renderer/[22m[36massets/hcl-0cvrggvQ.js               [39m[1m[2m     3.84 kB[22m[1m[22m[2m │ gzip:     1.64 kB[22m
+[2m../../dist/renderer/[22m[36massets/markdown-DSZPf7rp.js          [39m[1m[2m     4.03 kB[22m[1m[22m[2m │ gzip:     1.53 kB[22m
+[2m../../dist/renderer/[22m[36massets/restructuredtext-DfzH4Xui.js  [39m[1m[2m     4.14 kB[22m[1m[22m[2m │ gzip:     1.52 kB[22m
+[2m../../dist/renderer/[22m[36massets/less-BsTHnhdd.js              [39m[1m[2m     4.14 kB[22m[1m[22m[2m │ gzip:     1.57 kB[22m
+[2m../../dist/renderer/[22m[36massets/apex-DyP6w7ZV.js              [39m[1m[2m     4.20 kB[22m[1m[22m[2m │ gzip:     1.91 kB[22m
+[2m../../dist/renderer/[22m[36massets/liquid-BD71yiip.js            [39m[1m[2m     4.22 kB[22m[1m[22m[2m │ gzip:     1.81 kB[22m
+[2m../../dist/renderer/[22m[36massets/yaml-5jfKQC7v.js              [39m[1m[2m     4.27 kB[22m[1m[22m[2m │ gzip:     1.67 kB[22m
+[2m../../dist/renderer/[22m[36massets/rust-D5C2fndG.js              [39m[1m[2m     4.41 kB[22m[1m[22m[2m │ gzip:     1.97 kB[22m
+[2m../../dist/renderer/[22m[36massets/python-3URynO4G.js            [39m[1m[2m     4.45 kB[22m[1m[22m[2m │ gzip:     1.83 kB[22m
+[2m../../dist/renderer/[22m[36massets/dart-CFKIUWau.js              [39m[1m[2m     4.50 kB[22m[1m[22m[2m │ gzip:     1.80 kB[22m
+[2m../../dist/renderer/[22m[36massets/css-D3h14YRZ.js               [39m[1m[2m     4.76 kB[22m[1m[22m[2m │ gzip:     1.53 kB[22m
+[2m../../dist/renderer/[22m[36massets/csharp-dUCx_-0o.js            [39m[1m[2m     4.77 kB[22m[1m[22m[2m │ gzip:     1.87 kB[22m
+[2m../../dist/renderer/[22m[36massets/pug-BaJupSGV.js               [39m[1m[2m     5.07 kB[22m[1m[22m[2m │ gzip:     1.80 kB[22m
+[2m../../dist/renderer/[22m[36massets/mdx-CEhDQVTy.js               [39m[1m[2m     5.12 kB[22m[1m[22m[2m │ gzip:     1.59 kB[22m
+[2m../../dist/renderer/[22m[36massets/msdax-rUNN04Wq.js             [39m[1m[2m     5.16 kB[22m[1m[22m[2m │ gzip:     2.11 kB[22m
+[2m../../dist/renderer/[22m[36massets/html-D3-7u03E.js              [39m[1m[2m     5.27 kB[22m[1m[22m[2m │ gzip:     1.54 kB[22m
+[2m../../dist/renderer/[22m[36massets/swift-DwJ7jVG9.js             [39m[1m[2m     5.42 kB[22m[1m[22m[2m │ gzip:     2.22 kB[22m
+[2m../../dist/renderer/[22m[36massets/cpp-CLLBncYj.js               [39m[1m[2m     5.55 kB[22m[1m[22m[2m │ gzip:     2.24 kB[22m
+[2m../../dist/renderer/[22m[36massets/ecl-Ce3n6wWz.js               [39m[1m[2m     5.59 kB[22m[1m[22m[2m │ gzip:     2.38 kB[22m
+[2m../../dist/renderer/[22m[36massets/typescript-CeZfppot.js        [39m[1m[2m     5.67 kB[22m[1m[22m[2m │ gzip:     2.32 kB[22m
+[2m../../dist/renderer/[22m[36massets/vb-DgyLZaXg.js                [39m[1m[2m     6.04 kB[22m[1m[22m[2m │ gzip:     2.21 kB[22m
+[2m../../dist/renderer/[22m[36massets/twig-CPajHgWi.js              [39m[1m[2m     6.22 kB[22m[1m[22m[2m │ gzip:     1.68 kB[22m
+[2m../../dist/renderer/[22m[36massets/scss-4Ik7cdeQ.js              [39m[1m[2m     6.66 kB[22m[1m[22m[2m │ gzip:     1.90 kB[22m
+[2m../../dist/renderer/[22m[36massets/handlebars-BTuOiJUI.js        [39m[1m[2m     7.03 kB[22m[1m[22m[2m │ gzip:     1.76 kB[22m
+[2m../../dist/renderer/[22m[36massets/julia-Bqgm2twL.js             [39m[1m[2m     7.40 kB[22m[1m[22m[2m │ gzip:     2.80 kB[22m
+[2m../../dist/renderer/[22m[36massets/scala-BoFRg7Ot.js             [39m[1m[2m     7.56 kB[22m[1m[22m[2m │ gzip:     2.25 kB[22m
+[2m../../dist/renderer/[22m[36massets/wgsl-DYQUnd45.js              [39m[1m[2m     7.58 kB[22m[1m[22m[2m │ gzip:     2.88 kB[22m
+[2m../../dist/renderer/[22m[36massets/st-pnP8ivHi.js                [39m[1m[2m     7.65 kB[22m[1m[22m[2m │ gzip:     2.39 kB[22m
+[2m../../dist/renderer/[22m[36massets/systemverilog-B9Xyijhd.js     [39m[1m[2m     7.85 kB[22m[1m[22m[2m │ gzip:     2.91 kB[22m
+[2m../../dist/renderer/[22m[36massets/postiats-BKlk5iyT.js          [39m[1m[2m     8.10 kB[22m[1m[22m[2m │ gzip:     2.59 kB[22m
+[2m../../dist/renderer/[22m[36massets/php-CpIb_Oan.js               [39m[1m[2m     8.27 kB[22m[1m[22m[2m │ gzip:     2.22 kB[22m
+[2m../../dist/renderer/[22m[36massets/perl-CwNk8-XU.js              [39m[1m[2m     8.50 kB[22m[1m[22m[2m │ gzip:     3.29 kB[22m
+[2m../../dist/renderer/[22m[36massets/ruby-Cp1zYvxS.js              [39m[1m[2m     8.75 kB[22m[1m[22m[2m │ gzip:     2.73 kB[22m
+[2m../../dist/renderer/[22m[36massets/razor-plQ-X2nu.js             [39m[1m[2m     9.03 kB[22m[1m[22m[2m │ gzip:     2.44 kB[22m
+[2m../../dist/renderer/[22m[36massets/protobuf-COyEY5Pt.js          [39m[1m[2m     9.29 kB[22m[1m[22m[2m │ gzip:     2.22 kB[22m
+[2m../../dist/renderer/[22m[36massets/clojure-DTECt2xU.js           [39m[1m[2m     9.89 kB[22m[1m[22m[2m │ gzip:     3.76 kB[22m
+[2m../../dist/renderer/[22m[36massets/elixir-deUWdS0T.js            [39m[1m[2m    10.50 kB[22m[1m[22m[2m │ gzip:     2.68 kB[22m
+[2m../../dist/renderer/[22m[36massets/sql-CCSDG5nI.js               [39m[1m[2m    10.54 kB[22m[1m[22m[2m │ gzip:     4.01 kB[22m
+[2m../../dist/renderer/[22m[36massets/mysql-DDwshQtU.js             [39m[1m[2m    11.52 kB[22m[1m[22m[2m │ gzip:     4.22 kB[22m
+[2m../../dist/renderer/[22m[36massets/redshift-25W9uPmb.js          [39m[1m[2m    12.05 kB[22m[1m[22m[2m │ gzip:     4.48 kB[22m
+[2m../../dist/renderer/[22m[36massets/pgsql-tGk8EFnU.js             [39m[1m[2m    13.71 kB[22m[1m[22m[2m │ gzip:     4.65 kB[22m
+[2m../../dist/renderer/[22m[36massets/abap-BrgZPUOV.js              [39m[1m[2m    14.41 kB[22m[1m[22m[2m │ gzip:     5.46 kB[22m
+[2m../../dist/renderer/[22m[36massets/freemarker2-URz_Ufwl.js       [39m[1m[2m    16.35 kB[22m[1m[22m[2m │ gzip:     4.30 kB[22m
+[2m../../dist/renderer/[22m[36massets/powerquery-Bhzvs7bI.js        [39m[1m[2m    17.19 kB[22m[1m[22m[2m │ gzip:     5.00 kB[22m
+[2m../../dist/renderer/[22m[36massets/solidity-Tw7wswEv.js          [39m[1m[2m    18.84 kB[22m[1m[22m[2m │ gzip:     4.62 kB[22m
+[2m../../dist/renderer/[22m[36massets/tsMode-D5DcT2JG.js            [39m[1m[2m    23.10 kB[22m[1m[22m[2m │ gzip:     6.51 kB[22m
+[2m../../dist/renderer/[22m[36massets/cssMode-bd1jtjgP.js           [39m[1m[2m    32.36 kB[22m[1m[22m[2m │ gzip:     8.79 kB[22m
+[2m../../dist/renderer/[22m[36massets/htmlMode-TL-uy7Eg.js          [39m[1m[2m    32.91 kB[22m[1m[22m[2m │ gzip:     8.92 kB[22m
+[2m../../dist/renderer/[22m[36massets/jsonMode-BorgcR3p.js          [39m[1m[2m    41.78 kB[22m[1m[22m[2m │ gzip:    12.13 kB[22m
+[2m../../dist/renderer/[22m[36massets/index-DagyM6j2.js             [39m[1m[33m12,218.30 kB[39m[22m[2m │ gzip: 2,965.82 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 17.74s[39m
+[dist:tmp] output -> C:\Users\J1\AppData\Local\Temp\opencode\minitok-release
+  • electron-builder  version=26.18.0 os=10.0.28000
+  • loaded configuration  file=package.json ("build" field)
+  • author is missed in the package.json  appPackageFile=C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\package.json
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=35.7.5 appOutDir=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked
+  • searching for node modules  pm=npm searchDir=C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop
+  • duplicate dependency references  dependencies=["react-dom@19.3.1"]
+  • updating asar integrity executable resource  executablePath=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\Minitok Desktop.exe
+  • default Electron icon is used  reason=application icon is not set
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\Minitok Desktop.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-x64\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-arm64\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\winpty-agent.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-arm64\winpty-agent.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-arm64\conpty\OpenConsole.exe
+  • building        target=nsis file=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\Minitok Desktop Setup 0.1.0.exe archs=x64 oneClick=true perMachine=false
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\t-XJPGnI\elevate-staging-1\resources\elevate.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\Minitok Desktop Setup 0.1.0.__uninstaller.exe
+  • no code signing certificate configured, signing is skipped  path=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\Minitok Desktop Setup 0.1.0.exe
+  • building block map  blockMapFile=C:\Users\J1\AppData\Local\Temp\opencode\minitok-release\Minitok Desktop Setup 0.1.0.exe.blockmap

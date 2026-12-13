@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Quick Note</title>
+<style>
+  :root { --bg:#1c1c1e; --bg2:#2c2c2e; --text1:rgba(255,255,255,.92); --text3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.36); --blue:#0a84ff; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; }
+  body { background:var(--bg); color:var(--text1); font:13px/1.5 -apple-system,'Segoe UI',sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+  header { -webkit-app-region:drag; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--sep); }
+  header span { font-weight:600; font-size:12px; color:var(--text3); letter-spacing:.06em; }
+  header button { -webkit-app-region:no-drag; background:none; border:none; color:var(--text3); cursor:pointer; font-size:14px; padding:2px 6px; border-radius:6px; }
+  header button:hover { background:var(--bg2); color:var(--text1); }
+  textarea { flex:1; background:transparent; border:none; outline:none; resize:none; color:var(--text1); padding:12px; font:13px/1.6 'SF Mono',Consolas,monospace; }
+  textarea::placeholder { color:var(--text3); }
+  footer { padding:6px 12px; font-size:11px; color:var(--text3); border-top:1px solid var(--sep); display:flex; justify-content:space-between; }
+  .saved { color:var(--blue); }
+</style>
+</head>
+<body>
+<header><span>QUICK NOTE</span><button id="close" title="숨기기 (Esc)">✕</button></header>
+<textarea id="note" placeholder="메모를 입력하세요… 자동 저장됩니다." spellcheck="false"></textarea>
+<footer><span id="status">불러오는 중…</span><span>Ctrl+Alt+N</span></footer>
+<script>
+  const note = document.getElementById('note');
+  const status = document.getElementById('status');
+  let timer = null;
+  window.minitok.quickNote.get().then((text) => {
+    note.value = text;
+    status.textContent = '저장됨';
+    status.classList.add('saved');
+    note.focus();
+  });
+  note.addEventListener('input', () => {
+    status.textContent = '저장 중…';
+    status.classList.remove('saved');
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      await window.minitok.quickNote.save(note.value);
+      status.textContent = '저장됨';
+      status.classList.add('saved');
+    }, 400);
+  });
+  document.getElementById('close').addEventListener('click', () => window.minitok.quickNote.hide());
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.minitok.quickNote.hide(); });
+</script>
+</body>
+</html>

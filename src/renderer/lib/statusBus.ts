@@ -1,0 +1,33 @@
+export interface AppStatus {
+  view?: string;
+  agentRunning?: boolean;
+  message?: string;
+  tone?: 'info' | 'success' | 'warning' | 'error';
+  at?: number;
+}
+
+type Listener = (status: AppStatus) => void;
+
+const listeners = new Set<Listener>();
+let current: AppStatus = {};
+
+export function emitStatus(update: AppStatus): void {
+  current = { ...current, ...update, at: Date.now() };
+  for (const listener of listeners) {
+    try {
+      listener(current);
+    } catch {
+      /* ignore listener errors */
+    }
+  }
+}
+
+export function onStatus(listener: Listener): () => void {
+  listeners.add(listener);
+  listener(current);
+  return () => listeners.delete(listener);
+}
+
+export function getStatus(): AppStatus {
+  return current;
+}

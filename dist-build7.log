@@ -1,0 +1,26 @@
+  • electron-builder  version=26.18.0 os=10.0.28000
+  • loaded configuration  file=package.json ("build" field)
+  • author is missed in the package.json  appPackageFile=C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\package.json
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=35.7.5 appOutDir=release7\win-unpacked
+  • downloaded      label=electron progress=100%
+  • directory rename failed, retrying  src=release7\win-unpacked.tmp dest=release7\win-unpacked code=EPERM
+  • directory rename failed, retrying  src=release7\win-unpacked.tmp dest=release7\win-unpacked code=EPERM
+  • directory rename failed, retrying  src=release7\win-unpacked.tmp dest=release7\win-unpacked code=EPERM
+  • directory rename failed, retrying  src=release7\win-unpacked.tmp dest=release7\win-unpacked code=EPERM
+  • directory rename failed, retrying  src=release7\win-unpacked.tmp dest=release7\win-unpacked code=EPERM
+  • directory rename failed repeatedly; falling back to copy+delete  src=release7\win-unpacked.tmp dest=release7\win-unpacked
+  ⨯ Failed to move directory from C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp to C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked: EBUSY: resource busy or locked, unlink 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp\resources\default_app.asar'; last rename error: EPERM: operation not permitted, rename 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp' -> 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked'  failedTask=build stackTrace=Error: Failed to move directory from C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp to C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked: EBUSY: resource busy or locked, unlink 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp\resources\default_app.asar'; last rename error: EPERM: operation not permitted, rename 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked.tmp' -> 'C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\release7\win-unpacked'
+    at moveDirAtomic (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\util\electronGet.ts:243:11)
+    at extractArchive (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\util\electronGet.ts:321:5)
+    at unpack (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\electron\ElectronFramework.ts:259:5)
+    at ElectronFramework.prepareApplicationStageDirectory (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\electron\ElectronFramework.ts:157:27)
+    at WinPackager.doPack (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\platformPackager.ts:261:5)
+    at WinPackager.pack (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\platformPackager.ts:167:5)
+    at Packager.doBuild (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\packager.ts:539:11)
+    at executeFinally (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\builder-util\src\promise.ts:12:14)
+    at Packager.build (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\app-builder-lib\src\packager.ts:459:31)
+    at executeFinally (C:\Users\J1\Documents\Qoder\2026-12-11\d0fbe53b\minitok-desktop\node_modules\builder-util\src\promise.ts:12:14)

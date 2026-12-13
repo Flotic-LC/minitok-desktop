@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <style>
+      :root {
+        --mt-boot-bg: Canvas;
+        --mt-boot-logo: color-mix(in srgb, GrayText 72%, transparent);
+        --mt-boot-sweep: color-mix(in srgb, GrayText 48%, transparent);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --mt-boot-sweep: color-mix(in srgb, CanvasText 38%, transparent); }
+      }
+      html, body { margin: 0; height: 100%; background: var(--mt-boot-bg); }
+      .mt-splash {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: var(--mt-boot-bg); -webkit-app-region: drag;
+        font-family: "SF Pro Text", "Pretendard", system-ui, -apple-system, sans-serif;
+      }
+      .mt-splash[data-hidden="true"] {
+        pointer-events: none; opacity: 0;
+        transition: opacity 140ms ease-out;
+      }
+      .mt-logo {
+        position: relative; width: 72px; height: 72px;
+        color: var(--mt-boot-logo); opacity: 0.72;
+      }
+      .mt-logo__ring, .mt-logo__core, .mt-logo__sweep {
+        position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      }
+      .mt-logo__ring {
+        border: 1.5px solid currentColor;
+        animation: mt-breathe 2.4s ease-in-out infinite;
+      }
+      .mt-logo__core {
+        inset: 18px;
+        background: radial-gradient(circle at 50% 40%, currentColor 0%, transparent 70%);
+        filter: blur(0.4px);
+      }
+      .mt-logo__sweep {
+        overflow: hidden; mix-blend-mode: multiply;
+        mask-image: radial-gradient(circle, black 40%, transparent 70%);
+        -webkit-mask-image: radial-gradient(circle, black 40%, transparent 70%);
+      }
+      @media (prefers-color-scheme: dark) {
+        .mt-logo__sweep { mix-blend-mode: screen; }
+      }
+      .mt-logo__sweep::before {
+        content: ""; position: absolute; inset: -20%;
+        background: linear-gradient(115deg, transparent 30%, var(--mt-boot-sweep) 50%, transparent 70%);
+        filter: blur(8px);
+        transform: translateY(-120%) rotate(-24deg);
+        animation: mt-sweep 2.15s cubic-bezier(0.28, 0, 0.62, 1) infinite;
+      }
+      .mt-label {
+        position: absolute; bottom: 28%; left: 0; right: 0;
+        text-align: center; font-size: 11px; letter-spacing: 0.08em;
+        color: color-mix(in srgb, GrayText 80%, transparent);
+        text-transform: uppercase;
+      }
+      @keyframes mt-breathe {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.78; transform: scale(0.985); }
+      }
+      @keyframes mt-sweep {
+        0% { transform: translateY(-120%) rotate(-24deg); }
+        72%, 100% { transform: translateY(120%) rotate(-24deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mt-logo__ring, .mt-logo__sweep::before { animation: none; }
+        .mt-logo__sweep { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mt-splash" id="mt-splash" role="status" aria-label="Minitok Desktop 시작 중">
+      <div class="mt-logo" aria-hidden="true">
+        <div class="mt-logo__ring"></div>
+        <div class="mt-logo__core"></div>
+        <div class="mt-logo__sweep"></div>
+      </div>
+      <div class="mt-label">Minitok</div>
+    </div>
+  </body>
+</html>

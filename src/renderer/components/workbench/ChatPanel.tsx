@@ -1,0 +1,517 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2 } from 'lucide-react';
+import { startRecording, RecordingHandle } from '../../lib/recorder';
+import { onRunGoal } from '../../lib/goalBus';
+import { emitStatus } from '../../lib/statusBus';
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+type Mode = 'chat' | 'agent';
+
+interface AgentBlock {
+  id: string;
+  type: 'user' | 'text' | 'tool';
+  text?: string;
+  tool?: string;
+  args?: string;
+  result?: string;
+  ok?: boolean;
+  running?: boolean;
+}
+
+const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+function parseSkillCommand(text: string, skills: SkillSummary[]): { skill: SkillSummary; task: string } | null {
+  const match = /^\/([A-Za-z0-9_-]+)\s+([\s\S]+)$/.exec(text);
+  if (!match) return null;
+  const skill = skills.find(s => s.id.toLowerCase() === match[1].toLowerCase());
+  return skill ? { skill, task: match[2].trim() } : null;
+}
+
+export function ChatPanel() {
+  const [mode, setMode] = useState<Mode>('agent');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [agentBlocks, setAgentBlocks] = useState<AgentBlock[]>([]);
+  const [input, setInput] = useState('');
+  const [models, setModels] = useState<OllamaModelInfo[]>([]);
+  const [model, setModel] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const [allowWrite, setAllowWrite] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const runIdRef = useRef<string | null>(null);
+  const textAccumRef = useRef('');
+  const activeTextIdRef = useRef<string | null>(null);
+  const agentHistoryRef = useRef<AgentHistoryMessage[]>([]);
+  const [skills, setSkills] = useState<SkillSummary[]>([]);
+  const [pickedSkill, setPickedSkill] = useState<SkillSummary | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerIndex, setPickerIndex] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+  const recorderRef = useRef<RecordingHandle | null>(null);
+
+  useEffect(() => () => { recorderRef.current?.cancel(); }, []);
+
+  useEffect(() => {
+    void window.minitok.agentHistory.get()
+      .then((h) => { agentHistoryRef.current = h; })
+      .catch(() => { /* keep empty history */ });
+  }, []);
+
+  const refreshSkills = useCallback(async () => {
+    try {
+      setSkills(await window.minitok.skills.list());
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => { void refreshSkills(); }, [refreshSkills]);
+
+  useEffect(() => {
+    void Promise.all([window.minitok.chat.listModels(), window.minitok.settings.get()]).then(([ms, st]) => {
+      setModels(ms);
+      if (ms.length > 0 && !model) {
+        const preferred = st.defaultModel && ms.some(m => m.name === st.defaultModel)
+          ? st.defaultModel
+          : ms[0].name;
+        setModel(preferred);
+      }
+    });
+
+    const offChunk = window.minitok.chat.onChunk(({ messageId, delta, done }) => {
+      setMessages(prev => prev.map(m =>
+        m.id === messageId ? { ...m, content: m.content + delta } : m
+      ));
+      if (done) setStreaming(false);
+    });
+
+    const offError = window.minitok.chat.onError(({ messageId, error }) => {
+      setMessages(prev => prev.map(m =>
+        m.id === messageId ? { ...m, content: `${m.content}\n\n⚠ ${error}` } : m
+      ));
+      setStreaming(false);
+    });
+
+    const offAgent = window.minitok.agent.onEvent((ev) => {
+      if (!runIdRef.current || ev.runId !== runIdRef.current) return;
+      if (ev.type === 'text' && ev.delta) {
+        textAccumRef.current += ev.delta;
+        const id = activeTextIdRef.current;
+        setAgentBlocks(prev => prev.map(b => (b.id === id ? { ...b, text: (b.text ?? '') + ev.delta } : b)));
+      } else if (ev.type === 'tool-start') {
+        setAgentBlocks(prev => [...prev, { id: uid(), type: 'tool', tool: ev.tool ?? 'tool', args: ev.args, running: true }]);
+      } else if (ev.type === 'tool-result') {
+        setAgentBlocks(prev => {
+          for (let i = prev.length - 1; i >= 0; i--) {
+            const b = prev[i];
+            if (b.type === 'tool' && b.running && b.tool === ev.tool) {
+              const next = [...prev];
+              next[i] = { ...b, running: false, ok: ev.ok, result: ev.result };
+              return next;
+            }
+          }
+          return prev;
+        });
+      } else if (ev.type === 'error') {
+        const id = activeTextIdRef.current;
+        setAgentBlocks(prev => prev.map(b =>
+          b.id === id ? { ...b, text: `${b.text ?? ''}\n\n⚠ ${ev.error ?? 'error'}` } : b
+        ));
+        setStreaming(false);
+      } else if (ev.type === 'done') {
+        setStreaming(false);
+        const text = textAccumRef.current.trim();
+        if (text) {
+          agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'assistant', content: text }];
+          void window.minitok.agentHistory.save(agentHistoryRef.current).catch(() => { /* ignore */ });
+        }
+        textAccumRef.current = '';
+      }
+    });
+
+    return () => { offChunk(); offError(); offAgent(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, agentBlocks]);
+
+  const sendChat = useCallback(async () => {
+    const parsed = pickedSkill ? { skill: pickedSkill, task: input.trim() } : parseSkillCommand(input, skills);
+    const text = parsed ? parsed.task : input.trim();
+    if (!text || streaming || !model) return;
+
+    const displayText = parsed?.skill ? `/${parsed.skill.id} ${text}` : text;
+    const userMsg: ChatMessage = { id: uid(), role: 'user', content: displayText };
+    const assistantId = uid();
+    const assistantMsg: ChatMessage = { id: assistantId, role: 'assistant', content: '' };
+    const history = [...messages, userMsg];
+
+    let system: string | undefined;
+    if (parsed?.skill) {
+      try {
+        const detail = await window.minitok.skills.get(parsed.skill.id);
+        system = `Active skill "${detail.name}":\n\n${detail.content}`;
+      } catch { /* ignore skill load failure */ }
+    }
+
+    setMessages([...history, assistantMsg]);
+    setInput('');
+    setPickedSkill(null);
+    setStreaming(true);
+
+    try {
+      const { messageId } = await window.minitok.chat.send({
+        model,
+        messages: history.filter(m => m.content !== '').map(({ role, content }) => ({ role, content })),
+        system,
+      });
+      if (messageId !== assistantId) {
+        setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, id: messageId } : m));
+      }
+    } catch (err) {
+      setMessages(prev => prev.map(m =>
+        m.id === assistantId
+          ? { ...m, content: `⚠ ${err instanceof Error ? err.message : String(err)}` }
+          : m
+      ));
+      setStreaming(false);
+    }
+  }, [input, streaming, model, messages, pickedSkill, skills]);
+
+  const sendAgent = useCallback(async (override?: string) => {
+    const base = override ?? input;
+    const parsed = pickedSkill ? { skill: pickedSkill, task: base.trim() } : parseSkillCommand(base, skills);
+    const task = parsed ? parsed.task : base.trim();
+    if (!task || streaming || !model) return;
+
+    const history = agentHistoryRef.current.slice(-8);
+    agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'user', content: task }];
+    void window.minitok.agentHistory.save(agentHistoryRef.current).catch(() => { /* ignore */ });
+
+    const textBlockId = uid();
+    textAccumRef.current = '';
+    activeTextIdRef.current = textBlockId;
+    setAgentBlocks(prev => [
+      ...prev,
+      { id: uid(), type: 'user', text: parsed?.skill ? `/${parsed.skill.id} ${task}` : task },
+      { id: textBlockId, type: 'text', text: '' },
+    ]);
+    setInput('');
+    setPickedSkill(null);
+    setStreaming(true);
+
+    try {
+      const { runId } = await window.minitok.agent.run({
+        model,
+        task,
+        history,
+        allowWrite,
+        skillId: parsed?.skill.id,
+      });
+      runIdRef.current = runId;
+    } catch (err) {
+      setAgentBlocks(prev => prev.map(b =>
+        b.id === textBlockId ? { ...b, text: `⚠ ${err instanceof Error ? err.message : String(err)}` } : b
+      ));
+      setStreaming(false);
+    }
+  }, [input, streaming, model, allowWrite, pickedSkill, skills]);
+
+  const send = useCallback(() => {
+    if (mode === 'agent') void sendAgent();
+    else void sendChat();
+  }, [mode, sendAgent, sendChat]);
+
+  const sendAgentRef = useRef(sendAgent);
+  sendAgentRef.current = sendAgent;
+
+  useEffect(() => onRunGoal((task) => {
+    setMode('agent');
+    setInput(task);
+    setPickedSkill(null);
+    void sendAgentRef.current(task);
+  }), []);
+
+  useEffect(() => {
+    emitStatus({ agentRunning: streaming });
+  }, [streaming]);
+
+  const stop = useCallback(() => {
+    if (mode === 'chat') void window.minitok.chat.stop();
+    else if (runIdRef.current) void window.minitok.agent.stop(runIdRef.current);
+    setStreaming(false);
+  }, [mode]);
+
+  const slashQuery = input.startsWith('/') && !/\s/.test(input) ? input.slice(1).toLowerCase() : null;
+  const filteredSkills = slashQuery === null
+    ? skills
+    : skills.filter(s =>
+        s.id.toLowerCase().includes(slashQuery) ||
+        s.name.toLowerCase().includes(slashQuery) ||
+        s.description.toLowerCase().includes(slashQuery));
+  const showPicker = slashQuery !== null || pickerOpen;
+  const activeIdx = Math.min(pickerIndex, Math.max(0, filteredSkills.length - 1));
+  const selectSkill = (s: SkillSummary) => {
+    setPickedSkill(s);
+    setPickerOpen(false);
+    setInput('');
+    setPickerIndex(0);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (showPicker) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setPickerIndex(Math.min(activeIdx + 1, Math.max(0, filteredSkills.length - 1)));
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setPickerIndex(Math.max(activeIdx - 1, 0));
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setPickerOpen(false);
+        setInput('');
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const skill = filteredSkills[activeIdx];
+        if (skill) selectSkill(skill);
+        return;
+      }
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  };
+
+  const toggleMic = async () => {
+    if (transcribing) return;
+    if (recording) {
+      const handle = recorderRef.current;
+      recorderRef.current = null;
+      setRecording(false);
+      if (!handle) return;
+      setTranscribing(true);
+      setVoiceError('');
+      try {
+        const wav = await handle.stop();
+        const res = await window.minitok.stt.transcribe(wav);
+        if (res.ok && res.text) {
+          setInput(prev => (prev.trim() ? `${prev.trim()} ${res.text}` : res.text ?? ''));
+        } else {
+          setVoiceError(res.error ?? 'Transcription failed');
+        }
+      } catch (err) {
+        setVoiceError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setTranscribing(false);
+      }
+      return;
+    }
+    try {
+      const handle = await startRecording();
+      recorderRef.current = handle;
+      setRecording(true);
+      setVoiceError('');
+    } catch (err) {
+      setVoiceError(`Microphone unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  return (
+    <div className="chat-panel">
+      <div className="chat-header">
+        <div className="chat-head-left">
+          <span className="chat-title">{mode === 'agent' ? 'Agent' : 'AI Chat'}</span>
+          <div className="chat-mode-toggle">
+            <button
+              className={mode === 'chat' ? 'active' : ''}
+              onClick={() => setMode('chat')}
+              disabled={streaming}
+              title="Plain chat"
+            >
+              <MessageSquare size={12} /> Chat
+            </button>
+            <button
+              className={mode === 'agent' ? 'active' : ''}
+              onClick={() => setMode('agent')}
+              disabled={streaming}
+              title="Autonomous agent with workspace tools"
+            >
+              <Bot size={12} /> Agent
+            </button>
+          </div>
+        </div>
+        <div className="chat-head-right">
+          {mode === 'agent' && (
+            <label className="agent-permission" title="Let the agent write files and run commands inside the workspace">
+              <input
+                type="checkbox"
+                checked={allowWrite}
+                onChange={(e) => setAllowWrite(e.target.checked)}
+                disabled={streaming}
+              />
+              Allow edits &amp; commands
+            </label>
+          )}
+          <button
+            className={`chat-skills-btn ${pickerOpen ? 'active' : ''}`}
+            title="Skills (type / or click)"
+            onClick={() => { void refreshSkills(); setPickerOpen(v => !v); }}
+          >
+            <BookOpen size={12} /> Skills
+          </button>
+          <select
+            className="chat-model-select"
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            disabled={streaming}
+          >
+            {models.length === 0 && <option value="">No models (Ollama offline?)</option>}
+            {models.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div className="chat-messages">
+        {mode === 'chat' ? (
+          <>
+            {messages.length === 0 && (
+              <div className="chat-empty">
+                {models.length === 0
+                  ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
+                  : '메시지를 보내 대화를 시작하세요.'}
+              </div>
+            )}
+            {messages.map(m => (
+              <div key={m.id} className={`chat-msg chat-msg--${m.role}`}>
+                <div className="chat-msg-role">{m.role === 'user' ? 'You' : 'AI'}</div>
+                <div className="chat-msg-content">{m.content || (streaming ? '▌' : '')}</div>
+              </div>
+            ))}
+          </>
+        ) : (
+          <>
+            {agentBlocks.length === 0 && (
+              <div className="chat-empty">
+                {models.length === 0
+                  ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
+                  : 'Agent 모드: 작업을 설명하면 파일 탐색·검색·편집·명령 실행을 스스로 수행합니다.'}
+              </div>
+            )}
+            {agentBlocks.map(b => b.type === 'tool' ? (
+              <div key={b.id} className={`agent-tool ${b.running ? 'running' : b.ok ? 'ok' : 'fail'}`}>
+                <div className="agent-tool-head">
+                  <Wrench size={12} />
+                  <span className="agent-tool-name">{b.tool}</span>
+                  <span className="agent-tool-status">{b.running ? 'running…' : b.ok ? 'done' : 'failed'}</span>
+                </div>
+                {b.args && b.args !== '{}' && <div className="agent-tool-args">{b.args}</div>}
+                {b.result && <pre className="agent-tool-result">{b.result}</pre>}
+              </div>
+            ) : (
+              <div key={b.id} className={`chat-msg chat-msg--${b.type === 'user' ? 'user' : 'assistant'}`}>
+                <div className="chat-msg-role">{b.type === 'user' ? 'You' : 'Agent'}</div>
+                <div className="chat-msg-content">
+                  {b.text || (streaming && b.id === activeTextIdRef.current ? '▌' : '')}
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      <div className="chat-input-wrap">
+        {pickedSkill && (
+          <div className="chat-skill-chip-row">
+            <span className="chat-skill-chip">
+              /{pickedSkill.id}
+              <button onClick={() => setPickedSkill(null)} title="Remove skill"><X size={11} /></button>
+            </span>
+          </div>
+        )}
+        {showPicker && (
+          <div className="skill-picker">
+            <div className="skill-picker-head">
+              <span>Skills</span>
+              <button
+                onClick={() => { void window.minitok.skills.openFolder().then(() => refreshSkills()); }}
+                title="Open user skills folder"
+              >
+                Open folder
+              </button>
+            </div>
+            <div className="skill-picker-list">
+              {filteredSkills.map((s, i) => (
+                <button
+                  key={`${s.scope}:${s.id}`}
+                  className={`skill-picker-item ${i === activeIdx ? 'active' : ''}`}
+                  onMouseEnter={() => setPickerIndex(i)}
+                  onClick={() => selectSkill(s)}
+                >
+                  <span className="skill-picker-name">/{s.id}</span>
+                  <span className="skill-picker-desc">{s.description || s.name}</span>
+                  <span className={`skill-scope ${s.scope}`}>{s.scope}</span>
+                </button>
+              ))}
+              {filteredSkills.length === 0 && (
+                <div className="skill-picker-empty">
+                  No skills found. Add a folder with SKILL.md under .minitok/skills or the user skills folder.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        {(recording || voiceError) && (
+          <div className="voice-status">{recording ? 'Recording… click the mic to stop' : voiceError}</div>
+        )}
+      <div className="chat-input-area">
+        <button
+          className={`chat-mic ${recording ? 'recording' : ''}`}
+          onClick={() => void toggleMic()}
+          disabled={transcribing}
+          title={recording ? 'Stop and transcribe' : 'Record voice input'}
+        >
+          {transcribing ? <Loader2 size={14} className="spin" /> : <Mic size={14} />}
+        </button>
+        <textarea
+          className="chat-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={
+            models.length === 0
+              ? 'Ollama not reachable at 127.0.0.1:11434'
+              : mode === 'agent'
+                ? '작업 지시… (예: "package.json 읽고 description 수정해줘")'
+                : '메시지 입력… (Enter 전송, Shift+Enter 줄바꿈)'
+          }
+          rows={3}
+          disabled={models.length === 0}
+        />
+        {streaming ? (
+          <button className="chat-btn chat-btn--stop" onClick={stop}>
+            <Square size={12} /> Stop
+          </button>
+        ) : (
+          <button className="chat-btn chat-btn--send" onClick={send} disabled={!input.trim() || !model}>
+            <Send size={12} /> {mode === 'agent' ? 'Run' : 'Send'}
+          </button>
+        )}
+      </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,663 @@
+export {};
+
+declare global {
+  interface Window {
+    minitok: {
+      windowCtl: {
+        minimize: () => Promise<void>;
+        toggleMaximize: () => Promise<boolean>;
+        close: () => Promise<void>;
+        isMaximized: () => Promise<boolean>;
+        onMaximized: (cb: (maximized: boolean) => void) => () => void;
+      };
+      search: {
+        query: (opts: {
+          query: string;
+          root?: string;
+          scope?: 'active' | 'all';
+          limit?: number;
+          caseSensitive?: boolean;
+          regex?: boolean;
+          contextLines?: number;
+        }) => Promise<SearchResponse>;
+      };
+      files: {
+        list: () => Promise<{ root: string | null; roots: string[]; files: string[] }>;
+      };
+      settings: {
+        get: () => Promise<AppSettings & { envOverride: string | null }>;
+        set: (patch: {
+          ollamaUrl?: string;
+          defaultModel?: string;
+          sttUrl?: string;
+          sttModel?: string;
+          sttLanguage?: string;
+          desktopPet?: boolean;
+          dynamicIsland?: boolean;
+          companionActivity?: boolean;
+          onboardingCompleted?: boolean;
+        }) => Promise<AppSettings>;
+      };
+      quickNote: {
+        get: () => Promise<string>;
+        save: (text: string) => Promise<boolean>;
+        toggle: () => Promise<boolean>;
+        hide: () => void;
+      };
+      editor: {
+        getSession: () => Promise<EditorSession>;
+        setSession: (session: EditorSession) => Promise<EditorSession>;
+      };
+      fs: {
+        getWorkspace: () => Promise<WorkspaceState>;
+        setWorkspace: (root: string) => Promise<{ ok: boolean; state?: WorkspaceState }>;
+        setActiveWorkspace: (root: string) => Promise<{ ok: boolean; state?: WorkspaceState }>;
+        removeWorkspace: (root: string) => Promise<{ ok: boolean; state?: WorkspaceState }>;
+        clearRecent: () => Promise<{ ok: boolean; state?: WorkspaceState }>;
+        selectDirectory: () => Promise<string | null>;
+        readDir: (path: string) => Promise<FileNode[]>;
+        readFile: (path: string) => Promise<string>;
+        openFile: (path: string, line?: number) => Promise<{ ok: boolean; tooLarge?: boolean; size?: number }>;
+        saveFile: (path: string, content: string) => Promise<{ ok: boolean }>;
+        onFileOpened: (cb: (file: { path: string; content: string; line?: number | null }) => void) => () => void;
+      };
+      terminal: {
+        create: (opts: { cols: number; rows: number }) => Promise<string>;
+        write: (id: string, data: string) => Promise<{ ok: boolean }>;
+        resize: (id: string, cols: number, rows: number) => Promise<{ ok: boolean }>;
+        kill: (id: string) => Promise<{ ok: boolean }>;
+        onData: (id: string, cb: (data: string) => void) => () => void;
+        onExit: (id: string, cb: (code: number) => void) => () => void;
+      };
+      chat: {
+        send: (req: ChatRequest) => Promise<{ messageId: string }>;
+        stop: () => Promise<void>;
+        listModels: () => Promise<OllamaModelInfo[]>;
+        onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => () => void;
+        onError: (cb: (err: { messageId: string; error: string }) => void) => () => void;
+      };
+      agent: {
+        run: (req: AgentRunRequest) => Promise<{ runId: string }>;
+        stop: (runId?: string) => Promise<void>;
+        onEvent: (cb: (ev: AgentToolEvent) => void) => () => void;
+      };
+      agentHistory: {
+        get: () => Promise<AgentHistoryMessage[]>;
+        save: (messages: AgentHistoryMessage[]) => Promise<AgentHistoryMessage[]>;
+        clear: () => Promise<boolean>;
+      };
+      skills: {
+        list: () => Promise<SkillSummary[]>;
+        get: (id: string) => Promise<SkillDetail>;
+        openFolder: () => Promise<{ ok: boolean; dir: string }>;
+      };
+      memory: {
+        list: (query?: string) => Promise<MemoryEntry[]>;
+        add: (input: { content: string; tags?: string[]; scope?: 'global' | 'project' }) => Promise<MemoryEntry>;
+        update: (id: string, patch: { content?: string; tags?: string[]; scope?: 'global' | 'project' }) => Promise<MemoryEntry | null>;
+        remove: (id: string) => Promise<boolean>;
+        clear: () => Promise<{ ok: boolean }>;
+      };
+      git: {
+        status: (root?: string) => Promise<GitStatus>;
+        diff: (file?: string, staged?: boolean, root?: string) => Promise<GitDiffResult>;
+        stage: (paths: string[], root?: string) => Promise<GitCommandResult>;
+        unstage: (paths: string[], root?: string) => Promise<GitCommandResult>;
+        commit: (message: string, root?: string) => Promise<GitCommandResult>;
+        branches: (root?: string) => Promise<GitBranch[]>;
+        checkout: (name: string, root?: string) => Promise<GitCommandResult>;
+        createBranch: (name: string, root?: string) => Promise<GitCommandResult>;
+        push: (root?: string) => Promise<GitCommandResult>;
+        generateCommitMessage: (root?: string) => Promise<GitCommitMessageResult>;
+        fileAtHead: (path: string, root?: string) => Promise<{ original: string; existsAtHead: boolean }>;
+        revertFile: (path: string, root?: string) => Promise<GitCommandResult>;
+        hunks: (file: string, staged?: boolean, root?: string) => Promise<DiffHunk[]>;
+        applyHunk: (file: string, index: number, action: HunkAction, root?: string) => Promise<GitCommandResult>;
+      };
+      checkpoint: {
+        list: (root?: string) => Promise<CheckpointEntry[]>;
+        create: (label?: string, root?: string) => Promise<CheckpointEntry>;
+        restore: (id: string, root?: string) => Promise<GitCommandResult>;
+        delete: (id: string, root?: string) => Promise<GitCommandResult>;
+        diff: (id: string, root?: string) => Promise<GitDiffResult>;
+      };
+      worktree: {
+        list: () => Promise<WorktreeEntry[]>;
+        create: (branch: string) => Promise<WorktreeCreateResult>;
+        remove: (target: string) => Promise<GitCommandResult>;
+      };
+      hooks: {
+        list: () => Promise<HookConfig[]>;
+        save: (input: { id?: string; name?: string; event: HookEvent; command?: string; enabled?: boolean; timeoutMs?: number }) => Promise<HookConfig | null>;
+        remove: (id: string) => Promise<boolean>;
+        test: (id: string) => Promise<HookRunResult>;
+      };
+      doc: {
+        read: (path: string) => Promise<DocReadResult>;
+        openExternal: (path: string) => Promise<{ ok: boolean; error?: string }>;
+      };
+      stt: {
+        transcribe: (audio: ArrayBuffer) => Promise<SttResult>;
+      };
+      goals: {
+        list: () => Promise<Goal[]>;
+        save: (input: { id?: string; title?: string; description?: string; status?: GoalStatus }) => Promise<Goal | null>;
+        remove: (id: string) => Promise<boolean>;
+        markRun: (id: string) => Promise<Goal | null>;
+      };
+      issues: {
+        list: (filter?: { status?: IssueStatus; label?: string; query?: string }) => Promise<Issue[]>;
+        save: (input: {
+          id?: string;
+          title?: string;
+          description?: string;
+          status?: IssueStatus;
+          priority?: IssuePriority;
+          labels?: string[];
+        }) => Promise<Issue | null>;
+        remove: (id: string) => Promise<boolean>;
+        labels: () => Promise<string[]>;
+      };
+      plugins: {
+        list: () => Promise<PluginSummary[]>;
+        pickFolder: () => Promise<{ canceled: boolean; path: string | null }>;
+        add: (dir: string) => Promise<PluginSummary>;
+        enable: (id: string, enabled: boolean) => Promise<boolean>;
+        applyHooks: (id: string) => Promise<{ added: number; total: number }>;
+        runCommand: (id: string, command: string) => Promise<PluginCommandResult>;
+      };
+      browser: {
+        normalize: (url: string) => Promise<string | null>;
+        openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
+        onOpen: (cb: (url: string) => void) => () => void;
+      };
+      archives: {
+        list: () => Promise<ArchiveEntry[]>;
+        create: (label?: string) => Promise<ArchiveEntry>;
+        restore: (id: string) => Promise<ArchiveRestoreResult>;
+        remove: (id: string) => Promise<boolean>;
+      };
+      mobile: {
+        status: () => Promise<MobileStatus>;
+        start: () => Promise<MobileStatus>;
+        stop: () => Promise<MobileStatus>;
+      };
+      worktrees: {
+        list: () => Promise<Array<{ path: string; branch: string | null; head: string; current: boolean }>>;
+        add: (name: string) => Promise<{ ok: boolean; error?: string }>;
+        remove: (path: string) => Promise<{ ok: boolean; error?: string }>;
+      };
+      team: {
+        list: () => Promise<TeamSession>;
+        run: (req: TeamRunRequest) => Promise<TeamSession>;
+        status: (id: string) => Promise<TeamSession>;
+        stop: (id: string) => Promise<{ ok: boolean; error?: string }>;
+      };
+      review: {
+        run: (options?: { scope?: string }) => Promise<ReviewResult>;
+      };
+      discussions: {
+        list: () => Promise<DiscussionThread[]>;
+        get: (id: string) => Promise<DiscussionThreadDetail>;
+        create: (input: { title: string; author?: string; body?: string }) => Promise<DiscussionThreadDetail>;
+        addMessage: (threadId: string, input: { author?: string; body: string }) => Promise<DiscussionMessage>;
+        setStatus: (threadId: string, status: 'open' | 'closed') => Promise<DiscussionThread>;
+        remove: (threadId: string) => Promise<boolean>;
+      };
+      mcp: {
+        listConfigs: () => Promise<McpServerConfig[]>;
+        saveConfig: (config: McpServerConfig) => Promise<{ ok: boolean }>;
+        removeConfig: (id: string) => Promise<{ ok: boolean }>;
+        connect: (id: string) => Promise<{ ok: boolean }>;
+        disconnect: (id: string) => Promise<{ ok: boolean }>;
+        status: () => Promise<Array<{ id: string; running: boolean }>>;
+        tools: (id: string) => Promise<McpToolDef[]>;
+        call: (opts: { id: string; tool: string; args: Record<string, unknown> }) => Promise<unknown>;
+      };
+      app: {
+        getVersion: () => Promise<string>;
+        getInfo: () => Promise<AppInfo>;
+      };
+      dynamicIsland: {
+        onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;
+      };
+      pluginView: {
+        open: (pluginDir: string) => Promise<string>;
+        close: (id: string) => Promise<boolean>;
+        send: (targetId: string | undefined, data: unknown) => void;
+        onClosed: (cb: (id: string) => void) => (() => void) | undefined;
+      };
+      inAppBrowser: {
+        navigate: (url: string) => Promise<{ ok: boolean; error?: string }>;
+        back: () => Promise<void>;
+        forward: () => Promise<void>;
+        reload: () => Promise<void>;
+        onState: (cb: (state: { url: string; title: string; canGoBack: boolean; canGoForward: boolean; isLoading: boolean }) => void) => (() => void) | undefined;
+      };
+      canvas: {
+        save: (data: unknown) => Promise<{ ok: boolean }>;
+        load: (id: string) => Promise<unknown>;
+        export: (data: unknown) => Promise<{ ok: boolean; path?: string }>;
+      };
+      memory: {
+        list: (query?: string) => Promise<unknown[]>;
+        add: (input: { content: string; tags?: string[]; scope?: 'global' | 'project' }) => Promise<unknown>;
+        update: (id: string, patch: { content?: string; tags?: string[]; scope?: 'global' | 'project' }) => Promise<unknown>;
+        remove: (id: string) => Promise<boolean>;
+        clear: () => Promise<{ ok: boolean }>;
+        query: (opts: { text?: string; tags?: string[]; scope?: 'global' | 'project'; limit?: number }) => Promise<unknown[]>;
+        upsert: (input: { id?: string; content: string; tags?: string[]; scope?: 'global' | 'project' }) => Promise<unknown>;
+      };
+      collaboration: {
+        createSession: (input: { topic: string; participants: string[] }) => Promise<{ id: string; topic: string; state: string }>;
+        listSessions: () => Promise<Array<{ id: string; topic: string; state: string; participants: string[] }>>;
+        getSession: (id: string) => Promise<{ id: string; topic: string; state: string; messages: unknown[] } | null>;
+        addMessage: (sessionId: string, input: { author: string; role: string; body: string; replyTo?: string }) => Promise<unknown>;
+        setState: (sessionId: string, state: string) => Promise<{ ok: boolean }>;
+        addReaction: (sessionId: string, messageId: string, reaction: string) => Promise<{ ok: boolean }>;
+        removeSession: (id: string) => Promise<{ ok: boolean }>;
+        onMessage: (cb: (data: { sessionId: string; message: unknown }) => void) => (() => void) | undefined;
+        onState: (cb: (data: { sessionId: string; state: string }) => void) => (() => void) | undefined;
+      };
+    };
+  }
+
+  interface AppSettings {
+    ollamaUrl: string;
+    defaultModel: string;
+    sttUrl: string;
+    sttModel: string;
+    sttLanguage: string;
+    desktopPet: boolean;
+    dynamicIsland: boolean;
+    companionActivity: boolean;
+    onboardingCompleted: boolean;
+  }
+
+  interface SttResult {
+    ok: boolean;
+    text?: string;
+    error?: string;
+  }
+
+  type GoalStatus = 'active' | 'done' | 'paused';
+
+  interface Goal {
+    id: string;
+    title: string;
+    description: string;
+    status: GoalStatus;
+    createdAt: number;
+    updatedAt: number;
+    runs: number;
+    lastRunAt: number | null;
+  }
+
+  type IssueStatus = 'open' | 'closed';
+  type IssuePriority = 'low' | 'normal' | 'high';
+
+  interface Issue {
+    id: string;
+    title: string;
+    description: string;
+    status: IssueStatus;
+    priority: IssuePriority;
+    labels: string[];
+    createdAt: number;
+    updatedAt: number;
+    closedAt: number | null;
+  }
+
+  type PluginSource = 'user' | 'workspace' | 'registered';
+
+  interface PluginCommand {
+    name: string;
+    command: string;
+    description?: string;
+  }
+
+  interface PluginMcpServer {
+    id: string;
+    label?: string;
+    command: string;
+    args?: string[];
+  }
+
+  interface PluginHookSpec {
+    name: string;
+    event: HookEvent;
+    command: string;
+    enabled?: boolean;
+    timeoutMs?: number;
+  }
+
+  interface PluginSummary {
+    id: string;
+    name: string;
+    version: string;
+    description: string;
+    dir: string;
+    source: PluginSource;
+    enabled: boolean;
+    skillsDirs: string[];
+    hooks: PluginHookSpec[];
+    mcpServers: PluginMcpServer[];
+    commands: PluginCommand[];
+  }
+
+  interface PluginCommandResult {
+    ok: boolean;
+    output: string;
+  }
+
+  interface ArchiveEntry {
+    id: string;
+    label: string;
+    root: string;
+    createdAt: number;
+    size: number;
+    fileCount: number;
+  }
+
+  interface ArchiveRestoreResult {
+    ok: boolean;
+    restored: number;
+    output: string;
+  }
+
+  interface MobileStatus {
+    running: boolean;
+    port: number;
+    token: string;
+    urls: string[];
+    startedAt: number | null;
+  }
+
+  interface TeamMember {
+    name: string;
+    role: string;
+    model: string;
+  }
+
+  interface TeamSession {
+    id: string;
+    goal: string;
+    members: TeamMember[];
+    status: 'running' | 'stopped' | 'done';
+    startedAt: number;
+    finishedAt?: number;
+    messages: Array<{ from: string; text: string; at: number }>;
+  }
+
+  interface TeamRunRequest {
+    goal: string;
+    members: TeamMember[];
+    rounds?: number;
+  }
+
+  interface ReviewIssue {
+    severity: 'low' | 'medium' | 'high';
+    file: string;
+    line?: number;
+    message: string;
+  }
+
+  interface ReviewResult {
+    summary: string;
+    issues: ReviewIssue[];
+    suggestions: string[];
+  }
+
+  interface DiscussionMessage {
+    id: string;
+    threadId: string;
+    author: string;
+    body: string;
+    createdAt: number;
+  }
+
+  interface DiscussionThread {
+    id: string;
+    title: string;
+    author: string;
+    status: 'open' | 'closed';
+    createdAt: number;
+    updatedAt: number;
+    messageCount: number;
+  }
+
+  interface DiscussionThreadDetail extends DiscussionThread {
+    messages: DiscussionMessage[];
+  }
+
+  interface AppInfo {
+    version: string;
+    electron: string;
+    node: string;
+    chrome: string;
+  }
+
+  interface EditorSession {
+    files: string[];
+    active: string | null;
+  }
+
+  interface WorkspaceState {
+    roots: string[];
+    active: string | null;
+    recent: string[];
+  }
+
+  interface SearchMatch {
+    line: number;
+    text: string;
+    contextBefore: string[];
+    contextAfter: string[];
+  }
+
+  interface SearchFileResult {
+    path: string;
+    name: string;
+    matches: SearchMatch[];
+  }
+
+  interface SearchResponse {
+    root: string;
+    roots?: string[];
+    query: string;
+    files: SearchFileResult[];
+    truncated: boolean;
+    scanned: number;
+    elapsedMs: number;
+  }
+
+  interface McpServerConfig {
+    id: string;
+    label: string;
+    command?: string;
+    args?: string[];
+    cwd?: string;
+    env?: Record<string, string>;
+  }
+
+  interface McpToolDef {
+    name: string;
+    description?: string;
+    inputSchema?: Record<string, unknown>;
+  }
+
+  interface ChatRequest {
+    model: string;
+    messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+    system?: string;
+  }
+
+  interface AgentHistoryMessage {
+    role: 'user' | 'assistant';
+    content: string;
+  }
+
+  interface AgentRunRequest {
+    model: string;
+    task: string;
+    history?: AgentHistoryMessage[];
+    allowWrite?: boolean;
+    maxRounds?: number;
+    skillId?: string;
+  }
+
+  interface SkillSummary {
+    id: string;
+    name: string;
+    description: string;
+    path: string;
+    dir: string;
+    scope: 'user' | 'workspace';
+  }
+
+  interface SkillReference {
+    path: string;
+    size: number;
+  }
+
+  interface SkillDetail extends SkillSummary {
+    content: string;
+    references: SkillReference[];
+  }
+
+  interface MemoryEntry {
+    id: string;
+    content: string;
+    tags: string[];
+    scope: 'global' | 'project';
+    createdAt: number;
+    updatedAt: number;
+  }
+
+  interface GitFileEntry {
+    path: string;
+    status: string;
+    staged: boolean;
+  }
+
+  interface GitStatus {
+    isRepo: boolean;
+    branch: string | null;
+    upstream: string | null;
+    ahead: number;
+    behind: number;
+    files: GitFileEntry[];
+  }
+
+  interface GitBranch {
+    name: string;
+    current: boolean;
+  }
+
+  interface GitDiffResult {
+    ok: boolean;
+    text: string;
+  }
+
+  interface GitCommandResult {
+    ok: boolean;
+    output: string;
+  }
+
+  interface GitCommitMessageResult {
+    ok: boolean;
+    message?: string;
+    error?: string;
+  }
+  interface CheckpointEntry {
+    id: string;
+    sha: string;
+    label: string;
+    createdAt: number;
+  }
+  interface WorktreeEntry {
+    path: string;
+    branch: string | null;
+    head: string;
+    current: boolean;
+  }
+  interface WorktreeCreateResult {
+    ok: boolean;
+    output: string;
+    path?: string;
+  }
+
+  type HookEvent = 'agent-start' | 'tool-before' | 'tool-after' | 'agent-end';
+
+  interface HookConfig {
+    id: string;
+    name: string;
+    event: HookEvent;
+    command: string;
+    enabled: boolean;
+    timeoutMs: number;
+  }
+
+  interface HookRunResult {
+    id: string;
+    name: string;
+    event: HookEvent;
+    ok: boolean;
+    code: number;
+    stdout: string;
+    stderr: string;
+    durationMs: number;
+  }
+
+  interface HookRunSummary {
+    blocked: boolean;
+    results: HookRunResult[];
+  }
+
+  type DocKind = 'pdf' | 'docx' | 'xlsx' | 'pptx' | 'image';
+
+  interface DocReadResult {
+    path: string;
+    name: string;
+    kind: DocKind;
+    size: number;
+    data: ArrayBuffer;
+  }
+
+  type HunkAction = 'stage' | 'unstage' | 'revert';
+
+  interface DiffHunk {
+    index: number;
+    header: string;
+    oldStart: number;
+    oldLines: number;
+    newStart: number;
+    newLines: number;
+    lines: string[];
+  }
+
+  interface AgentToolEvent {
+    runId: string;
+    type: 'text' | 'tool-start' | 'tool-result' | 'done' | 'error';
+    delta?: string;
+    tool?: string;
+    args?: string;
+    result?: string;
+    ok?: boolean;
+    round?: number;
+    error?: string;
+  }
+
+  interface OllamaModelInfo {
+    name: string;
+    size: number;
+    modified_at: string;
+  }
+
+  interface FileNode {
+    name: string;
+    path: string;
+    type: 'file' | 'directory';
+    children?: FileNode[];
+  }
+}

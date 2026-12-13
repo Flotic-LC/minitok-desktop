@@ -1,0 +1,139 @@
+import { app, ipcMain } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import type { Goal, GoalStatus } from '../shared/types.js';
+
+const MAX_GOALS = 200;
+
+function isStatus(value: unknown): value is GoalStatus {
+  return value === 'active' || value === 'done' || value === 'paused';
+}
+
+export class GoalStore {
+  private goals: Goal[] = [];
+  readonly filePath: string;
+
+  constructor(filePath: string) {
+    this.filePath = filePath;
+    this.goals = this.load();
+  }
+
+  private load(): Goal[] {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(this.filePath, 'utf-8')) as unknown;
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((g): g is Record<string, unknown> => Boolean(g) && typeof g === 'object')
+        .map((g) => ({
+          id: String(g.id ?? crypto.randomUUID()),
+          title: String(g.title ?? '').slice(0, 200),
+          description: String(g.description ?? '').slice(0, 8000),
+          status: isStatus(g.status) ? g.status : 'active',
+          createdAt: typeof g.createdAt === 'number' ? g.createdAt : Date.now(),
+          updatedAt: typeof g.updatedAt === 'number' ? g.updatedAt : Date.now(),
+          runs: typeof g.runs === 'number' ? Math.max(0, Math.floor(g.runs)) : 0,
+          lastRunAt: typeof g.lastRunAt === 'number' ? g.lastRunAt : null,
+        }))
+        .filter((g) => g.title.length > 0)
+        .slice(0, MAX_GOALS);
+    } catch {
+      return [];
+    }
+  }
+
+  private persist(): void {
+    try {
+      fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+      const tmp = `${this.filePath}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(this.goals, null, 2), 'utf-8');
+      fs.renameSync(tmp, this.filePath);
+    } catch { /* ignore write errors */ }
+  }
+
+  list(): Goal[] {
+    return [...this.goals].sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  get(id: string): Goal | undefined {
+    return this.goals.find((g) => g.id === id);
+  }
+
+  add(input: { title: string; description?: string }): Goal {
+    const title = String(input.title ?? '').trim().slice(0, 200);
+    if (!title) throw new Error('goal title is required');
+    const now = Date.now();
+    const goal: Goal = {
+      id: crypto.randomUUID(),
+      title,
+      description: String(input.description ?? '').trim().slice(0, 8000),
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+      runs: 0,
+      lastRunAt: null,
+    };
+    this.goals.push(goal);
+    this.goals = this.goals.slice(-MAX_GOALS);
+    this.persist();
+    return goal;
+  }
+
+  update(id: string, patch: Partial<Pick<Goal, 'title' | 'description' | 'status'>>): Goal | null {
+    const goal = this.goals.find((g) => g.id === id);
+    if (!goal) return null;
+    if (typeof patch.title === 'string') {
+      const title = patch.title.trim().slice(0, 200);
+      if (title) goal.title = title;
+    }
+    if (typeof patch.description === 'string') goal.description = patch.description.trim().slice(0, 8000);
+    if (isStatus(patch.status)) goal.status = patch.status;
+    goal.updatedAt = Date.now();
+    this.persist();
+    return goal;
+  }
+
+  remove(id: string): boolean {
+    const before = this.goals.length;
+    this.goals = this.goals.filter((g) => g.id !== id);
+    if (this.goals.length === before) return false;
+    this.persist();
+    return true;
+  }
+
+  markRun(id: string): Goal | null {
+    const goal = this.goals.find((g) => g.id === id);
+    if (!goal) return null;
+    goal.runs += 1;
+    goal.lastRunAt = Date.now();
+    this.persist();
+    return goal;
+  }
+}
+
+let defaultStore: GoalStore | null = null;
+
+export function goalStore(): GoalStore {
+  if (!defaultStore) defaultStore = new GoalStore(path.join(app.getPath('userData'), 'goals.json'));
+  return defaultStore;
+}
+
+export function registerGoalsIpc(): void {
+  ipcMain.handle('goals:list', () => goalStore().list());
+  ipcMain.handle('goals:save', (_e, input: { id?: string; title?: string; description?: string; status?: GoalStatus }) => {
+    const store = goalStore();
+    if (input && typeof input.id === 'string' && input.id) {
+      return store.update(input.id, {
+        title: typeof input.title === 'string' ? input.title : undefined,
+        description: typeof input.description === 'string' ? input.description : undefined,
+        status: input.status,
+      });
+    }
+    if (!input || typeof input.title !== 'string' || !input.title.trim()) {
+      throw new Error('title is required');
+    }
+    return store.add({ title: input.title, description: input.description });
+  });
+  ipcMain.handle('goals:remove', (_e, id: string) => goalStore().remove(String(id)));
+  ipcMain.handle('goals:mark-run', (_e, id: string) => goalStore().markRun(String(id)));
+}

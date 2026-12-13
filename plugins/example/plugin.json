@@ -1,0 +1,9 @@
+{
+  "name": "Example Plugin",
+  "id": "example-plugin",
+  "entrypoint": "index.html",
+  "permissions": ["settings:get", "files:list"],
+  "icon": "icon.png",
+  "description": "A sample plugin demonstrating the PluginSurface sandbox.",
+  "version": "0.1.0"
+}

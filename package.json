@@ -1,0 +1,108 @@
+{
+  "name": "minitok-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Qoder-style AI development workbench for desktop",
+  "author": "Minitok Contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/minitok/desktop#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/minitok/desktop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/minitok/desktop/issues"
+  },
+  "type": "module",
+  "main": "./dist/main/boot.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:main\" \"npm:dev:renderer\"",
+    "dev:main": "tsc -p tsconfig.main.json --watch --preserveWatchOutput",
+    "dev:renderer": "vite",
+    "dev:electron": "wait-on http://localhost:5173 dist/main/boot.js && electron .",
+    "build": "npm run build:main && npm run build:renderer",
+    "build:main": "node --input-type=commonjs -e \"require('fs').rmSync('dist/main',{recursive:true,force:true})\" && tsc -p tsconfig.main.json && node scripts/copy-preload.mjs",
+    "build:renderer": "vite build",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "dist:tmp": "npm run build && node scripts/dist-tmp.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@monaco-editor/react": "^4.6.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "autoprefixer": "10.7.1",
+    "clsx": "2.1.1",
+    "exceljs": "^4.4.0",
+    "framer-motion": "15.0.2",
+    "lucide-react": "^0.468.0",
+    "mammoth": "^1.13.1",
+    "monaco-editor": "^0.52.0",
+    "node-pty": "npm:@lydell/node-pty@^1.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "postcss": "8.5.35",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
+    "ws": "^8.23.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.5.2",
+    "concurrently": "^9.2.0",
+    "electron": "^43.8.0",
+    "electron-builder": "^26.0.12",
+    "sharp": "^0.35.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^5.1.2",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.minitok.desktop",
+    "productName": "Minitok Desktop",
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "release6",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "resources/**/*"
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/node-pty/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    },
+    "npmRebuild": false
+  }
+}
