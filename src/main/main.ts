@@ -1007,10 +1007,10 @@ app.whenReady().then(() => {
       console.log(ok ? '[probe] PROBE_OK' : '[probe] PROBE_FAIL');
       setTimeout(() => app.quit(), 200);
     };
-    wc.once('did-finish-load', () => setTimeout(() => finish(true), 5000));
+    wc.once('did-finish-load', () => setTimeout(() => finish(true), 3000));
     wc.once('did-fail-load', () => finish(false));
     wc.once('render-process-gone', () => finish(false));
-    setTimeout(() => finish(false), 30000);
+    setTimeout(() => finish(false), 15000);
   }
   if (process.argv.includes('--selftest') && mainWindow) {
     mainWindow.webContents.once('did-finish-load', () => { void runSelfTest(); });
@@ -1021,6 +1021,7 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('before-quit', () => {
-  stopAllSchedules();
-  terminalManager.killAll();
+  try { stopAllSchedules(); } catch (e) { console.error('[quit] stopAllSchedules failed', e); }
+  try { terminalManager.killAll(); } catch (e) { console.error('[quit] killAll failed', e); }
+  if (tray && !tray.isDestroyed()) { tray.destroy(); tray = null; }
 });
