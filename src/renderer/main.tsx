@@ -6,6 +6,7 @@ import '@fontsource/pretendard/400.css';
 import '@fontsource/pretendard/500.css';
 import '@fontsource/pretendard/600.css';
 import './styles/globals.css';
+import './styles/global.css';
 import './monaco-setup';
 
 const container = document.getElementById('root');
