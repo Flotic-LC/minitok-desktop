@@ -1,7 +1,8 @@
 import { ipcMain } from 'electron';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { getSettings } from './settings.js';
+import { getActiveProvider } from './settings.js';
+import { streamChatCompletions } from './inference/provider.js';
 import type {
   GitBranch,
   GitCommandResult,
@@ -179,15 +180,12 @@ export async function gitPush(workspaceRoot: string): Promise<GitCommandResult> 
   return { ok: res.code === 0, output: (res.stdout + res.stderr).trim() || `exit code ${res.code}` };
 }
 
-function ollamaBase(): string {
-  return process.env.MINITOK_OLLAMA_URL ?? getSettings().ollamaUrl;
-}
-
 async function resolveModel(): Promise<string> {
-  const configured = getSettings().defaultModel?.trim();
-  if (configured) return configured;
+  const provider = getActiveProvider();
+  if (provider.defaultModel) return provider.defaultModel;
+  if (provider.mode !== 'local') return '';
   try {
-    const res = await fetch(`${ollamaBase()}/api/tags`, { signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`${provider.baseUrl}/api/tags`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return '';
     const data = (await res.json()) as { models?: Array<{ name?: string }> };
     return data.models?.[0]?.name ?? '';
@@ -224,23 +222,20 @@ export async function generateCommitMessage(workspaceRoot: string): Promise<GitC
   ].join('\n');
 
   try {
-    const res = await fetch(`${ollamaBase()}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        stream: false,
-        messages: [
-          { role: 'system', content: 'You write concise Conventional Commits messages. Output only the message.' },
-          { role: 'user', content: userPrompt },
-        ],
-        options: { temperature: 0.2 },
-      }),
+    const provider = getActiveProvider();
+    let message = '';
+    for await (const chunk of streamChatCompletions(provider, {
+      model,
+      messages: [
+        { role: 'system', content: 'You write concise Conventional Commits messages. Output only the message.' },
+        { role: 'user', content: userPrompt },
+      ],
       signal: AbortSignal.timeout(60000),
-    });
-    if (!res.ok) return { ok: false, error: `Ollama ${res.status}` };
-    const data = (await res.json()) as { message?: { content?: string } };
-    const message = (data.message?.content ?? '')
+    })) {
+      if (chunk.delta) message += chunk.delta;
+      if (chunk.done) break;
+    }
+    message = message
       .trim()
       .replace(/^```[a-z]*\r?\n?/i, '')
       .replace(/\r?\n?```$/i, '')

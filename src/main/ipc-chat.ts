@@ -1,11 +1,9 @@
 import { ipcMain, BrowserWindow } from 'electron';
 import type { ChatRequest, OllamaModelInfo } from '../shared/types.js';
-import { getSettings } from './settings.js';
+import { getActiveProvider } from './settings.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
+import { streamChatCompletions } from './inference/provider.js';
 
-function ollamaBase(): string {
-  return process.env.MINITOK_OLLAMA_URL ?? getSettings().ollamaUrl;
-}
 let abortController: AbortController | null = null;
 
 function getMainWindow(): BrowserWindow | null {
@@ -15,8 +13,10 @@ function getMainWindow(): BrowserWindow | null {
 
 export function registerChatIpc(): void {
   ipcMain.handle('chat:list-models', async (): Promise<OllamaModelInfo[]> => {
+    const provider = getActiveProvider();
+    if (provider.mode !== 'local') return [];
     try {
-      const res = await fetch(`${ollamaBase()}/api/tags`, { signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${provider.baseUrl}/api/tags`, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) return [];
       const data = (await res.json()) as { models?: Array<Record<string, unknown>> };
       return (data.models ?? []).map((m) => ({
@@ -44,65 +44,29 @@ export function registerChatIpc(): void {
       (part): part is string => typeof part === 'string' && part.trim().length > 0,
     );
 
-    const body: Record<string, unknown> = {
-      model: req.model,
-      messages: systemParts.length
-        ? [{ role: 'system', content: systemParts.join('\n\n') }, ...req.messages]
-        : req.messages,
-      stream: true,
-    };
+    const messages = systemParts.length
+      ? [{ role: 'system', content: systemParts.join('\n\n') }, ...req.messages]
+      : req.messages;
+
+    const provider = getActiveProvider();
 
     (async () => {
       try {
-        const res = await fetch(`${ollamaBase()}/api/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
+        let fullContent = '';
+        for await (const chunk of streamChatCompletions(provider, {
+          model: req.model || provider.defaultModel,
+          messages: messages as Array<{ role: string; content: string }>,
           signal: controller.signal,
-        });
-
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          win.webContents.send('chat:error', {
-            messageId,
-            error: `Ollama ${res.status}: ${errText.slice(0, 200)}`,
-          });
-          return;
-        }
-
-        const reader = res.body?.getReader();
-        if (!reader) {
-          win.webContents.send('chat:error', { messageId, error: 'No response body' });
-          return;
-        }
-
-        const decoder = new TextDecoder();
-        let buffer = '';
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed) continue;
-            try {
-              const json = JSON.parse(trimmed) as {
-                message?: { content?: string };
-                done?: boolean;
-              };
-              const delta = json.message?.content ?? '';
-              const isDone = json.done === true;
-              win.webContents.send('chat:chunk', { messageId, delta, done: isDone });
-              if (isDone) return;
-            } catch {
-              /* skip malformed line */
-            }
+        })) {
+          if (chunk.delta) {
+            fullContent += chunk.delta;
+            win.webContents.send('chat:chunk', { messageId, delta: chunk.delta, done: false });
+          }
+          if (chunk.done) {
+            win.webContents.send('chat:chunk', { messageId, delta: '', done: true });
+            return;
           }
         }
-
         win.webContents.send('chat:chunk', { messageId, delta: '', done: true });
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {

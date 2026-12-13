@@ -2,9 +2,24 @@ import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type InferenceMode = 'byo' | 'local' | 'proxy';
+
+export interface ProviderConfig {
+  id: string;
+  label: string;
+  mode: InferenceMode;
+  baseUrl: string;
+  apiKey?: string;
+  defaultModel: string;
+}
+
 export interface AppSettings {
   ollamaUrl: string;
   defaultModel: string;
+  inference: {
+    activeProviderId: string;
+    providers: Record<string, ProviderConfig>;
+  };
   sttUrl: string;
   sttModel: string;
   sttLanguage: string;
@@ -17,6 +32,18 @@ export interface AppSettings {
 const DEFAULTS: AppSettings = {
   ollamaUrl: 'http://127.0.0.1:11434',
   defaultModel: '',
+  inference: {
+    activeProviderId: 'local',
+    providers: {
+      local: {
+        id: 'local',
+        label: 'Local (Ollama)',
+        mode: 'local',
+        baseUrl: 'http://127.0.0.1:11434',
+        defaultModel: '',
+      },
+    },
+  },
   sttUrl: 'http://127.0.0.1:8080/inference',
   sttModel: '',
   sttLanguage: '',
@@ -32,11 +59,39 @@ function settingsFile(): string {
   return path.join(app.getPath('userData'), 'settings.json');
 }
 
+function migrateLegacy(parsed: Partial<AppSettings>): AppSettings {
+  const base = { ...DEFAULTS, ...parsed };
+  if (!base.inference) {
+    base.inference = { ...DEFAULTS.inference };
+  }
+  if (!base.inference.providers) {
+    base.inference.providers = { ...DEFAULTS.inference.providers };
+  }
+  if (!base.inference.activeProviderId) {
+    base.inference.activeProviderId = 'local';
+  }
+  const legacyUrl = (parsed.ollamaUrl ?? '').trim().replace(/\/+$/, '');
+  if (legacyUrl && legacyUrl !== DEFAULTS.ollamaUrl) {
+    base.inference.providers.local = {
+      ...base.inference.providers.local,
+      baseUrl: legacyUrl,
+    };
+  }
+  const legacyModel = (parsed.defaultModel ?? '').trim();
+  if (legacyModel) {
+    base.inference.providers.local = {
+      ...base.inference.providers.local,
+      defaultModel: legacyModel,
+    };
+  }
+  return base;
+}
+
 export function getSettings(): AppSettings {
   if (!cache) {
     try {
       const parsed = JSON.parse(fs.readFileSync(settingsFile(), 'utf-8')) as Partial<AppSettings>;
-      cache = { ...DEFAULTS, ...parsed };
+      cache = migrateLegacy(parsed);
     } catch {
       cache = { ...DEFAULTS };
     }
@@ -46,9 +101,27 @@ export function getSettings(): AppSettings {
 
 export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   const next: AppSettings = { ...getSettings(), ...patch };
+  if (patch.inference) {
+    next.inference = { ...getSettings().inference, ...patch.inference };
+    if (patch.inference.providers) {
+      next.inference.providers = { ...getSettings().inference.providers, ...patch.inference.providers };
+    }
+  }
   next.ollamaUrl = next.ollamaUrl.trim().replace(/\/+$/, '');
   if (!/^https?:\/\/[^\s]+$/i.test(next.ollamaUrl)) {
     throw new Error('ollamaUrl must start with http:// or https://');
+  }
+  for (const [id, prov] of Object.entries(next.inference.providers)) {
+    prov.baseUrl = prov.baseUrl.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\/[^\s]+$/i.test(prov.baseUrl)) {
+      throw new Error(`Provider ${id} baseUrl must start with http:// or https://`);
+    }
+    prov.id = id;
+    prov.defaultModel = (prov.defaultModel ?? '').trim();
+    prov.label = (prov.label ?? '').trim() || id;
+  }
+  if (!next.inference.providers[next.inference.activeProviderId]) {
+    next.inference.activeProviderId = Object.keys(next.inference.providers)[0] ?? 'local';
   }
   next.sttUrl = (next.sttUrl ?? '').trim().replace(/\/+$/, '');
   if (next.sttUrl && !/^https?:\/\/[^\s]+$/i.test(next.sttUrl)) {
@@ -66,4 +139,9 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     fs.writeFileSync(settingsFile(), JSON.stringify(next, null, 2), 'utf-8');
   } catch { /* ignore write errors */ }
   return { ...next };
+}
+
+export function getActiveProvider(): ProviderConfig {
+  const s = getSettings();
+  return s.inference.providers[s.inference.activeProviderId] ?? s.inference.providers.local ?? DEFAULTS.inference.providers.local;
 }

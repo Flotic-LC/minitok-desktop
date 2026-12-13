@@ -2,7 +2,8 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getSettings } from './settings.js';
+import { getActiveProvider } from './settings.js';
+import { streamChatCompletions, type ChatCompletionChunk } from './inference/provider.js';
 import { searchWorkspace } from './ipc-search.js';
 import { discoverSkills, readSkillDetail, readSkillReference, skillDirs } from './skills.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
@@ -24,8 +25,11 @@ interface ToolContext {
   browserOpen?: (url: string) => void;
 }
 
-interface OllamaToolCall {
-  function?: { name?: string; arguments?: unknown };
+interface ToolCallAccumulator {
+  index: number;
+  id?: string;
+  name: string;
+  arguments: string;
 }
 
 const MAX_READ_BYTES = 1024 * 1024;
@@ -270,9 +274,7 @@ const BLOCKED_CMDS = [
   /\breg\s+(add|delete)\b/i,
 ];
 
-function ollamaBase(): string {
-  return process.env.MINITOK_OLLAMA_URL ?? getSettings().ollamaUrl;
-}
+
 
 function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.floor(value)));
@@ -620,47 +622,43 @@ function parseArgs(value: unknown): Record<string, unknown> {
   return {};
 }
 
-async function streamOllamaChat(
+async function streamAgentChat(
   model: string,
   messages: Array<Record<string, unknown>>,
   signal: AbortSignal,
   onDelta: (delta: string) => void,
-): Promise<{ content: string; toolCalls: OllamaToolCall[] }> {
-  const res = await fetch(`${ollamaBase()}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: true, tools: TOOL_DEFS }),
-    signal,
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`Ollama ${res.status}: ${errText.slice(0, 200)}`);
-  }
-  const reader = res.body?.getReader();
-  if (!reader) throw new Error('No response body');
-  const decoder = new TextDecoder();
-  let buffer = '';
+): Promise<{ content: string; toolCalls: ToolCallAccumulator[] }> {
+  const provider = getActiveProvider();
   let content = '';
-  const toolCalls: OllamaToolCall[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop() ?? '';
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      let json: { message?: { content?: string; tool_calls?: OllamaToolCall[] }; done?: boolean; error?: string };
-      try { json = JSON.parse(trimmed) as typeof json; } catch { continue; }
-      if (json.error) throw new Error(json.error);
-      const delta = json.message?.content ?? '';
-      if (delta) { content += delta; onDelta(delta); }
-      if (Array.isArray(json.message?.tool_calls)) toolCalls.push(...json.message.tool_calls);
-      if (json.done) return { content, toolCalls };
+  const toolCallMap = new Map<number, ToolCallAccumulator>();
+
+  for await (const chunk of streamChatCompletions(provider, {
+    model: model || provider.defaultModel,
+    messages: messages as Array<{ role: string; content: string }>,
+    tools: TOOL_DEFS,
+    stream: true,
+    signal,
+  })) {
+    if (chunk.delta) {
+      content += chunk.delta;
+      onDelta(chunk.delta);
     }
+    if (chunk.toolCalls) {
+      for (const tc of chunk.toolCalls) {
+        let acc = toolCallMap.get(tc.index);
+        if (!acc) {
+          acc = { index: tc.index, id: tc.id, name: '', arguments: '' };
+          toolCallMap.set(tc.index, acc);
+        }
+        if (tc.id) acc.id = tc.id;
+        if (tc.function?.name) acc.name = tc.function.name;
+        if (tc.function?.arguments) acc.arguments += tc.function.arguments;
+      }
+    }
+    if (chunk.done) break;
   }
-  return { content, toolCalls };
+
+  return { content, toolCalls: Array.from(toolCallMap.values()) };
 }
 
 function systemPrompt(roots: string[], active: string | null, skills: SkillSummary[], memory: string): string {
@@ -770,7 +768,7 @@ async function runAgentLoop(
     try {
       for (let round = 0; round < maxRounds; round++) {
         if (controller.signal.aborted) return { ok: false, output: 'Sub-agent aborted' };
-        const { content, toolCalls } = await streamOllamaChat(req.model, messages, controller.signal, () => {});
+        const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, () => {});
         if (content) finalText += content;
         if (toolCalls.length === 0) {
           return { ok: true, output: capText(finalText.trim() || '(sub-agent produced no output)', 20000) };
@@ -778,8 +776,8 @@ async function runAgentLoop(
         messages.push({ role: 'assistant', content, tool_calls: toolCalls });
         for (const call of toolCalls) {
           if (controller.signal.aborted) return { ok: false, output: 'Sub-agent aborted' };
-          const toolName = call.function?.name ?? 'unknown';
-          const toolArgs = parseArgs(call.function?.arguments);
+          const toolName = call.name || 'unknown';
+          const toolArgs = parseArgs(call.arguments);
           if (!subCheckpointed && subCtx.allowWrite && ws.active && (toolName === 'write_file' || toolName === 'run_command')) {
             subCheckpointed = true;
             try {
@@ -834,7 +832,7 @@ async function runAgentLoop(
 
   try {
     for (let round = 1; round <= maxRounds; round++) {
-      const { content, toolCalls } = await streamOllamaChat(req.model, messages, controller.signal, (delta) => {
+      const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, (delta) => {
         send({ type: 'text', delta });
       });
       if (controller.signal.aborted) return;
@@ -844,8 +842,8 @@ async function runAgentLoop(
       }
       messages.push({ role: 'assistant', content, tool_calls: toolCalls });
       for (const call of toolCalls) {
-        const name = call.function?.name ?? 'unknown';
-        const args = parseArgs(call.function?.arguments);
+        const name = call.name || 'unknown';
+        const args = parseArgs(call.arguments);
         if (!checkpointed && ctx.allowWrite && ws.active && (name === 'write_file' || name === 'run_command')) {
           checkpointed = true;
           const label = `before agent: ${req.task.replace(/\s+/g, ' ').slice(0, 80)}`;
