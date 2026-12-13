@@ -1,3 +1,6 @@
+import { ProxyAgent, fetch as undiciFetch } from 'undici';
+import { SocksProxyAgent } from 'socks';
+
 export type InferenceMode = 'byo' | 'local' | 'proxy';
 
 export interface ProviderConfig {
@@ -7,6 +10,7 @@ export interface ProviderConfig {
   baseUrl: string;
   apiKey?: string;
   defaultModel: string;
+  proxyUrl?: string;
 }
 
 export interface InferenceRequest {
@@ -42,6 +46,23 @@ export function buildHeaders(provider: ProviderConfig): Record<string, string> {
   return headers;
 }
 
+function getFetchFn(provider: ProviderConfig): typeof fetch {
+  const proxyUrl = provider.proxyUrl || process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.ALL_PROXY;
+  if (!proxyUrl) return fetch;
+  try {
+    if (/^socks[45]?:\/\//i.test(proxyUrl)) {
+      const agent = new SocksProxyAgent(proxyUrl);
+      return ((url: string | URL | Request, init?: RequestInit) =>
+        undiciFetch(url as string, { ...init, dispatcher: agent as any })) as typeof fetch;
+    }
+    const agent = new ProxyAgent(proxyUrl);
+    return ((url: string | URL | Request, init?: RequestInit) =>
+      undiciFetch(url as string, { ...init, dispatcher: agent })) as typeof fetch;
+  } catch {
+    return fetch;
+  }
+}
+
 export async function* streamChatCompletions(
   provider: ProviderConfig,
   req: InferenceRequest,
@@ -54,7 +75,8 @@ export async function* streamChatCompletions(
     ...(req.tools && req.tools.length > 0 ? { tools: req.tools } : {}),
   };
 
-  const res = await fetch(url, {
+  const fetchFn = getFetchFn(provider);
+  const res = await fetchFn(url, {
     method: 'POST',
     headers: buildHeaders(provider),
     body: JSON.stringify(body),
