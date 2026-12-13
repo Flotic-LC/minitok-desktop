@@ -8,14 +8,13 @@ All notable changes to Minitok Desktop.
 - 2-stage boot: lightweight `boot.ts` (single-instance lock, startup env whitelist) → dynamic `main.ts` import
 - Startup environment whitelist: 64KB cap, forbidden names (TOKEN/SECRET/NODE_OPTIONS/LD_PRELOAD/DYLD_*), NUL rejection
 - Apple HIG splash screen: 3-layer logo animation (72px, breathe + sweep), prefers-reduced-motion support
-- `proper-lockfile` single-instance guard with stale detection (30s) and retry logic
 
 ### Inference
 - OpenAI-compatible unified inference abstraction (BYO key / local Ollama / server proxy)
 - `streamChatCompletions` SSE parser with tool_calls accumulation
 - Multi-provider settings schema with legacy `ollamaUrl` migration
 - API key storage via OS keychain (`keytar`) with AES-256-CBC encrypted file fallback
-- `undici` + `socks` proxy support (auto-detects HTTPS_PROXY/HTTP_PROXY/ALL_PROXY)
+- `undici` ProxyAgent for HTTP/HTTPS/SOCKS proxy support (auto-detects HTTPS_PROXY/HTTP_PROXY/ALL_PROXY)
 - `OllamaModelInfo` → `ModelInfo` rename (provider-agnostic)
 
 ### Approval Gate
@@ -27,7 +26,7 @@ All notable changes to Minitok Desktop.
 ### Features
 - i18n: Korean/English with `i18next` + `react-i18next`, system language auto-detection
 - Font: `@fontsource/pretendard` (400/500/600) bundled locally
-- Auto-updater: `electron-updater` with check/download/install IPC and renderer events
+- Auto-updater: lazy-loaded `electron-updater` with check/download/install IPC and renderer events
 - Skill archive install: `.zip`/`.skill` extraction via `fflate` into userData/skills
 - Croner goal scheduler: `scheduleGoal`/`unscheduleGoal` with auto-unsubscribe on pause/done
 - Virtualized chat scroll: `@tanstack/react-virtual` with dynamic height measurement
@@ -69,5 +68,5 @@ All notable changes to Minitok Desktop.
 - pdfjs-dist, mammoth, exceljs, jszip
 - i18next, react-i18next, @fontsource/pretendard
 - keytar, electron-updater, fflate, yauzl, yazl
-- yaml, jsonc-parser, ignore, croner, proper-lockfile
+- yaml, jsonc-parser, ignore, croner
 - @tanstack/react-virtual, undici, socks, pac-resolver

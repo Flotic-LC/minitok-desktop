@@ -9,7 +9,7 @@ Qoder-style AI development workbench for desktop. Open-source, fully local, and 
 - **Evolution knowledge**: agent learns from past successes and failures across sessions
 - **Apple HIG design**: native-feel micro-interactions, spring animations, dark/light mode
 - **i18n**: Korean/English with Pretendard font
-- **Auto-updater**: electron-updater with GitHub Releases channel
+- **Auto-updater**: electron-updater with GitHub Releases channel (lazy-loaded)
 - **Skill system**: `.skill`/`.zip` archive install, `/command` picker
 - **Workspace tools**: file explorer, Monaco editor, xterm terminal, git integration
 - **Agent mode**: autonomous coding agent with tool execution, sub-agent delegation, code review
@@ -32,9 +32,11 @@ src/
 ├── main/           # Electron main process
 │   ├── boot.ts     # 2-stage boot: single-instance lock + env whitelist
 │   ├── main.ts     # Window creation, IPC registration
-│   ├── inference/  # OpenAI-compatible streaming client
+│   ├── inference/  # OpenAI-compatible streaming client + proxy support
 │   ├── policy.ts   # Risk classification (safe/guarded/critical)
 │   ├── evolution.ts # Success/failure knowledge store
+│   ├── keychain.ts # OS keychain (keytar) + AES-256-CBC fallback
+│   ├── updater.ts  # Lazy-loaded electron-updater wrapper
 │   └── ...         # goals, hooks, memory, skills, plugins, etc.
 ├── preload/        # Context bridge (IPC + keychain + updater)
 ├── renderer/       # React 19 + Vite 6 + Tailwind 4
@@ -82,7 +84,7 @@ Settings are stored in `userData/settings.json`. API keys are saved to OS keycha
 ### Environment Variables
 
 - `MINITOK_OLLAMA_URL` — Override local Ollama URL
-- `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` — Corporate proxy support
+- `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` — Corporate proxy support (auto-detected by inference client)
 
 ## License
 
