@@ -59,6 +59,7 @@ export function SettingsPanel() {
       const saved = await window.minitok.settings.set({
         ollamaUrl: settings.ollamaUrl,
         defaultModel: settings.defaultModel,
+        inference: settings.inference,
         sttUrl: settings.sttUrl,
         sttModel: settings.sttModel,
         sttLanguage: settings.sttLanguage,
