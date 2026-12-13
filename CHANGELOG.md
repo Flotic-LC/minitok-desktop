@@ -1,48 +1,73 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to Minitok Desktop.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.1.0] - 2026-12-13
 
-## [0.1.0] - 2026-12-12
+### Architecture
+- 2-stage boot: lightweight `boot.ts` (single-instance lock, startup env whitelist) → dynamic `main.ts` import
+- Startup environment whitelist: 64KB cap, forbidden names (TOKEN/SECRET/NODE_OPTIONS/LD_PRELOAD/DYLD_*), NUL rejection
+- Apple HIG splash screen: 3-layer logo animation (72px, breathe + sweep), prefers-reduced-motion support
+- `proper-lockfile` single-instance guard with stale detection (30s) and retry logic
 
-### Added
-- **Core Workbench**: File explorer, editor, terminal, search, Git integration
-- **AI Features**: Chat panel with Ollama backend, autonomous agent mode with tool execution
-- **Skills System**: User and workspace skills with `/command` syntax
-- **Memory**: Long-term memory storage with relevance-based retrieval
-- **Goals**: Task tracking with auto-run capability
-- **Issues**: Bug/feature tracking with labels and priorities
-- **Plugins**: External plugin folder support with hooks and MCP servers
-- **Browser**: In-app browser with URL normalization and security guards
-- **Archives**: Workspace snapshot creation and restoration
-- **Discussions**: Local discussion threads with message history
-- **Mobile**: LAN pairing server for phone dashboard access
-- **Agent Team**: Parallel sub-agent delegation (2-4 members)
-- **Code Review**: Heuristic diff review tool
-- **Document Preview**: PDF, DOCX, XLSX, PPTX support
-- **Voice Input**: STT integration (whisper.cpp / OpenAI-compatible)
-- **Desktop Pet & Dynamic Island**: Status indicators with Apple-style animations
-- **Apple Design System**: SF Pro typography, iOS color palette, spring animations
-- **Custom Monaco Theme**: `minitok-dark` with Apple ANSI colors
-- **xterm Theme**: 16-color Apple palette with `#0a84ff` cursor
-- **Branding**: `</>` geometric icon with blue-to-purple gradient
+### Inference
+- OpenAI-compatible unified inference abstraction (BYO key / local Ollama / server proxy)
+- `streamChatCompletions` SSE parser with tool_calls accumulation
+- Multi-provider settings schema with legacy `ollamaUrl` migration
+- API key storage via OS keychain (`keytar`) with AES-256-CBC encrypted file fallback
+- `undici` + `socks` proxy support (auto-detects HTTPS_PROXY/HTTP_PROXY/ALL_PROXY)
+- `OllamaModelInfo` → `ModelInfo` rename (provider-agnostic)
 
-### Security
-- WebView sandbox with `will-attach-webview` guard
-- `javascript:` and `file://` URL blocking in browser panel
-- `git push` blocked in agent tool execution
-- Token-gated mobile LAN server
-- Permission request handler allowing only `media`
+### Approval Gate
+- Risk classification: safe (read-only) / guarded (file mutation) / critical (deploy/push/delete)
+- Pre-execution approval dialog with Deny / Always Allow / Approve actions
+- Failure analysis: retry (transient errors) / rollback (checkpoint available) / manual (permission errors)
+- Evolution knowledge: success/failure recording (200-entry cap), injected into system prompt
 
-### Performance
-- Vite manual chunks: monaco/xterm/pdf/docs/react/vendor split
-- Lazy view rendering (visited set pattern)
-- Apple design tokens with `prefers-reduced-motion` support
+### Features
+- i18n: Korean/English with `i18next` + `react-i18next`, system language auto-detection
+- Font: `@fontsource/pretendard` (400/500/600) bundled locally
+- Auto-updater: `electron-updater` with check/download/install IPC and renderer events
+- Skill archive install: `.zip`/`.skill` extraction via `fflate` into userData/skills
+- Croner goal scheduler: `scheduleGoal`/`unscheduleGoal` with auto-unsubscribe on pause/done
+- Virtualized chat scroll: `@tanstack/react-virtual` with dynamic height measurement
+- Workspace tools: list_dir, read_file, write_file, search_files, run_command, delegate_task, delegate_team, review_changes, open_browser
+- Monaco editor with file explorer sidebar
+- xterm.js terminal integration (node-pty)
+- Git operations: status, diff, stage, unstage, commit, branches, checkout, hunks, checkpoints, worktrees
+- Memory system: global/project scoped durable preferences with relevance search
+- Hooks system: tool-before/tool-after/agent-start/agent-end lifecycle commands
+- Voice input: 16kHz WAV STT via whisper.cpp or OpenAI-compatible endpoint
+- Dynamic Island status indicator with agent state
+- Desktop pet companion (opt-in)
+- Companion activity feed (opt-in)
+- Quick Note overlay (Ctrl+Alt+N)
+- Command palette and keyboard shortcuts
+- Skills discovery and execution with `/skill-name` picker
+- Plugin system: skills dirs, hooks, MCP servers, commands
+- Archive and restore workspace snapshots (.gitignore aware)
+- Mobile relay server with token auth
+- Discussion threads
+- In-app browser panel
+- Document viewer: PDF, DOCX, XLSX, PPTX
+- MCP client/server registry
+- Collaboration peer-relay for local multi-session orchestration
+- Self-test suite (--selftest flag)
 
-### Build
-- Electron 35 + React 19 + TypeScript 5.8
-- NSIS installer for Windows (131MB)
-- asar packaging with node-pty unpacked
-- Zero trading modules in shipped bundle
+### Design
+- Apple HIG design tokens: surface/elevated/separator/accent/text colors, radius scale, shadow elevation
+- Micro-interactions: button press scale(0.92), spring animations (stiffness 300, damping 28)
+- Chat message slide-up entrance animation
+- Settings section hover border-color shift + subtle shadow elevation
+- Dark/light mode via `prefers-color-scheme`
+- Typography hierarchy: 13px base, Pretendard primary font family
+
+### Dependencies
+- electron 43.x, react 19, vite 6, tailwindcss 4, typescript 5.8
+- framer-motion 15, lucide-react, zod, ws
+- @modelcontextprotocol/sdk, monaco-editor, @xterm/xterm
+- pdfjs-dist, mammoth, exceljs, jszip
+- i18next, react-i18next, @fontsource/pretendard
+- keytar, electron-updater, fflate, yauzl, yazl
+- yaml, jsonc-parser, ignore, croner, proper-lockfile
+- @tanstack/react-virtual, undici, socks, pac-resolver
