@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   SignPath artifact configuration for the minitok NSIS installer.
-  SignPath applies Authenticode to the outer installer PE, which is what
-  SmartScreen evaluates on download. Upload this file when creating the
-  project's artifact configuration in SignPath.
+  upload-artifact@v4 stores the artifact as a ZIP, so the root element must
+  be <zip-file> (SignPath GitHub integration docs). SignPath applies
+  Authenticode to the installer PE inside, which is what SmartScreen
+  evaluates on download. Upload this file when creating the project's
+  artifact configuration in SignPath.
 -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
-  <pe-file path="minitok Setup *.exe">
-    <authenticode-sign/>
-  </pe-file>
+  <zip-file>
+    <pe-file path="minitok Setup *.exe">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
 </artifact-configuration>
