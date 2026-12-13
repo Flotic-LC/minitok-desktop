@@ -38,6 +38,19 @@ declare global {
           onboardingCompleted?: boolean;
         }) => Promise<AppSettings>;
       };
+      keychain: {
+        store: (providerId: string, apiKey: string) => Promise<{ ok: boolean; method: 'keychain' | 'file' }>;
+        retrieve: (providerId: string) => Promise<string | null>;
+        delete: (providerId: string) => Promise<boolean>;
+      };
+      updater: {
+        check: () => Promise<{ ok: boolean; version?: string | null; error?: string }>;
+        download: () => Promise<{ ok: boolean; error?: string }>;
+        install: () => Promise<{ ok: boolean }>;
+        onUpdateAvailable: (cb: (info: unknown) => void) => () => void;
+        onDownloadProgress: (cb: (progress: unknown) => void) => () => void;
+        onUpdateDownloaded: (cb: (info: unknown) => void) => () => void;
+      };
       quickNote: {
         get: () => Promise<string>;
         save: (text: string) => Promise<boolean>;
@@ -92,6 +105,7 @@ declare global {
         list: () => Promise<SkillSummary[]>;
         get: (id: string) => Promise<SkillDetail>;
         openFolder: () => Promise<{ ok: boolean; dir: string }>;
+        installZip: () => Promise<{ ok: boolean; name?: string; error?: string }>;
       };
       memory: {
         list: (query?: string) => Promise<MemoryEntry[]>;

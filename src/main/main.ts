@@ -56,6 +56,8 @@ import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import ExcelJS from 'exceljs';
 import { getSettings, updateSettings, registerKeychainIpc } from './settings.js';
+import { initAutoUpdater, registerUpdaterIpc } from './updater.js';
+import { registerSkillArchiveIpc } from './skill-archive.js';
 import { TerminalManager } from './terminal/manager.js';
 import { registerPluginHostIpc } from './plugin-host.js';
 import { registerCollaborationIpc } from './collaboration/index.js';
@@ -910,6 +912,9 @@ app.whenReady().then(() => {
   });
   registerIpc();
   registerKeychainIpc();
+  registerUpdaterIpc();
+  registerSkillArchiveIpc();
+  initAutoUpdater();
   registerChatIpc();
   registerSearchIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerAgentIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));

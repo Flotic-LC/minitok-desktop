@@ -47,6 +47,26 @@ const api = {
     delete: (providerId: string) =>
       ipcRenderer.invoke('keychain:delete', providerId) as Promise<boolean>,
   },
+  updater: {
+    check: () => ipcRenderer.invoke('updater:check') as Promise<{ ok: boolean; version?: string | null; error?: string }>,
+    download: () => ipcRenderer.invoke('updater:download') as Promise<{ ok: boolean; error?: string }>,
+    install: () => ipcRenderer.invoke('updater:install') as Promise<{ ok: boolean }>,
+    onUpdateAvailable: (cb: (info: unknown) => void) => {
+      const listener = (_e: unknown, info: unknown) => cb(info);
+      ipcRenderer.on('updater:update-available', listener);
+      return () => ipcRenderer.removeListener('updater:update-available', listener);
+    },
+    onDownloadProgress: (cb: (progress: unknown) => void) => {
+      const listener = (_e: unknown, progress: unknown) => cb(progress);
+      ipcRenderer.on('updater:download-progress', listener);
+      return () => ipcRenderer.removeListener('updater:download-progress', listener);
+    },
+    onUpdateDownloaded: (cb: (info: unknown) => void) => {
+      const listener = (_e: unknown, info: unknown) => cb(info);
+      ipcRenderer.on('updater:update-downloaded', listener);
+      return () => ipcRenderer.removeListener('updater:update-downloaded', listener);
+    },
+  },
   quickNote: {
     get: () => ipcRenderer.invoke('quicknote:get') as Promise<string>,
     save: (text: string) => ipcRenderer.invoke('quicknote:save', text) as Promise<boolean>,
@@ -136,6 +156,7 @@ const api = {
     list: () => ipcRenderer.invoke('skills:list'),
     get: (id: string) => ipcRenderer.invoke('skills:get', id),
     openFolder: () => ipcRenderer.invoke('skills:openFolder') as Promise<{ ok: boolean; dir: string }>,
+    installZip: () => ipcRenderer.invoke('skills:install-zip') as Promise<{ ok: boolean; name?: string; error?: string }>,
   },
   memory: {
     list: (query?: string) => ipcRenderer.invoke('memory:list', query),
