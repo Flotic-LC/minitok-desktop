@@ -13,6 +13,7 @@ import { pluginSkillDirs } from './plugins.js';
 import { normalizeBrowserUrl } from './browser.js';
 import { classifyTool, requiresApproval } from './policy.js';
 import { analyzeFailure } from './failure-analysis.js';
+import { recordSuccess, recordFailure, buildEvolutionPrompt } from './evolution.js';
 import type { AgentRunRequest, AgentToolEvent, AgentToolResult, SkillSummary } from '../shared/types.js';
 
 interface PendingApproval {
@@ -873,6 +874,7 @@ async function runAgentLoop(
       });
       if (controller.signal.aborted) return;
       if (toolCalls.length === 0) {
+        recordSuccess('agent-loop', req.task.slice(0, 200));
         send({ type: 'done' });
         return;
       }
@@ -952,6 +954,7 @@ async function runAgentLoop(
       send({ type: 'done' });
     } else {
       hookStatus = 'error';
+      recordFailure('agent-loop', req.task.slice(0, 200), err instanceof Error ? err.message : String(err));
       send({ type: 'error', error: err instanceof Error ? err.message : String(err) });
     }
   } finally {
