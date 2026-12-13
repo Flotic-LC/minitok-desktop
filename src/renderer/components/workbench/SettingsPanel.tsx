@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FolderOpen, Save, Trash2, Plus, Play } from 'lucide-react';
+import { FolderOpen, Save, Trash2, Plus, Play, Key, Server, Cpu } from 'lucide-react';
 
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -22,6 +22,8 @@ export function SettingsPanel() {
   const [hookCommand, setHookCommand] = useState('');
   const [hookTimeout, setHookTimeout] = useState(15);
   const [hookStatus, setHookStatus] = useState('');
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [keychainStatus, setKeychainStatus] = useState('');
 
   const refreshMemories = async () => {
     setMemories(await window.minitok.memory.list());
@@ -172,22 +174,52 @@ export function SettingsPanel() {
     }
   };
 
+  const saveApiKey = async () => {
+    if (!settings || !apiKeyInput.trim()) return;
+    setKeychainStatus('Saving…');
+    try {
+      const providerId = settings.inference.activeProviderId;
+      const result = await window.minitok.keychain.store(providerId, apiKeyInput.trim());
+      setKeychainStatus(result.ok ? `Saved via ${result.method}` : 'Failed to save');
+      setApiKeyInput('');
+    } catch (err) {
+      setKeychainStatus(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   const basename = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p;
+
+  const activeProvider = settings?.inference?.providers?.[settings.inference.activeProviderId];
 
   return (
     <div className="settings-panel">
       <div className="settings-title">Settings</div>
 
       <section className="settings-section">
-        <div className="settings-heading">AI Connection</div>
-        {settings && (
+        <div className="settings-heading">AI Provider</div>
+        {settings && activeProvider && (
           <>
-            <label className="settings-label">Ollama URL</label>
+            <div className="settings-hint">
+              Mode: <strong>{activeProvider.mode}</strong> · {activeProvider.label}
+            </div>
+            <label className="settings-label">Base URL</label>
             <div className="settings-row">
               <input
-                value={settings.ollamaUrl}
-                onChange={(e) => setSettings({ ...settings, ollamaUrl: e.target.value })}
-                placeholder="http://127.0.0.1:11434"
+                value={activeProvider.baseUrl}
+                onChange={(e) => {
+                  const updated = {
+                    ...settings,
+                    inference: {
+                      ...settings.inference,
+                      providers: {
+                        ...settings.inference.providers,
+                        [activeProvider.id]: { ...activeProvider, baseUrl: e.target.value },
+                      },
+                    },
+                  };
+                  setSettings(updated);
+                }}
+                placeholder="http://127.0.0.1:11434 or https://api.openai.com/v1"
               />
               <button onClick={() => void save()} disabled={busy}>
                 <Save size={12} /> Save
@@ -201,18 +233,47 @@ export function SettingsPanel() {
             <label className="settings-label">Default model</label>
             <input
               list="minitok-model-names"
-              value={settings.defaultModel}
-              onChange={(e) => setSettings({ ...settings, defaultModel: e.target.value })}
+              value={activeProvider.defaultModel}
+              onChange={(e) => {
+                const updated = {
+                  ...settings,
+                  inference: {
+                    ...settings.inference,
+                    providers: {
+                      ...settings.inference.providers,
+                      [activeProvider.id]: { ...activeProvider, defaultModel: e.target.value },
+                    },
+                  },
+                };
+                setSettings(updated);
+              }}
               placeholder="(first available model)"
             />
             <datalist id="minitok-model-names">
               {models.map((m) => <option key={m.name} value={m.name} />)}
             </datalist>
             <div className="settings-hint">
-              {models.length > 0 ? `${models.length} model(s) available` : 'Ollama not reachable'}
+              {models.length > 0 ? `${models.length} model(s) available` : 'No models detected'}
               {status && ` · ${status}`}
               {error && <span style={{ color: '#ef4444' }}> · {error}</span>}
             </div>
+
+            <label className="settings-label">
+              <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
+              API Key ({activeProvider.mode === 'local' ? 'optional for local' : 'required'})
+            </label>
+            <div className="settings-row">
+              <input
+                type="password"
+                value={apiKeyInput}
+                onChange={(e) => setApiKeyInput(e.target.value)}
+                placeholder="sk-... or leave empty for local"
+              />
+              <button onClick={() => void saveApiKey()} disabled={!apiKeyInput.trim()}>
+                <Key size={12} /> Store
+              </button>
+            </div>
+            {keychainStatus && <div className="settings-hint">{keychainStatus}</div>}
           </>
         )}
       </section>

@@ -278,9 +278,22 @@ declare global {
     };
   }
 
+  interface ProviderConfig {
+    id: string;
+    label: string;
+    mode: 'byo' | 'local' | 'proxy';
+    baseUrl: string;
+    apiKey?: string;
+    defaultModel: string;
+  }
+
   interface AppSettings {
     ollamaUrl: string;
     defaultModel: string;
+    inference: {
+      activeProviderId: string;
+      providers: Record<string, ProviderConfig>;
+    };
     sttUrl: string;
     sttModel: string;
     sttLanguage: string;
