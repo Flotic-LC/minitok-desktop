@@ -94,6 +94,8 @@ import { registerBrowserDownloadsIpc } from './browser-downloads.js';
 import { registerNetworkProxyIpc } from './network-proxy.js';
 import { registerByokIpc } from './byok.js';
 import { registerVoiceFnShortcutIpc } from './voice-fn-shortcut.js';
+import { registerAppshotIpc } from './appshot.js';
+import { registerAgentPolishIpc } from './agent-polish.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -1010,6 +1012,8 @@ app.whenReady().then(() => {
   registerNetworkProxyIpc();
   registerByokIpc();
   registerVoiceFnShortcutIpc();
+  registerAppshotIpc();
+  registerAgentPolishIpc();
   const openedArgvFiles = process.argv.filter((a) => /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
   if (openedArgvFiles.length) queuePendingFiles(openedArgvFiles);
 

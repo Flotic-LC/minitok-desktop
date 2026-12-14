@@ -347,6 +347,34 @@ declare global {
         onStateChanged: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => (() => void) | undefined;
         onPressed: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => (() => void) | undefined;
       };
+      appshot: {
+        getAvailability: () => Promise<{ available: boolean; supported: boolean }>;
+        getShortcutState: () => Promise<{ shortcut: string; target: string; registered: boolean }>;
+        configureShortcut: (patch: { shortcut?: string; target?: string }) => Promise<{ shortcut: string; target: string; registered: boolean }>;
+        setTarget: (target: string) => Promise<{ shortcut: string; target: string; registered: boolean }>;
+        triggerCapture: () => Promise<{ id: string; path: string; at: number } | null>;
+        getPendingCaptures: () => Promise<Array<{ id: string; path: string; at: number }>>;
+        dismissCapture: (id: string) => Promise<boolean>;
+        cancelCapture: () => Promise<boolean>;
+        onCaptureUpdated: (cb: (rec: { id: string; path: string; at: number } | null) => void) => (() => void) | undefined;
+        onShortcutStateChanged: (cb: (state: { shortcut: string; target: string; registered: boolean }) => void) => (() => void) | undefined;
+      };
+      userMemory: {
+        read: () => Promise<{
+          settings: { autoCapture: boolean; promptInjection: boolean; scope: string };
+          entries: Array<{ id: string; content: string; tags: string[]; scope: string; createdAt: number; updatedAt: number }>;
+        }>;
+        clear: () => Promise<{ ok: boolean }>;
+        settingsUpdate: (patch: { autoCapture?: boolean; promptInjection?: boolean; scope?: string }) => Promise<{ autoCapture: boolean; promptInjection: boolean; scope: string }>;
+        getSettings: () => Promise<{ autoCapture: boolean; promptInjection: boolean; scope: string }>;
+        open: () => Promise<{ ok: boolean }>;
+        onSettingsChanged: (cb: (settings: { autoCapture: boolean; promptInjection: boolean; scope: string }) => void) => (() => void) | undefined;
+      };
+      agentPolish: {
+        polishPrompt: (text: string) => Promise<{ ok: boolean; text?: string; error?: string }>;
+        explainToolCall: (payload: { tool: string; args?: unknown; result?: string }) => Promise<{ ok: boolean; text?: string; error?: string }>;
+        explainWebpage: (payload: { url?: string; text?: string }) => Promise<{ ok: boolean; text?: string; error?: string }>;
+      };
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;
         preferencesGet: () => Promise<{ autoHideMs: number; enabled: boolean }>;

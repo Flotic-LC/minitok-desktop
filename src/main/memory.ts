@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, BrowserWindow } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -211,6 +211,32 @@ export function buildMemoryPrompt(entries: MemoryEntry[]): string {
   return `Long-term memory (durable user preferences and project facts; respect them unless the user changes them):\n${lines.join('\n')}`.slice(0, MAX_PROMPT_CHARS);
 }
 
+export interface UserMemorySettings {
+  autoCapture: boolean;
+  promptInjection: boolean;
+  scope: MemoryScope;
+}
+
+const USER_MEMORY_DEFAULTS: UserMemorySettings = { autoCapture: true, promptInjection: true, scope: 'global' };
+
+function userMemorySettingsPath(): string {
+  return path.join(app.getPath('userData'), 'user-memory-settings.json');
+}
+
+function readUserMemorySettings(): UserMemorySettings {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(userMemorySettingsPath(), 'utf8')) as Partial<UserMemorySettings>;
+    return {
+      autoCapture: typeof parsed.autoCapture === 'boolean' ? parsed.autoCapture : USER_MEMORY_DEFAULTS.autoCapture,
+      promptInjection:
+        typeof parsed.promptInjection === 'boolean' ? parsed.promptInjection : USER_MEMORY_DEFAULTS.promptInjection,
+      scope: parsed.scope === 'project' || parsed.scope === 'global' ? parsed.scope : USER_MEMORY_DEFAULTS.scope,
+    };
+  } catch {
+    return { ...USER_MEMORY_DEFAULTS };
+  }
+}
+
 export function registerMemoryIpc(): void {
   ipcMain.handle('memory:list', (_e, query?: string) => memoryStore().list(typeof query === 'string' ? query : undefined));
   ipcMain.handle('memory:add', (_e, input: MemoryInput) => memoryStore().add(input));
@@ -221,4 +247,34 @@ export function registerMemoryIpc(): void {
   ipcMain.handle('memory:query', (_e, opts: { text?: string; tags?: string[]; scope?: MemoryScope; limit?: number }) =>
     memoryStore().query(opts ?? {}));
   ipcMain.handle('memory:upsert', (_e, input: MemoryInput & { id?: string }) => memoryStore().upsert(input));
+
+  ipcMain.handle('user-memory:read', () => {
+    const settings = readUserMemorySettings();
+    const entries = memoryStore().list();
+    return { settings, entries };
+  });
+  ipcMain.handle('user-memory:clear', () => {
+    memoryStore().clear();
+    return { ok: true };
+  });
+  ipcMain.handle('user-memory:settings-update', (_e, patch: Partial<UserMemorySettings>) => {
+    const next: UserMemorySettings = {
+      autoCapture: typeof patch?.autoCapture === 'boolean' ? patch.autoCapture : readUserMemorySettings().autoCapture,
+      promptInjection:
+        typeof patch?.promptInjection === 'boolean' ? patch.promptInjection : readUserMemorySettings().promptInjection,
+      scope: patch?.scope === 'project' || patch?.scope === 'global' ? patch.scope : readUserMemorySettings().scope,
+    };
+    try {
+      fs.writeFileSync(userMemorySettingsPath(), JSON.stringify(next, null, 2), 'utf8');
+    } catch { /* ignore */ }
+    const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+    win?.webContents.send('user-memory:settings-changed', next);
+    return next;
+  });
+  ipcMain.handle('user-memory:get-settings', () => readUserMemorySettings());
+  ipcMain.handle('user-memory:open', () => {
+    const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+    win?.webContents.send('tray:navigate', 'memory');
+    return { ok: true };
+  });
 }

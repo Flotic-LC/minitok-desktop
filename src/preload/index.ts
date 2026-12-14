@@ -473,6 +473,51 @@ const api = {
       return () => ipcRenderer.removeListener('voice-fn-shortcut:pressed', listener);
     },
   },
+  appshot: {
+    getAvailability: () => ipcRenderer.invoke('appshot:get-availability') as Promise<{ available: boolean; supported: boolean }>,
+    getShortcutState: () => ipcRenderer.invoke('appshot:get-shortcut-state') as Promise<{ shortcut: string; target: string; registered: boolean }>,
+    configureShortcut: (patch: { shortcut?: string; target?: string }) =>
+      ipcRenderer.invoke('appshot:configure-shortcut', patch) as Promise<{ shortcut: string; target: string; registered: boolean }>,
+    setTarget: (target: string) => ipcRenderer.invoke('appshot:set-target', target) as Promise<{ shortcut: string; target: string; registered: boolean }>,
+    triggerCapture: () => ipcRenderer.invoke('appshot:trigger-capture') as Promise<{ id: string; path: string; at: number } | null>,
+    getPendingCaptures: () => ipcRenderer.invoke('appshot:get-pending-captures') as Promise<Array<{ id: string; path: string; at: number }>>,
+    dismissCapture: (id: string) => ipcRenderer.invoke('appshot:dismiss-capture', id) as Promise<boolean>,
+    cancelCapture: () => ipcRenderer.invoke('appshot:cancel-capture') as Promise<boolean>,
+    onCaptureUpdated: (cb: (rec: { id: string; path: string; at: number } | null) => void) => {
+      const listener = (_e: unknown, rec: { id: string; path: string; at: number } | null) => cb(rec);
+      ipcRenderer.on('appshot:capture-updated', listener);
+      return () => ipcRenderer.removeListener('appshot:capture-updated', listener);
+    },
+    onShortcutStateChanged: (cb: (state: { shortcut: string; target: string; registered: boolean }) => void) => {
+      const listener = (_e: unknown, state: { shortcut: string; target: string; registered: boolean }) => cb(state);
+      ipcRenderer.on('appshot:shortcut-state-changed', listener);
+      return () => ipcRenderer.removeListener('appshot:shortcut-state-changed', listener);
+    },
+  },
+  userMemory: {
+    read: () =>
+      ipcRenderer.invoke('user-memory:read') as Promise<{
+        settings: { autoCapture: boolean; promptInjection: boolean; scope: string };
+        entries: Array<{ id: string; content: string; tags: string[]; scope: string; createdAt: number; updatedAt: number }>;
+      }>,
+    clear: () => ipcRenderer.invoke('user-memory:clear') as Promise<{ ok: boolean }>,
+    settingsUpdate: (patch: { autoCapture?: boolean; promptInjection?: boolean; scope?: string }) =>
+      ipcRenderer.invoke('user-memory:settings-update', patch) as Promise<{ autoCapture: boolean; promptInjection: boolean; scope: string }>,
+    getSettings: () => ipcRenderer.invoke('user-memory:get-settings') as Promise<{ autoCapture: boolean; promptInjection: boolean; scope: string }>,
+    open: () => ipcRenderer.invoke('user-memory:open') as Promise<{ ok: boolean }>,
+    onSettingsChanged: (cb: (settings: { autoCapture: boolean; promptInjection: boolean; scope: string }) => void) => {
+      const listener = (_e: unknown, settings: { autoCapture: boolean; promptInjection: boolean; scope: string }) => cb(settings);
+      ipcRenderer.on('user-memory:settings-changed', listener);
+      return () => ipcRenderer.removeListener('user-memory:settings-changed', listener);
+    },
+  },
+  agentPolish: {
+    polishPrompt: (text: string) => ipcRenderer.invoke('agent:polish-prompt', text) as Promise<{ ok: boolean; text?: string; error?: string }>,
+    explainToolCall: (payload: { tool: string; args?: unknown; result?: string }) =>
+      ipcRenderer.invoke('agent:explain-tool-call', payload) as Promise<{ ok: boolean; text?: string; error?: string }>,
+    explainWebpage: (payload: { url?: string; text?: string }) =>
+      ipcRenderer.invoke('agent:explain-webpage', payload) as Promise<{ ok: boolean; text?: string; error?: string }>,
+  },
   dynamicIsland: {
     onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => {
       const listener = (_e: unknown, state: { type: string; label: string; progress?: number; detail?: string }) => cb(state);
