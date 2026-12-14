@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, ipcMain } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, clipboard } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,6 +107,7 @@ function toggle() {
 }
 
 export function registerQuickNote() {
+  let lastDeleted: { note: QuickNoteItem; index: number } | null = null;
   ipcMain.handle('quicknote:list', () => {
     const store = readStore();
     return { notes: store.notes, activeId: store.activeId };
@@ -141,6 +142,7 @@ export function registerQuickNote() {
     const store = readStore();
     const idx = store.notes.findIndex((n) => n.id === id);
     if (idx < 0) return false;
+    lastDeleted = { note: store.notes[idx], index: idx };
     store.notes.splice(idx, 1);
     if (store.activeId === id) store.activeId = store.notes.find((n) => !n.archived)?.id ?? null;
     writeStore(store);
@@ -182,6 +184,46 @@ export function registerQuickNote() {
 
   ipcMain.handle('quicknote:toggle', () => { toggle(); return true; });
   ipcMain.on('quicknote:hide', () => { win?.hide(); });
+
+  ipcMain.handle('quicknote:copy', (_e, id: string) => {
+    try {
+      const store = readStore();
+      const note = store.notes.find((n) => n.id === id);
+      if (!note) return false;
+      clipboard.writeText(note.text);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('quicknote:copy-selection', (_e, text: string) => {
+    try {
+      clipboard.writeText(String(text ?? ''));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('quicknote:read-clipboard', () => {
+    try {
+      return clipboard.readText();
+    } catch {
+      return '';
+    }
+  });
+
+  ipcMain.handle('quicknote:delete-undo', () => {
+    if (!lastDeleted) return false;
+    const store = readStore();
+    const at = Math.min(lastDeleted.index, store.notes.length);
+    store.notes.splice(at, 0, lastDeleted.note);
+    if (!store.activeId) store.activeId = lastDeleted.note.id;
+    lastDeleted = null;
+    writeStore(store);
+    return true;
+  });
 
   try {
     globalShortcut.register('CommandOrControl+Alt+N', toggle);

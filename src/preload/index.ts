@@ -87,6 +87,10 @@ const api = {
     setArchived: (id: string, archived: boolean) =>
       ipcRenderer.invoke('quicknote:set-archived', id, archived) as Promise<boolean>,
     select: (id: string) => ipcRenderer.invoke('quicknote:select', id) as Promise<boolean>,
+    copy: (id: string) => ipcRenderer.invoke('quicknote:copy', id) as Promise<boolean>,
+    copySelection: (text: string) => ipcRenderer.invoke('quicknote:copy-selection', text) as Promise<boolean>,
+    readClipboard: () => ipcRenderer.invoke('quicknote:read-clipboard') as Promise<string>,
+    deleteUndo: () => ipcRenderer.invoke('quicknote:delete-undo') as Promise<boolean>,
   },
   editor: {
     getSession: () => ipcRenderer.invoke('editor:getSession') as Promise<{ files: string[]; active: string | null }>,

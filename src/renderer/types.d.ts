@@ -64,6 +64,10 @@ declare global {
         remove: (id: string) => Promise<boolean>;
         setArchived: (id: string, archived: boolean) => Promise<boolean>;
         select: (id: string) => Promise<boolean>;
+        copy: (id: string) => Promise<boolean>;
+        copySelection: (text: string) => Promise<boolean>;
+        readClipboard: () => Promise<string>;
+        deleteUndo: () => Promise<boolean>;
       };
       editor: {
         getSession: () => Promise<EditorSession>;
