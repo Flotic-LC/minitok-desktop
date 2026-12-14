@@ -720,6 +720,38 @@ const api = {
     set: (list: string[]) => ipcRenderer.invoke('prompt-suggestions-set', list) as Promise<string[]>,
     reportClick: () => ipcRenderer.invoke('prompt-suggestions:report-click') as Promise<boolean>,
   },
+  evolution: {
+    stats: () =>
+      ipcRenderer.invoke('evolution:stats') as Promise<{
+        total: number;
+        success_rate: number;
+        avg_cycles: number;
+        avg_duration_ms: number;
+        avg_tokens: number;
+        patterns: Array<{ category: string; count: number; last_occurrence: string }>;
+        recommendations: string[];
+      }>,
+    list: () =>
+      ipcRenderer.invoke('evolution:list') as Promise<
+        Array<{
+          id: string;
+          timestamp: string;
+          goal: string;
+          status: 'success' | 'failure' | 'partial';
+          cycles: number;
+          duration_ms: number;
+          files_changed: number;
+          total_tokens?: number;
+          failure_category?: string;
+          summary?: string;
+        }>
+      >,
+    prompt: (goal?: string) => ipcRenderer.invoke('evolution:prompt', goal) as Promise<string>,
+    optinGet: () =>
+      ipcRenderer.invoke('evolution:optin-get') as Promise<{ enabled: boolean; enabled_at?: string; disabled_at?: string }>,
+    optinSet: (enabled: boolean) => ipcRenderer.invoke('evolution:optin-set', enabled) as Promise<{ enabled: boolean }>,
+    clear: () => ipcRenderer.invoke('evolution:clear') as Promise<{ ok: boolean }>,
+  },
   networkDiagnostics: {
     run: (targets?: Array<{ name: string; url: string }>) =>
       ipcRenderer.invoke('network-diagnostics:run', targets) as Promise<{

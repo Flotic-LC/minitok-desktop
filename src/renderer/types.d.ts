@@ -502,6 +502,35 @@ declare global {
         set: (list: string[]) => Promise<string[]>;
         reportClick: () => Promise<boolean>;
       };
+      evolution: {
+        stats: () => Promise<{
+          total: number;
+          success_rate: number;
+          avg_cycles: number;
+          avg_duration_ms: number;
+          avg_tokens: number;
+          patterns: Array<{ category: string; count: number; last_occurrence: string }>;
+          recommendations: string[];
+        }>;
+        list: () => Promise<
+          Array<{
+            id: string;
+            timestamp: string;
+            goal: string;
+            status: 'success' | 'failure' | 'partial';
+            cycles: number;
+            duration_ms: number;
+            files_changed: number;
+            total_tokens?: number;
+            failure_category?: string;
+            summary?: string;
+          }>
+        >;
+        prompt: (goal?: string) => Promise<string>;
+        optinGet: () => Promise<{ enabled: boolean; enabled_at?: string; disabled_at?: string }>;
+        optinSet: (enabled: boolean) => Promise<{ enabled: boolean }>;
+        clear: () => Promise<{ ok: boolean }>;
+      };
       networkDiagnostics: {
         run: (targets?: Array<{ name: string; url: string }>) => Promise<{
           ok: boolean;

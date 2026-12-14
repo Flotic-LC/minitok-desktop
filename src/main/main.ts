@@ -32,6 +32,7 @@ import { McpHostClient } from './mcp/host-client.js';
 let mcpHostRef: McpHostClient | null = null;
 import { registerSearchIpc } from './ipc-search.js';
 import { registerAgentIpc, executeAgentTool } from './ipc-agent.js';
+import { registerEvolutionIpc } from './ipc-evolution.js';
 import { discoverSkills, readSkillDetail, readSkillReference, registerSkillsIpc } from './skills.js';
 import { MemoryStore, buildMemoryPrompt, registerMemoryIpc } from './memory.js';
 import {
@@ -971,6 +972,7 @@ app.whenReady().then(() => {
   registerAgentIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerSkillsIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerMemoryIpc();
+  registerEvolutionIpc();
   registerQuickNote();
   registerLiveVoice(() => mainWindow);
   if (mainWindow) registerPluginHostIpc(mainWindow);

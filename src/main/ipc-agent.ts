@@ -13,7 +13,15 @@ import { pluginSkillDirs } from './plugins.js';
 import { normalizeBrowserUrl } from './browser.js';
 import { classifyTool, requiresApproval } from './policy.js';
 import { analyzeFailure } from './failure-analysis.js';
-import { recordSuccess, recordFailure, buildEvolutionPrompt } from './evolution.js';
+import {
+  recordSuccess,
+  recordFailure,
+  recordOutcome,
+  buildEvolutionPrompt,
+  categorizeFailure,
+  suggestRepair,
+  EscalationEngine,
+} from './evolution.js';
 import { notifyAgentDone, notifyAgentError } from './notifications.js';
 import type { AgentRunRequest, AgentToolEvent, AgentToolResult, SkillSummary } from '../shared/types.js';
 
@@ -818,6 +826,10 @@ async function runAgentLoop(
     if (!win.isDestroyed()) win.webContents.send('dynamic-island:update', state);
   };
   const taskLabel = req.task.replace(/\s+/g, ' ').slice(0, 48);
+  const runStartedAt = Date.now();
+  let roundsUsed = 0;
+  let filesChanged = 0;
+  const escalation = new EscalationEngine();
   const send = (ev: Omit<AgentToolEvent, 'runId'>) => {
     if (!win.isDestroyed()) win.webContents.send('agent:event', { runId, ...ev });
     if (ev.type === 'tool-start') {
@@ -895,8 +907,14 @@ async function runAgentLoop(
     }
   };
   const memoryPrompt = buildMemoryPrompt(memoryStore().relevant(req.task, 8));
+  const evoPrompt = buildEvolutionPrompt(req.task.slice(0, 200));
   const messages: Array<Record<string, unknown>> = [
-    { role: 'system', content: systemPrompt(workspaceRoots(ctx), ctx.active, skills, memoryPrompt) },
+    {
+      role: 'system',
+      content: evoPrompt
+        ? `${systemPrompt(workspaceRoots(ctx), ctx.active, skills, memoryPrompt)}\n\n${evoPrompt}`
+        : systemPrompt(workspaceRoots(ctx), ctx.active, skills, memoryPrompt),
+    },
   ];
   if (typeof req.skillId === 'string' && req.skillId.trim()) {
     const skill = findSkillInCtx(ctx, req.skillId);
@@ -928,6 +946,7 @@ async function runAgentLoop(
 
   try {
     for (let round = 1; round <= maxRounds; round++) {
+      roundsUsed = round;
       const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, (delta) => {
         send({ type: 'text', delta });
       });
