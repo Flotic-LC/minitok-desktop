@@ -460,6 +460,13 @@ const api = {
     set: (list: string[]) => ipcRenderer.invoke('prompt-suggestions-set', list) as Promise<string[]>,
     reportClick: () => ipcRenderer.invoke('prompt-suggestions:report-click') as Promise<boolean>,
   },
+  networkDiagnostics: {
+    run: (targets?: Array<{ name: string; url: string }>) =>
+      ipcRenderer.invoke('network-diagnostics:run', targets) as Promise<{
+        ok: boolean;
+        results: Array<{ name: string; url: string; ok: boolean; status?: number; ms: number; error?: string }>;
+      }>,
+  },
   tray: {
     onNavigate: (cb: (view: string) => void) => {
       const listener = (_e: unknown, view: string) => cb(view);

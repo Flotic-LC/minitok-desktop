@@ -982,6 +982,7 @@ app.whenReady().then(() => {
   registerFeedbackIpc();
   registerAttentionIpc();
   registerPromptSuggestionsIpc();
+  registerNetworkDiagnosticsIpc();
 
   ipcMain.handle('canvas:save', async (_e, data: unknown) => {
     const fs = await import('node:fs');

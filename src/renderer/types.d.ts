@@ -338,6 +338,12 @@ declare global {
         set: (list: string[]) => Promise<string[]>;
         reportClick: () => Promise<boolean>;
       };
+      networkDiagnostics: {
+        run: (targets?: Array<{ name: string; url: string }>) => Promise<{
+          ok: boolean;
+          results: Array<{ name: string; url: string; ok: boolean; status?: number; ms: number; error?: string }>;
+        }>;
+      };
       tray: {
         onNavigate: (cb: (view: string) => void) => (() => void) | undefined;
       };
