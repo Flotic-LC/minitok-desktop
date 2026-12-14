@@ -25,6 +25,7 @@ import { CompanionActivity } from './CompanionActivity';
 import { LiveVoiceOverlay } from './LiveVoiceOverlay';
 import { StickerToast } from './StickerToast';
 import { ApprovalGateDialog } from './ApprovalGateDialog';
+import { FilePreview } from './FilePreview';
 import { earnSticker } from '../lib/stickers';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
@@ -101,6 +102,22 @@ export function Workbench() {
       if (v) setUpdateInfo({ version: v });
     });
     return () => { off?.(); };
+  }, []);
+
+  useEffect(() => {
+    const off = window.minitok.deepLink?.onAction?.((action) => {
+      const summary = action.payload.path ?? action.payload.url ?? action.payload.id ?? '';
+      const label = summary ? `${action.action}: ${summary}` : action.action;
+      const accepted = window.confirm(`열람 요청 — ${label}\n\n수락하시겠습니까?`);
+      void window.minitok.deepLink.actionDecide(accepted ? 'accept' : 'ignore');
+      if (accepted) {
+        if (action.payload.path) go('editor');
+        else if (action.action === 'settings') go('settings');
+        else go('chat');
+      }
+    });
+    return () => { off?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
