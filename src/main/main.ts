@@ -82,6 +82,11 @@ import { registerAttentionIpc, attentionRequest } from './attention.js';
 import { registerPromptSuggestionsIpc } from './prompt-suggestions.js';
 import { registerNetworkDiagnosticsIpc } from './network-diagnostics.js';
 import { registerSystemFileOpenIpc, queuePendingFiles } from './system-file-open.js';
+import { registerWindowExtrasIpc } from './window-extras.js';
+import { registerAppExtrasIpc } from './app-extras.js';
+import { registerDirectoryPickerIpc } from './directory-picker.js';
+import { registerDataDirectoryIpc } from './data-directory.js';
+import { registerLogIpc } from './log.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -986,6 +991,11 @@ app.whenReady().then(() => {
   registerPromptSuggestionsIpc();
   registerNetworkDiagnosticsIpc();
   registerSystemFileOpenIpc();
+  registerWindowExtrasIpc();
+  registerAppExtrasIpc();
+  registerDirectoryPickerIpc();
+  registerDataDirectoryIpc();
+  registerLogIpc();
   const openedArgvFiles = process.argv.filter((a) => /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
   if (openedArgvFiles.length) queuePendingFiles(openedArgvFiles);
 

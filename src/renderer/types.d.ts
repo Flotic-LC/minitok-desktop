@@ -9,6 +9,14 @@ declare global {
         close: () => Promise<void>;
         isMaximized: () => Promise<boolean>;
         onMaximized: (cb: (maximized: boolean) => void) => () => void;
+        alwaysOnTopSet: (flag: boolean) => Promise<boolean>;
+        toggleMaximized: () => Promise<boolean>;
+        maximizedStateGet: () => Promise<boolean>;
+        maximizableStateGet: () => Promise<boolean>;
+        fullScreenStateGet: () => Promise<boolean>;
+        paste: () => Promise<boolean>;
+        moveToAdjacentDisplay: () => Promise<boolean>;
+        setVibrancy: (v: string | null) => Promise<boolean>;
       };
       search: {
         query: (opts: {
@@ -248,6 +256,27 @@ declare global {
       app: {
         getVersion: () => Promise<string>;
         getInfo: () => Promise<AppInfo>;
+        aboutDialogOpen: () => Promise<boolean>;
+        getPlatformInfo: () => Promise<{ platform: string; arch: string; version: string; electron: string; node: string; appVersion: string }>;
+        getStartupState: () => Promise<{ firstLaunchSplashDismissed: boolean; releaseIntroPending: boolean }>;
+        whenFirstLaunchSplashCanDismiss: () => Promise<boolean>;
+        releaseIntroIsPending: () => Promise<boolean>;
+        releaseIntroMarkShown: () => Promise<boolean>;
+        quit: () => Promise<boolean>;
+        setWindowMode: (mode: string) => Promise<boolean>;
+        setApplicationLanguage: (lang: string) => Promise<boolean>;
+      };
+      directoryPicker: {
+        pick: () => Promise<string | null>;
+      };
+      dataDirectory: {
+        get: () => Promise<string>;
+        open: () => Promise<{ ok: boolean; error?: string }>;
+        select: () => Promise<string | null>;
+      };
+      log: {
+        renderer: (entry: { level?: string; message: string; at?: number }) => Promise<boolean>;
+        rendererRead: () => Promise<{ ok: boolean; text: string }>;
       };
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;

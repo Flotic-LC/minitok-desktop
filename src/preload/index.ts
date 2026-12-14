@@ -17,6 +17,14 @@ const api = {
       ipcRenderer.on('window:maximized', listener);
       return () => ipcRenderer.removeListener('window:maximized', listener);
     },
+    alwaysOnTopSet: (flag: boolean) => ipcRenderer.invoke('window:always-on-top-set', flag) as Promise<boolean>,
+    toggleMaximized: () => ipcRenderer.invoke('window:toggle-maximized') as Promise<boolean>,
+    maximizedStateGet: () => ipcRenderer.invoke('window:maximized-state-get') as Promise<boolean>,
+    maximizableStateGet: () => ipcRenderer.invoke('window:maximizable-state-get') as Promise<boolean>,
+    fullScreenStateGet: () => ipcRenderer.invoke('window:full-screen-state-get') as Promise<boolean>,
+    paste: () => ipcRenderer.invoke('window:paste') as Promise<boolean>,
+    moveToAdjacentDisplay: () => ipcRenderer.invoke('window:move-to-adjacent-display') as Promise<boolean>,
+    setVibrancy: (v: string | null) => ipcRenderer.invoke('window:set-vibrancy', v) as Promise<boolean>,
   },
   search: {
     query: (opts: { query: string; root?: string; limit?: number }) => ipcRenderer.invoke('search:query', opts),
@@ -312,6 +320,27 @@ const api = {
   app: {
     getVersion: () => ipcRenderer.invoke('app:getVersion'),
     getInfo: () => ipcRenderer.invoke('app:getInfo'),
+    aboutDialogOpen: () => ipcRenderer.invoke('app:about-dialog-open') as Promise<boolean>,
+    getPlatformInfo: () => ipcRenderer.invoke('app:get-platform-info') as Promise<{ platform: string; arch: string; version: string; electron: string; node: string; appVersion: string }>,
+    getStartupState: () => ipcRenderer.invoke('app:get-startup-state') as Promise<{ firstLaunchSplashDismissed: boolean; releaseIntroPending: boolean }>,
+    whenFirstLaunchSplashCanDismiss: () => ipcRenderer.invoke('app:when-first-launch-splash-can-dismiss') as Promise<boolean>,
+    releaseIntroIsPending: () => ipcRenderer.invoke('app:release-intro-is-pending') as Promise<boolean>,
+    releaseIntroMarkShown: () => ipcRenderer.invoke('app:release-intro-mark-shown') as Promise<boolean>,
+    quit: () => ipcRenderer.invoke('app:quit') as Promise<boolean>,
+    setWindowMode: (mode: string) => ipcRenderer.invoke('app:set-window-mode', mode) as Promise<boolean>,
+    setApplicationLanguage: (lang: string) => ipcRenderer.invoke('app:set-application-language', lang) as Promise<boolean>,
+  },
+  directoryPicker: {
+    pick: () => ipcRenderer.invoke('directory-picker:pick') as Promise<string | null>,
+  },
+  dataDirectory: {
+    get: () => ipcRenderer.invoke('data-directory:get') as Promise<string>,
+    open: () => ipcRenderer.invoke('data-directory:open') as Promise<{ ok: boolean; error?: string }>,
+    select: () => ipcRenderer.invoke('data-directory:select') as Promise<string | null>,
+  },
+  log: {
+    renderer: (entry: { level?: string; message: string; at?: number }) => ipcRenderer.invoke('log:renderer', entry) as Promise<boolean>,
+    rendererRead: () => ipcRenderer.invoke('log:renderer-read') as Promise<{ ok: boolean; text: string }>,
   },
   dynamicIsland: {
     onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => {
