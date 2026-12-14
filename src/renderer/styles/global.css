@@ -97,19 +97,6 @@ input {
 .event .ts { color: var(--text-3); }
 .event .type { color: color-mix(in srgb, var(--tint-purple) 60%, white); }
 
-.positions-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.positions-table th, .positions-table td {
-  padding: 6px 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--bg-elev-2);
-}
-.positions-table th { color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; }
-.positions-table tr:hover td { background: var(--bg-elev-1); }
-
 .footer {
   padding: 6px 16px;
   background: #0c0c0c;
@@ -4103,9 +4090,6 @@ input:focus, textarea:focus, select:focus {
 
 .footer { background: var(--bg-elev-1); border-top: 1px solid var(--separator); color: var(--text-3); }
 
-.positions-table th, .positions-table td { border-bottom-color: var(--separator); }
-.positions-table th { color: var(--text-3); }
-.positions-table tr:hover td { background: var(--bg-elev-1); }
 .event { border-bottom-color: var(--separator); }
 .event:hover { background: var(--bg-elev-1); }
 .event .ts { color: var(--text-3); }
