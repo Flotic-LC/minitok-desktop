@@ -28,7 +28,30 @@ import { ApprovalGateDialog } from './ApprovalGateDialog';
 import { earnSticker } from '../lib/stickers';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
-import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle } from 'lucide-react';
+import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle, Bell } from 'lucide-react';
+
+function AttentionBadge() {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    void window.minitok.attention.unread().then((r) => setUnread(r.unread)).catch(() => { /* ignore */ });
+    const off = window.minitok.attention.onChanged?.((data) => setUnread(data.unread));
+    return () => { off?.(); };
+  }, []);
+  if (unread === 0) return null;
+  return (
+    <button
+      className="activity-btn attention-badge-btn"
+      onClick={() => void window.minitok.attention.inboxList().then((items) => {
+        if (items.length > 0) void window.minitok.attention.markRead(items[0].id);
+      }).catch(() => { /* ignore */ })}
+      title={`${unread}개의 알림`}
+      aria-label={`${unread} unread notifications`}
+    >
+      <Bell size={20} />
+      <span className="attention-badge-count">{unread > 9 ? '9+' : unread}</span>
+    </button>
+  );
+}
 
 type ViewId = 'chat' | 'search' | 'editor' | 'terminal' | 'extensions' | 'settings' | 'git' | 'goals' | 'issues' | 'plugins' | 'browser' | 'archives' | 'team' | 'mobile' | 'discussions';
 
@@ -205,6 +228,7 @@ export function Workbench() {
         {btn('mobile', <Smartphone size={20} />, 'Mobile')}
         {btn('discussions', <MessageCircle size={20} />, 'Discussions')}
         <div className="activity-spacer" />
+        <AttentionBadge />
         <button
           className="activity-btn"
           onClick={() => setSidebarOpen(!sidebarOpen)}
