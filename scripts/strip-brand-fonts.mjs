@@ -27,10 +27,9 @@ const fontOnly = [
   [/'Apple Color Emoji',?\s*/g, ''],
   [/"Apple SD Gothic Neo",?\s*/g, ''],
   [/'Apple SD Gothic Neo',?\s*/g, ''],
-  [/["']SF Mono["'],?\s*/g, ''],
-  [/["']SFMono-Regular["'],?\s*/g, ''],
-  [/\bSFMono-Regular,?\s*/g, ''],
-  [/["']?Menlo["']?/g, 'ui-monospace'],
+  [/\bSF Mono\b/g, 'ui-monospace'],
+  [/\bSFMono-Regular\b/g, 'ui-monospace'],
+  [/\bMenlo\b/g, 'ui-monospace'],
   [/ui-monospace(\s*,\s*ui-monospace)+/gi, 'ui-monospace'],
 ];
 const cssExtra = [
