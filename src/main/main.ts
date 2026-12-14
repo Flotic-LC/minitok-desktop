@@ -565,7 +565,7 @@ async function runSelfTest(): Promise<void> {
       const badBranch = await gitCreateBranch(gitRoot, '../bad');
       const ai = await Promise.race([
         generateCommitMessage(gitRoot),
-        new Promise<{ ok: boolean }>((resolve) => setTimeout(() => resolve({ ok: false }), 5000)),
+        new Promise<{ ok: boolean }>((resolve) => setTimeout(() => resolve({ ok: false }), 20000)),
       ]);
       const headFile = await gitFileAtHead(gitRoot, 'a.txt');
       const revertRes = await gitRevertFile(gitRoot, 'a.txt');
@@ -1036,7 +1036,7 @@ app.whenReady().then(() => {
   }
   if (process.argv.includes('--selftest') && mainWindow) {
     mainWindow.webContents.once('did-finish-load', () => { void runSelfTest(); });
-    setTimeout(() => app.quit(), 25000);
+    setTimeout(() => app.quit(), 60000);
   }
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

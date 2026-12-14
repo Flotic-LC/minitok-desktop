@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
 
+app.setName('minitok-desktop');
+
 app.whenReady().then(async () => {
   try {
     const userData = app.getPath('userData');
