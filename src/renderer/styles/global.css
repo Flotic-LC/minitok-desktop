@@ -422,6 +422,7 @@ input {
 .chat-attach-btn {
   width: 32px;
   height: 32px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -474,6 +475,7 @@ input {
   right: 2px;
   width: 16px;
   height: 16px;
+  padding: 0;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
@@ -1971,6 +1973,7 @@ input {
   border-radius: var(--r-xs);
   width: 24px;
   height: 22px;
+  padding: 0;
 }
 .pdf-pages { margin-left: auto; color: var(--text-3); }
 .pdf-scroll {
@@ -2026,6 +2029,7 @@ input {
   align-self: flex-end;
   width: 34px;
   height: 34px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2352,6 +2356,7 @@ input {
   justify-content: center;
   width: 28px;
   height: 26px;
+  padding: 0;
   background: var(--bg-elev-1);
   border: 1px solid var(--separator);
   border-radius: var(--r-xs);
@@ -2768,6 +2773,7 @@ input {
   justify-content: center;
   width: 24px;
   height: 24px;
+  padding: 0;
   background: var(--bg-elev-1);
   border: 1px solid var(--separator);
   border-radius: var(--r-xs);
