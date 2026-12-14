@@ -419,28 +419,28 @@ export function SettingsPanel() {
         {settings && (
           <>
             <label className="settings-check">
+              <span>Desktop pet (floating corner character)</span>
               <input
                 type="checkbox"
                 checked={settings.desktopPet === true}
                 onChange={(e) => setSettings({ ...settings, desktopPet: e.target.checked })}
               />
-              Desktop pet (floating corner character)
             </label>
             <label className="settings-check">
+              <span>Dynamic Island (top status pill with agent state)</span>
               <input
                 type="checkbox"
                 checked={settings.dynamicIsland !== false}
                 onChange={(e) => setSettings({ ...settings, dynamicIsland: e.target.checked })}
               />
-              Dynamic Island (top status pill with agent state)
             </label>
             <label className="settings-check">
+              <span>Companion activity (floating agent activity feed)</span>
               <input
                 type="checkbox"
                 checked={settings.companionActivity === true}
                 onChange={(e) => setSettings({ ...settings, companionActivity: e.target.checked })}
               />
-              Companion activity (floating agent activity feed)
             </label>
             <div className="settings-hint">Changes apply after Save. Quick Note: Ctrl+Alt+N.</div>
           </>

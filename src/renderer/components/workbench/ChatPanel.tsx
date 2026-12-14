@@ -373,13 +373,13 @@ export function ChatPanel() {
         <div className="chat-head-right">
           {mode === 'agent' && (
             <label className="agent-permission" title="Let the agent write files and run commands inside the workspace">
+              <span>Allow edits &amp; commands</span>
               <input
                 type="checkbox"
                 checked={allowWrite}
                 onChange={(e) => setAllowWrite(e.target.checked)}
                 disabled={streaming}
               />
-              Allow edits &amp; commands
             </label>
           )}
           <button
@@ -505,7 +505,7 @@ export function ChatPanel() {
           disabled={transcribing}
           title={recording ? 'Stop and transcribe' : 'Record voice input'}
         >
-          {transcribing ? <Loader2 size={14} className="spin" /> : <Mic size={14} />}
+          {transcribing ? <Loader2 size={18} className="spin" /> : <Mic size={18} />}
         </button>
         <textarea
           className="chat-input"
