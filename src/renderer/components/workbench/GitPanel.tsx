@@ -3,6 +3,7 @@ import { GitBranch, Plus, RefreshCw, Sparkles, Upload, ArrowUp, ArrowDown, FileD
 import { openDiff } from '../../lib/diffBus';
 import { emitUiCommand } from '../../lib/uiBus';
 import { runGoal } from '../../lib/goalBus';
+import { Select } from '../ui/Select';
 
 export function GitPanel() {
   const [status, setStatus] = useState<GitStatus | null>(null);
@@ -132,15 +133,17 @@ export function GitPanel() {
       ) : (
         <>
           <div className="git-branch-row">
-            <select
+            <Select
               className="git-branch-select"
               value={status.branch ?? ''}
-              onChange={(e) => void switchBranch(e.target.value)}
+              onChange={(v) => void switchBranch(v)}
               disabled={busy}
-            >
-              {!status.branch && <option value="">(detached)</option>}
-              {branches.map((b) => <option key={b.name} value={b.name}>{b.name}</option>)}
-            </select>
+              aria-label="Branch"
+              options={[
+                ...(!status.branch ? [{ value: '', label: '(detached)' }] : []),
+                ...branches.map((b) => ({ value: b.name, label: b.name })),
+              ]}
+            />
             {(status.ahead > 0 || status.behind > 0) && (
               <span className="git-sync">
                 {status.ahead > 0 && <span><ArrowUp size={10} />{status.ahead}</span>}

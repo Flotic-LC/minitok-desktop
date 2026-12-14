@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Search, FolderOpen, CaseSensitive, Regex, X, ChevronDown, ChevronRight, FileCode2 } from 'lucide-react';
+import { Select } from '../ui/Select';
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -144,26 +145,30 @@ export function SearchPanel({ focusToken = 0, onOpenFile }: Props) {
           >
             <Regex size={14} />
           </button>
-          <select
+          <Select
             className="search-scope"
             value={scope}
-            onChange={(e) => setScope(e.target.value as 'active' | 'all')}
+            onChange={(v) => setScope(v as 'active' | 'all')}
             title="Search scope"
-          >
-            <option value="active">Active Root</option>
-            <option value="all">All Roots</option>
-          </select>
-          <select
+            aria-label="Search scope"
+            options={[
+              { value: 'active', label: 'Active Root' },
+              { value: 'all', label: 'All Roots' },
+            ]}
+          />
+          <Select
             className="search-context"
-            value={contextLines}
-            onChange={(e) => setContextLines(Number(e.target.value))}
+            value={String(contextLines)}
+            onChange={(v) => setContextLines(Number(v))}
             title="Context lines around matches"
-          >
-            <option value={0}>No context</option>
-            <option value={1}>±1 line</option>
-            <option value={2}>±2 lines</option>
-            <option value={3}>±3 lines</option>
-          </select>
+            aria-label="Context lines"
+            options={[
+              { value: '0', label: 'No context' },
+              { value: '1', label: '±1 line' },
+              { value: '2', label: '±2 lines' },
+              { value: '3', label: '±3 lines' },
+            ]}
+          />
           <button
             className="search-folder-btn"
             onClick={() => void pickFolder()}

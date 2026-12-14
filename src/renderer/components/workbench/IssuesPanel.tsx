@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Plus, Trash2, RefreshCw, CheckCircle2, Circle, Filter } from 'lucide-react';
+import { Select } from '../ui/Select';
 
 export function IssuesPanel() {
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -111,11 +112,16 @@ export function IssuesPanel() {
           rows={2}
         />
         <div className="issue-form-row">
-          <select value={priority} onChange={(e) => setPriority(e.target.value as IssuePriority)}>
-            <option value="low">Low</option>
-            <option value="normal">Normal</option>
-            <option value="high">High</option>
-          </select>
+          <Select
+            value={priority}
+            onChange={(v) => setPriority(v as IssuePriority)}
+            aria-label="Priority"
+            options={[
+              { value: 'low', label: 'Low' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'high', label: 'High' },
+            ]}
+          />
           <input
             value={labelInput}
             onChange={(e) => setLabelInput(e.target.value)}
@@ -127,15 +133,25 @@ export function IssuesPanel() {
 
       <div className="issue-filters">
         <Filter size={11} />
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as IssueStatus | '')}>
-          <option value="">All statuses</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-        </select>
-        <select value={filterLabel} onChange={(e) => setFilterLabel(e.target.value)}>
-          <option value="">All labels</option>
-          {labels.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
+        <Select
+          value={filterStatus}
+          onChange={(v) => setFilterStatus(v as IssueStatus | '')}
+          aria-label="Status filter"
+          options={[
+            { value: '', label: 'All statuses' },
+            { value: 'open', label: 'Open' },
+            { value: 'closed', label: 'Closed' },
+          ]}
+        />
+        <Select
+          value={filterLabel}
+          onChange={setFilterLabel}
+          aria-label="Label filter"
+          options={[
+            { value: '', label: 'All labels' },
+            ...labels.map((l) => ({ value: l, label: l })),
+          ]}
+        />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}

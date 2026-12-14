@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FolderOpen, Save, Trash2, Plus, Play, Key, Server, Cpu } from 'lucide-react';
+import { Select } from '../ui/Select';
 
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -419,15 +420,17 @@ export function SettingsPanel() {
             onChange={(e) => setMemTags(e.target.value)}
             placeholder="tags (comma separated)"
           />
-          <select
+          <Select
             className="search-scope"
             value={memScope}
-            onChange={(e) => setMemScope(e.target.value as 'global' | 'project')}
+            onChange={(v) => setMemScope(v as 'global' | 'project')}
             title="Memory scope"
-          >
-            <option value="global">Global</option>
-            <option value="project">Project</option>
-          </select>
+            aria-label="Memory scope"
+            options={[
+              { value: 'global', label: 'Global' },
+              { value: 'project', label: 'Project' },
+            ]}
+          />
         </div>
         {memStatus && <div className="settings-hint">{memStatus}</div>}
         <div className="memory-list">
@@ -463,17 +466,19 @@ export function SettingsPanel() {
             onChange={(e) => setHookName(e.target.value)}
             placeholder="hook name (optional)"
           />
-          <select
+          <Select
             className="search-scope"
             value={hookEvent}
-            onChange={(e) => setHookEvent(e.target.value as HookEvent)}
+            onChange={(v) => setHookEvent(v as HookEvent)}
             title="Hook event"
-          >
-            <option value="tool-before">tool-before</option>
-            <option value="tool-after">tool-after</option>
-            <option value="agent-start">agent-start</option>
-            <option value="agent-end">agent-end</option>
-          </select>
+            aria-label="Hook event"
+            options={[
+              { value: 'tool-before', label: 'tool-before' },
+              { value: 'tool-after', label: 'tool-after' },
+              { value: 'agent-start', label: 'agent-start' },
+              { value: 'agent-end', label: 'agent-end' },
+            ]}
+          />
         </div>
         <div className="settings-row">
           <input

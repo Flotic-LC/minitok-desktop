@@ -4,6 +4,7 @@ import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2 } f
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
+import { Select } from '../ui/Select';
 
 interface ChatMessage {
   id: string;
@@ -388,15 +389,18 @@ export function ChatPanel() {
           >
             <BookOpen size={12} /> Skills
           </button>
-          <select
+          <Select
             className="chat-model-select"
             value={model}
-            onChange={(e) => setModel(e.target.value)}
+            onChange={setModel}
             disabled={streaming}
-          >
-            {models.length === 0 && <option value="">No models (Ollama offline?)</option>}
-            {models.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}
-          </select>
+            aria-label="Model"
+            options={
+              models.length === 0
+                ? [{ value: '', label: 'No models (Ollama offline?)' }]
+                : models.map((m) => ({ value: m.name, label: m.name }))
+            }
+          />
         </div>
       </div>
 
