@@ -59,8 +59,14 @@ export function ChatPanel() {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [attachments, setAttachments] = useState<Array<{ path: string; dataUrl: string; name: string }>>([]);
   const recorderRef = useRef<RecordingHandle | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void window.minitok.promptSuggestions.get().then(setSuggestions).catch(() => { /* ignore */ });
+  }, []);
 
   const chatItems = mode === 'chat' ? messages : agentBlocks;
   const virtualizer = useVirtualizer({

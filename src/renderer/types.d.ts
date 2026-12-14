@@ -289,6 +289,54 @@ declare global {
         onMessage: (cb: (data: { sessionId: string; message: unknown }) => void) => (() => void) | undefined;
         onState: (cb: (data: { sessionId: string; state: string }) => void) => (() => void) | undefined;
       };
+      notifications: {
+        stateGet: () => Promise<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>;
+        preferencesUpdate: (patch: Partial<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>) => Promise<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>;
+        show: (title: string, body: string) => Promise<boolean>;
+        permissionRequest: () => Promise<{ supported: boolean }>;
+      };
+      deepLink: {
+        actionGet: () => Promise<{ action: string; payload: Record<string, string> } | null>;
+        actionDecide: (decision: 'accept' | 'ignore') => Promise<boolean>;
+        onAction: (cb: (action: { action: string; payload: Record<string, string> }) => void) => (() => void) | undefined;
+      };
+      filePreview: {
+        resolvePathKind: (p: string) => Promise<{ kind: string; path: string }>;
+        readText: (p: string) => Promise<{ ok: boolean; text?: string; truncated?: boolean; error?: string }>;
+        readImage: (p: string) => Promise<{ ok: boolean; dataUrl?: string; error?: string }>;
+        writeText: (p: string, content: string) => Promise<{ ok: boolean; error?: string }>;
+      };
+      chatAttachment: {
+        pick: () => Promise<Array<{ path: string; dataUrl: string; name: string }>>;
+        stageImage: (p: string) => Promise<{ ok: boolean; dataUrl?: string; name?: string; error?: string }>;
+        previewImage: (p: string) => Promise<{ ok: boolean; dataUrl?: string; error?: string }>;
+        materialize: (dataUrl: string, name: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
+        nativeDrop: (paths: string[]) => Promise<Array<{ path: string; dataUrl?: string; name?: string; ok: boolean }>>;
+        clipboardImage: () => Promise<{ ok: boolean; dataUrl?: string; name?: string; error?: string }>;
+      };
+      feedback: {
+        captureScreenshot: () => Promise<{ ok: boolean; path?: string; error?: string }>;
+        exportDiagnosticPackage: () => Promise<{ ok: boolean; path?: string; error?: string }>;
+        revealDiagnosticPackage: (p: string) => Promise<boolean>;
+        submit: (input: { subject?: string; body?: string; contact?: string }) => Promise<{ ok: boolean; path?: string; error?: string }>;
+      };
+      attention: {
+        request: (input: { source: string; title: string; body?: string }) => Promise<{ id: string; source: string; title: string; body?: string; at: number; read: boolean }>;
+        sourcesList: () => Promise<string[]>;
+        unread: () => Promise<{ unread: number }>;
+        inboxList: () => Promise<Array<{ id: string; source: string; title: string; body?: string; at: number; read: boolean }>>;
+        markRead: (id: string) => Promise<boolean>;
+        readSummary: () => Promise<{ unread: number; total: number; latest: { id: string; source: string; title: string; body?: string; at: number; read: boolean } | null }>;
+        onChanged: (cb: (data: { unread: number; latest?: unknown }) => void) => (() => void) | undefined;
+      };
+      promptSuggestions: {
+        get: () => Promise<string[]>;
+        set: (list: string[]) => Promise<string[]>;
+        reportClick: () => Promise<boolean>;
+      };
+      tray: {
+        onNavigate: (cb: (view: string) => void) => (() => void) | undefined;
+      };
     };
   }
 

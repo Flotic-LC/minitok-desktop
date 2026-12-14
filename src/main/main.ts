@@ -73,6 +73,13 @@ import { ArchiveStore, createArchive, deleteArchive, registerArchivesIpc, restor
 import { MobileServer, registerMobileIpc } from './mobile.js';
 import { registerQuickNote } from './quick-note.js';
 import { registerLiveVoice } from './live-voice.js';
+import { registerNotificationsIpc, notifyAgentDone, notifyAgentError, notifyUpdateAvailable } from './notifications.js';
+import { registerDeepLink } from './deep-link.js';
+import { registerFilePreviewIpc } from './file-preview.js';
+import { registerChatAttachmentIpc } from './chat-attachment.js';
+import { registerFeedbackIpc } from './feedback.js';
+import { registerAttentionIpc, attentionRequest } from './attention.js';
+import { registerPromptSuggestionsIpc } from './prompt-suggestions.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -256,9 +263,18 @@ function createTray(): void {
   }
   tray = new Tray(icon);
   tray.setToolTip('minitok');
+  const navigate = (view: string) => {
+    mainWindow?.show();
+    mainWindow?.webContents.send('tray:navigate', view);
+  };
   const menu = Menu.buildFromTemplate([
     { label: 'Show', click: () => mainWindow?.show() },
     { label: 'New Window', click: () => createWindow() },
+    { type: 'separator' },
+    { label: 'Chat', click: () => navigate('chat') },
+    { label: 'Agent', click: () => navigate('agent') },
+    { label: 'Quick Note', click: () => navigate('quick-note') },
+    { label: 'Settings', click: () => navigate('settings') },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() },
   ]);
@@ -959,6 +975,13 @@ app.whenReady().then(() => {
   registerMobileIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerDiscussionsIpc();
   registerCollaborationIpc();
+  registerNotificationsIpc();
+  registerDeepLink();
+  registerFilePreviewIpc();
+  registerChatAttachmentIpc();
+  registerFeedbackIpc();
+  registerAttentionIpc();
+  registerPromptSuggestionsIpc();
 
   ipcMain.handle('canvas:save', async (_e, data: unknown) => {
     const fs = await import('node:fs');

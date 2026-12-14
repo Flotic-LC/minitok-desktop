@@ -375,6 +375,94 @@ const api = {
       return () => ipcRenderer.removeListener('discussion:state', listener);
     },
   },
+  notifications: {
+    stateGet: () =>
+      ipcRenderer.invoke('desktop-notification:state-get') as Promise<{
+        enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean;
+      }>,
+    preferencesUpdate: (patch: Partial<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>) =>
+      ipcRenderer.invoke('desktop-notification:preferences-update', patch) as Promise<{
+        enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean;
+      }>,
+    show: (title: string, body: string) =>
+      ipcRenderer.invoke('desktop-notification:show', title, body) as Promise<boolean>,
+    permissionRequest: () =>
+      ipcRenderer.invoke('desktop-notification:permission-request') as Promise<{ supported: boolean }>,
+  },
+  deepLink: {
+    actionGet: () =>
+      ipcRenderer.invoke('deep-link:action-get') as Promise<{ action: string; payload: Record<string, string> } | null>,
+    actionDecide: (decision: 'accept' | 'ignore') =>
+      ipcRenderer.invoke('deep-link:action-decide', decision) as Promise<boolean>,
+    onAction: (cb: (action: { action: string; payload: Record<string, string> }) => void) => {
+      const listener = (_e: unknown, action: { action: string; payload: Record<string, string> }) => cb(action);
+      ipcRenderer.on('deep-link:action-changed', listener);
+      return () => ipcRenderer.removeListener('deep-link:action-changed', listener);
+    },
+  },
+  filePreview: {
+    resolvePathKind: (p: string) =>
+      ipcRenderer.invoke('file-preview:resolve-path-kind', p) as Promise<{ kind: string; path: string }>,
+    readText: (p: string) =>
+      ipcRenderer.invoke('file-preview:read-text', p) as Promise<{ ok: boolean; text?: string; truncated?: boolean; error?: string }>,
+    readImage: (p: string) =>
+      ipcRenderer.invoke('file-preview:read-image', p) as Promise<{ ok: boolean; dataUrl?: string; error?: string }>,
+    writeText: (p: string, content: string) =>
+      ipcRenderer.invoke('file-preview:write-text', p, content) as Promise<{ ok: boolean; error?: string }>,
+  },
+  chatAttachment: {
+    pick: () =>
+      ipcRenderer.invoke('chat-attachment:pick') as Promise<Array<{ path: string; dataUrl: string; name: string }>>,
+    stageImage: (p: string) =>
+      ipcRenderer.invoke('chat-attachment:stage-image', p) as Promise<{ ok: boolean; dataUrl?: string; name?: string; error?: string }>,
+    previewImage: (p: string) =>
+      ipcRenderer.invoke('chat-attachment:preview-image', p) as Promise<{ ok: boolean; dataUrl?: string; error?: string }>,
+    materialize: (dataUrl: string, name: string) =>
+      ipcRenderer.invoke('chat-attachment:materialize', dataUrl, name) as Promise<{ ok: boolean; path?: string; error?: string }>,
+    nativeDrop: (paths: string[]) =>
+      ipcRenderer.invoke('chat-attachment:native-drop', paths) as Promise<Array<{ path: string; dataUrl?: string; name?: string; ok: boolean }>>,
+    clipboardImage: () =>
+      ipcRenderer.invoke('chat-attachment:clipboard-image') as Promise<{ ok: boolean; dataUrl?: string; name?: string; error?: string }>,
+  },
+  feedback: {
+    captureScreenshot: () =>
+      ipcRenderer.invoke('feedback:capture-screenshot') as Promise<{ ok: boolean; path?: string; error?: string }>,
+    exportDiagnosticPackage: () =>
+      ipcRenderer.invoke('feedback:export-diagnostic-package') as Promise<{ ok: boolean; path?: string; error?: string }>,
+    revealDiagnosticPackage: (p: string) =>
+      ipcRenderer.invoke('feedback:reveal-diagnostic-package', p) as Promise<boolean>,
+    submit: (input: { subject?: string; body?: string; contact?: string }) =>
+      ipcRenderer.invoke('feedback:submit', input) as Promise<{ ok: boolean; path?: string; error?: string }>,
+  },
+  attention: {
+    request: (input: { source: string; title: string; body?: string }) =>
+      ipcRenderer.invoke('attention:request', input) as Promise<{ id: string; source: string; title: string; body?: string; at: number; read: boolean }>,
+    sourcesList: () => ipcRenderer.invoke('attention:sources-list') as Promise<string[]>,
+    unread: () => ipcRenderer.invoke('attention:changed') as Promise<{ unread: number }>,
+    inboxList: () => ipcRenderer.invoke('local-inbox:list') as Promise<Array<{ id: string; source: string; title: string; body?: string; at: number; read: boolean }>>,
+    markRead: (id: string) => ipcRenderer.invoke('local-inbox:mark-read', id) as Promise<boolean>,
+    readSummary: () =>
+      ipcRenderer.invoke('local-inbox:read-summary') as Promise<{
+        unread: number; total: number; latest: { id: string; source: string; title: string; body?: string; at: number; read: boolean } | null;
+      }>,
+    onChanged: (cb: (data: { unread: number; latest?: unknown }) => void) => {
+      const listener = (_e: unknown, data: { unread: number; latest?: unknown }) => cb(data);
+      ipcRenderer.on('attention:changed', listener);
+      return () => ipcRenderer.removeListener('attention:changed', listener);
+    },
+  },
+  promptSuggestions: {
+    get: () => ipcRenderer.invoke('prompt-suggestions:get') as Promise<string[]>,
+    set: (list: string[]) => ipcRenderer.invoke('prompt-suggestions-set', list) as Promise<string[]>,
+    reportClick: () => ipcRenderer.invoke('prompt-suggestions:report-click') as Promise<boolean>,
+  },
+  tray: {
+    onNavigate: (cb: (view: string) => void) => {
+      const listener = (_e: unknown, view: string) => cb(view);
+      ipcRenderer.on('tray:navigate', listener);
+      return () => ipcRenderer.removeListener('tray:navigate', listener);
+    },
+  },
 };
 
 const mcpApi = {

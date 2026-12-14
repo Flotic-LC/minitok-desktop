@@ -1,4 +1,5 @@
 import { app, ipcMain, BrowserWindow } from 'electron';
+import { notifyUpdateAvailable } from './notifications.js';
 
 let initialized = false;
 
@@ -10,6 +11,8 @@ export async function initAutoUpdater(): Promise<void> {
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.on('update-available', (info: unknown) => {
+      const version = (info as { version?: string })?.version ?? '';
+      if (version) notifyUpdateAvailable(version);
       for (const w of BrowserWindow.getAllWindows()) {
         if (!w.isDestroyed()) w.webContents.send('updater:update-available', info);
       }

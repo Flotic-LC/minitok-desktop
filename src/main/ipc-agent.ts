@@ -14,6 +14,7 @@ import { normalizeBrowserUrl } from './browser.js';
 import { classifyTool, requiresApproval } from './policy.js';
 import { analyzeFailure } from './failure-analysis.js';
 import { recordSuccess, recordFailure, buildEvolutionPrompt } from './evolution.js';
+import { notifyAgentDone, notifyAgentError } from './notifications.js';
 import type { AgentRunRequest, AgentToolEvent, AgentToolResult, SkillSummary } from '../shared/types.js';
 
 interface PendingApproval {
@@ -823,9 +824,11 @@ async function runAgentLoop(
       island({ type: 'running', label: `${taskLabel} — ${ev.tool}`, detail: ev.args });
     } else if (ev.type === 'done') {
       island({ type: 'success', label: 'Agent finished', detail: taskLabel });
+      notifyAgentDone(taskLabel);
       setTimeout(() => island({ type: 'idle', label: '' }), 2500);
     } else if (ev.type === 'error') {
       island({ type: 'error', label: 'Agent error', detail: ev.error });
+      notifyAgentError(String(ev.error ?? taskLabel));
     }
   };
   const skills = discoverSkills([...skillDirs(ws.roots), ...pluginSkillDirs(ws.roots)]);
