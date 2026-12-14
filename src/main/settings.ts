@@ -12,6 +12,7 @@ export interface ProviderConfig {
   baseUrl: string;
   apiKey?: string;
   defaultModel: string;
+  models?: string[];
 }
 
 export interface AppSettings {

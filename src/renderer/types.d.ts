@@ -520,6 +520,7 @@ declare global {
     baseUrl: string;
     apiKey?: string;
     defaultModel: string;
+    models?: string[];
   }
 
   interface AppSettings {
