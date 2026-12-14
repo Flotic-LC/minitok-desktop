@@ -11,7 +11,10 @@ async function getKeytar(): Promise<typeof import('keytar') | null> {
   if (keytarFailed) return null;
   if (keytarModule) return keytarModule;
   try {
-    keytarModule = await import('keytar');
+    const mod = await import('keytar');
+    // CJS module imported from ESM: functions live on the default export.
+    keytarModule = ((mod as { default?: typeof import('keytar') }).default ?? mod) as typeof import('keytar');
+    if (typeof keytarModule.setPassword !== 'function') throw new Error('keytar shape unexpected');
     return keytarModule;
   } catch {
     keytarFailed = true;

@@ -155,8 +155,13 @@ export function SettingsPanel() {
           providers: { [id]: prov },
         },
       });
+      let keyErr: string | null = null;
       if (newKey.trim()) {
-        await window.minitok.keychain.store(id, newKey.trim());
+        try {
+          await window.minitok.keychain.store(id, newKey.trim());
+        } catch (ke) {
+          keyErr = ke instanceof Error ? ke.message : String(ke);
+        }
       }
       setSettings(saved);
       window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
@@ -167,7 +172,7 @@ export function SettingsPanel() {
       setFetchedModels([]);
       setSelectedModels([]);
       setFetchStatus('');
-      setAddStatus('Provider added.');
+      setAddStatus(keyErr ? `Provider added, but key storage failed: ${keyErr}` : 'Provider added.');
       void window.minitok.chat.listModels().then(setModels);
     } catch (err) {
       setAddStatus(err instanceof Error ? err.message : String(err));
@@ -506,6 +511,19 @@ export function SettingsPanel() {
               {status && ` · ${status}`}
               {error && <span style={{ color: 'var(--tint-red)' }} role="alert"> · {error}</span>}
             </div>
+            <div className="settings-row">
+              <button
+                onClick={() => void refreshActiveModels()}
+                disabled={fetchingModels}
+                title="Fetch the model list from this endpoint and save it"
+              >
+                <Cpu size={12} /> {fetchingModels ? 'Loading…' : 'Fetch models'}
+              </button>
+              {activeProvider.models && activeProvider.models.length > 0 && (
+                <span className="settings-hint">{activeProvider.models.length} saved</span>
+              )}
+            </div>
+            {fetchStatus && <div className="settings-hint" role="status" aria-live="polite">{fetchStatus}</div>}
 
             <label className="settings-label">
               <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
