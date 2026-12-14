@@ -149,9 +149,14 @@ input {
 /* (0,3,0): must outrank generic button:active:not(:disabled) (0,2,1) */
 .workbench-activity-bar .activity-btn:active { transform: scale(0.92); }
 .activity-btn.active {
-  background: color-mix(in srgb, var(--tint-blue) 15%, transparent);
+  background: transparent;
   color: var(--tint-blue);
-  border-left-color: var(--tint-blue);
+  border-left-color: transparent;
+}
+.activity-btn.active svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
 }
 
 .activity-spacer { flex: 1; }
@@ -4086,8 +4091,13 @@ input:focus, textarea:focus, select:focus {
 .activity-btn:hover { background: var(--bg-elev-2); color: var(--text-1); }
 .activity-btn.active {
   color: var(--tint-blue);
-  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
-  border-left: 2px solid var(--tint-blue);
+  background: transparent;
+  border-left: none;
+}
+.activity-btn.active svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
 }
 
 .editor-tabs, .terminal-tabs { background: var(--bg-elev-1); border-bottom: 1px solid var(--separator); gap: 2px; padding: 0 6px; }
