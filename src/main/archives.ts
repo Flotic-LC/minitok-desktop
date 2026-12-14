@@ -9,7 +9,7 @@ const MAX_FILES = 5000;
 const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
 const MAX_SINGLE_FILE = 20 * 1024 * 1024;
 const MAX_ARCHIVES = 200;
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'release-final', '.next', '.cache']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'release', 'release-final', '.next', '.cache']);
 
 interface ArchiveIndex {
   entries: ArchiveEntry[];

@@ -956,6 +956,7 @@ app.whenReady().then(() => {
   registerArchivesIpc(() => ({ active: workspaceState.active }));
   registerMobileIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerDiscussionsIpc();
+  registerCollaborationIpc();
 
   ipcMain.handle('canvas:save', async (_e, data: unknown) => {
     const fs = await import('node:fs');
