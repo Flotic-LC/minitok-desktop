@@ -29,6 +29,7 @@ import { FilePreview } from './FilePreview';
 import { earnSticker } from '../lib/stickers';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
+import { WindowControls } from './WindowControls';
 import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle, Bell } from 'lucide-react';
 
 function AttentionBadge() {
@@ -254,6 +255,7 @@ export function Workbench() {
 
   return (
     <div className="workbench">
+      <WindowControls />
       {updateInfo && (
         <div className="update-banner" role="status">
           <span>Update available — v{updateInfo.version}</span>

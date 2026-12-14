@@ -4452,10 +4452,50 @@ kbd {
   transition: width 0.3s var(--ease-out);
 }
 .onboarding-dot { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--bg-elev-3); transition: background var(--t-fast) var(--ease-out); }
+.window-controls {
+  position: fixed;
+  top: 6px;
+  right: 8px;
+  z-index: 900;
+  display: flex;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+.wc-btn {
+  width: 34px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+  border: none;
+  border-radius: 6px;
+  color: transparent;
+  transition: background 0.15s, color 0.15s;
+  cursor: pointer;
+}
+.wc-btn svg {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wc-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.wc-btn:hover svg {
+  opacity: 1;
+  color: var(--text-1);
+}
+.wc-btn.wc-close:hover {
+  background: var(--tint-red);
+}
+.wc-btn.wc-close:hover svg {
+  color: #fff;
+}
+
 .update-banner {
   position: fixed;
   top: 8px;
-  right: 12px;
+  right: 128px;
   z-index: 60;
   display: flex;
   align-items: center;
