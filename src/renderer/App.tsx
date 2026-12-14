@@ -87,7 +87,7 @@ export function App() {
             <Card className="h-full">
               <CardHeader>
                 <CardTitle>Design System</CardTitle>
-                <CardDescription>Apple HIG benchmark tokens</CardDescription>
+                <CardDescription>Native design benchmark tokens</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex flex-wrap gap-2">
@@ -149,7 +149,7 @@ export function App() {
             <Card className="h-full">
               <CardHeader>
                 <CardTitle>Typography</CardTitle>
-                <CardDescription>SF Pro Text + scale</CardDescription>
+                <CardDescription>System UI text + scale</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 <p className="text-xs text-text-tertiary">Tertiary / XS</p>
@@ -164,7 +164,7 @@ export function App() {
             <Card className="h-full">
               <CardHeader>
                 <CardTitle>Radius Tokens</CardTitle>
-                <CardDescription>Apple 8/12/16/20px</CardDescription>
+                <CardDescription>Radius 8/12/16/20px</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-3">
                 <div className="h-12 w-12 bg-accent/20 border border-accent rounded-sm flex items-center justify-center text-xs">SM</div>
@@ -179,7 +179,7 @@ export function App() {
             <Card className="h-full">
               <CardHeader>
                 <CardTitle>Shadows</CardTitle>
-                <CardDescription>macOS system elevation</CardDescription>
+                <CardDescription>System elevation</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-4">
                 <div className="h-16 w-16 rounded-md bg-bg-surface shadow-card flex items-center justify-center text-xs text-text-secondary">Card</div>
@@ -229,7 +229,7 @@ export function App() {
             <DialogHeader>
               <DialogTitle>Confirm Action</DialogTitle>
               <DialogDescription>
-                This dialog uses framer-motion for entry animation and follows Apple HIG spacing.
+                This dialog uses framer-motion for entry animation and follows native HIG spacing.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

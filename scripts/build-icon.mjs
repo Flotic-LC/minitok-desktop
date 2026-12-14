@@ -29,7 +29,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" 
     </linearGradient>
   </defs>
 
-  <!-- Squircle background (Apple-style rounded square) -->
+  <!-- Squircle background (Squircle rounded square) -->
   <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#bgGrad)"/>
   <!-- Top sheen for depth -->
   <rect x="0" y="0" width="1024" height="512" rx="224" ry="224" fill="url(#sheen)"/>

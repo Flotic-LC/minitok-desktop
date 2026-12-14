@@ -1,13 +1,13 @@
 # minitok
 
-Qoder-style AI development workbench for desktop. Open-source, fully local, and free.
+AI development workbench for desktop. Open-source, fully local, and free.
 
 ## Features
 
 - **Multi-provider inference**: BYO API key, local Ollama, or self-hosted proxy — all via OpenAI-compatible API
 - **Approval gate**: safe/guarded/critical risk classification with pre-execution approval dialog
 - **Evolution knowledge**: agent learns from past successes and failures across sessions
-- **Apple HIG design**: native-feel micro-interactions, spring animations, dark/light mode
+- **Native design language**: micro-interactions, spring animations, dark/light mode
 - **i18n**: Korean/English with Pretendard font
 - **Auto-updater**: electron-updater with GitHub Releases channel (lazy-loaded)
 - **Skill system**: `.skill`/`.zip` archive install, `/command` picker
@@ -41,7 +41,7 @@ src/
 ├── preload/        # Context bridge (IPC + keychain + updater)
 ├── renderer/       # React 19 + Vite 6 + Tailwind 4
 │   ├── components/ # Workbench panels, UI primitives
-│   ├── styles/     # Apple HIG design tokens
+│   ├── styles/     # Design tokens
 │   └── locales/    # ko/en i18n JSON
 └── shared/         # Types, IPC channels
 ```

@@ -23,12 +23,12 @@ await send('Page.enable');
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
 await new Promise((r) => setTimeout(r, 800));
 const dark = await send('Page.captureScreenshot', { format: 'png' });
-writeFileSync('C:/Users/J1/Documents/Qoder/2026-12-13/minitok-esm/release/ui-dark.png', Buffer.from(dark.data, 'base64'));
+writeFileSync('release/ui-dark.png', Buffer.from(dark.data, 'base64'));
 
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
 await new Promise((r) => setTimeout(r, 800));
 const light = await send('Page.captureScreenshot', { format: 'png' });
-writeFileSync('C:/Users/J1/Documents/Qoder/2026-12-13/minitok-esm/release/ui-light.png', Buffer.from(light.data, 'base64'));
+writeFileSync('release/ui-light.png', Buffer.from(light.data, 'base64'));
 
 console.log('CAPTURED dark=', dark.data.length, 'light=', light.data.length);
 ws.close();

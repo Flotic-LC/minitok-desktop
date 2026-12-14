@@ -82,14 +82,14 @@ await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: btnInfo.x, y: bt
 await sleep(350);
 report.button.hover = await evalJs(styleProbe);
 const hoverShot = await send('Page.captureScreenshot', { format: 'png' });
-writeFileSync('C:/Users/J1/Documents/Qoder/2026-12-13/minitok-esm/release/ui-hover.png', Buffer.from(hoverShot.data, 'base64'));
+writeFileSync('release/ui-hover.png', Buffer.from(hoverShot.data, 'base64'));
 
 // press (hold)
 await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: btnInfo.x, y: btnInfo.y, button: 'left', clickCount: 1 });
 await sleep(180);
 report.button.pressed = await evalJs(styleProbe);
 const pressShot = await send('Page.captureScreenshot', { format: 'png' });
-writeFileSync('C:/Users/J1/Documents/Qoder/2026-12-13/minitok-esm/release/ui-pressed.png', Buffer.from(pressShot.data, 'base64'));
+writeFileSync('release/ui-pressed.png', Buffer.from(pressShot.data, 'base64'));
 
 await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: btnInfo.x, y: btnInfo.y, button: 'left', clickCount: 1 });
 await sleep(400);
@@ -153,7 +153,7 @@ if (dialogBtn) {
 
   // dialog mid-animation screenshot
   const midShot = await send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync('C:/Users/J1/Documents/Qoder/2026-12-13/minitok-esm/release/ui-dialog.png', Buffer.from(midShot.data, 'base64'));
+  writeFileSync('release/ui-dialog.png', Buffer.from(midShot.data, 'base64'));
 
   // close dialog (Esc)
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });

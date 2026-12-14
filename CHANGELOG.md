@@ -7,7 +7,7 @@ All notable changes to minitok.
 ### Architecture
 - 2-stage boot: lightweight `boot.ts` (single-instance lock, startup env whitelist) → dynamic `main.ts` import
 - Startup environment whitelist: 64KB cap, forbidden names (TOKEN/SECRET/NODE_OPTIONS/LD_PRELOAD/DYLD_*), NUL rejection
-- Apple HIG splash screen: 3-layer logo animation (72px, breathe + sweep), prefers-reduced-motion support
+- Native splash screen: 3-layer logo animation (72px, breathe + sweep), prefers-reduced-motion support
 
 ### Inference
 - OpenAI-compatible unified inference abstraction (BYO key / local Ollama / server proxy)
@@ -54,7 +54,7 @@ All notable changes to minitok.
 - Self-test suite (--selftest flag)
 
 ### Design
-- Apple HIG design tokens: surface/elevated/separator/accent/text colors, radius scale, shadow elevation
+- Native design tokens: surface/elevated/separator/accent/text colors, radius scale, shadow elevation
 - Micro-interactions: button press scale(0.92), spring animations (stiffness 300, damping 28)
 - Chat message slide-up entrance animation
 - Settings section hover border-color shift + subtle shadow elevation

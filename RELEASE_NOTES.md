@@ -1,11 +1,11 @@
 # minitok v0.1.0
 
-**First public release** — A free, local-first AI development workbench inspired by Qoder.
+**First public release** — A free, local-first AI development workbench.
 
 ## Highlights
 
-### 🎨 Apple-Inspired Design
-- SF Pro typography with iOS system colors
+### 🎨 Native Design Language
+- System UI typography with platform system colors
 - Spring animations and generous corner radii
 - Custom `minitok-dark` Monaco theme
 - `</>` geometric brand icon with blue-to-purple gradient
@@ -19,7 +19,7 @@
 ### 🛠️ Complete Workbench
 - File explorer with multi-root workspace support
 - Monaco editor with diff view and hunk-level Git operations
-- Integrated terminal with Apple ANSI color palette
+- Integrated terminal with readable ANSI color palette
 - Git panel with branch management, commit generation, checkpoints, worktrees
 - In-app browser with security guards
 - Document preview (PDF, DOCX, XLSX, PPTX)

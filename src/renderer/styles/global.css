@@ -7,7 +7,7 @@ html, body, #root {
   margin: 0;
   background: var(--bg-base);
   color: var(--text-1);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  font-family: system-ui, 'Segoe UI', 'Inter', sans-serif;
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
 }
@@ -2847,7 +2847,7 @@ input {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Apple-style Dynamic Island (A/B/D/E)
+   Dynamic Island style (A/B/D/E)
    ═══════════════════════════════════════════════════════════════ */
 .dynamic-island {
   position: fixed;
@@ -2864,7 +2864,7 @@ input {
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--r-lg);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  font-family: system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -3058,7 +3058,7 @@ input {
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: var(--apple-text-primary, var(--text-1));
+  color: var(--sys-text-primary, var(--text-1));
   padding: 4px 0;
   cursor: pointer;
   justify-content: space-between;
@@ -3069,7 +3069,7 @@ input {
   min-width: 0;
 }
 
-/* iOS-style toggle switch for checkboxes */
+/* Toggle switch for checkboxes */
 .settings-check input[type='checkbox'],
 .agent-permission input[type='checkbox'],
 .hook-item input[type='checkbox'] {
@@ -3382,29 +3382,29 @@ input {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Apple Design Language — minitok
+   Design Language — minitok
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
   /* System colors */
-  --apple-blue: #007AFF;
-  --apple-green: #34C759;
-  --apple-orange: #FF9500;
-  --apple-red: #FF3B30;
-  --apple-purple: #AF52DE;
+  --sys-blue: #007AFF;
+  --sys-green: #34C759;
+  --sys-orange: #FF9500;
+  --sys-red: #FF3B30;
+  --sys-purple: #AF52DE;
   
-  /* Grays (iOS dark mode) */
-  --apple-bg: #000000;
-  --apple-bg-elevated: #1c1c1e;
-  --apple-bg-card: #2c2c2e;
-  --apple-bg-hover: #3a3a3c;
-  --apple-border: rgba(84, 84, 88, 0.35);
-  --apple-border-strong: rgba(84, 84, 88, 0.65);
+  /* Grays (dark mode) */
+  --sys-bg: #000000;
+  --sys-bg-elevated: #1c1c1e;
+  --sys-bg-card: #2c2c2e;
+  --sys-bg-hover: #3a3a3c;
+  --sys-border: rgba(84, 84, 88, 0.35);
+  --sys-border-strong: rgba(84, 84, 88, 0.65);
   
   /* Text */
-  --apple-text-primary: rgba(255, 255, 255, 0.92);
-  --apple-text-secondary: rgba(235, 235, 245, 0.60);
-  --apple-text-tertiary: rgba(235, 235, 245, 0.30);
+  --sys-text-primary: rgba(255, 255, 255, 0.92);
+  --sys-text-secondary: rgba(235, 235, 245, 0.60);
+  --sys-text-tertiary: rgba(235, 235, 245, 0.30);
   
   /* Shadows */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -3420,13 +3420,13 @@ input {
   --radius-xl: 20px;
   
   /* Easing */
-  --ease-apple: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-system: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Typography hierarchy */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  font-family: system-ui, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
   font-size: 13px;
   line-height: 1.5;
   letter-spacing: -0.01em;
@@ -3455,13 +3455,13 @@ body {
 .text-caption {
   font-size: 11px;
   font-weight: 400;
-  color: var(--apple-text-secondary);
+  color: var(--sys-text-secondary);
   letter-spacing: 0;
 }
 
 /* Micro-interactions: buttons */
 button {
-  transition: all 0.18s var(--ease-apple);
+  transition: all 0.18s var(--ease-system);
 }
 
 button:hover:not(:disabled) {
@@ -3482,10 +3482,10 @@ button:active:not(:disabled) {
 .plugin-item,
 .archive-item,
 .memory-item {
-  background: var(--apple-bg-card);
-  border: 1px solid var(--apple-border);
+  background: var(--sys-bg-card);
+  border: 1px solid var(--sys-border);
   border-radius: var(--radius-md);
-  transition: all 0.22s var(--ease-apple);
+  transition: all 0.22s var(--ease-system);
 }
 
 .settings-section:hover,
@@ -3495,7 +3495,7 @@ button:active:not(:disabled) {
 .plugin-item:hover,
 .archive-item:hover,
 .memory-item:hover {
-  border-color: var(--apple-border-strong);
+  border-color: var(--sys-border-strong);
   box-shadow: var(--shadow-sm);
 }
 
@@ -3519,14 +3519,14 @@ button:active:not(:disabled) {
 /* Accent color */
 button.primary,
 .chat-btn--send {
-  background: var(--apple-blue);
-  border-color: var(--apple-blue);
+  background: var(--sys-blue);
+  border-color: var(--sys-blue);
   color: white;
 }
 
 button.primary:hover:not(:disabled),
 .chat-btn--send:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--apple-blue) 88%, white);
+  background: color-mix(in srgb, var(--sys-blue) 88%, white);
   box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
 }
 
@@ -3535,7 +3535,7 @@ input:focus,
 textarea:focus,
 select:focus,
 button:focus-visible {
-  outline: 2px solid var(--apple-blue);
+  outline: 2px solid var(--sys-blue);
   outline-offset: 2px;
 }
 
@@ -3679,7 +3679,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* ═══ Apple Design System — final pass (A·B·D·E; C excluded) ═══ */
+/* ═══ Design System — final pass (A·B·D·E; C excluded) ═══ */
 :root {
   --bg-base: #000000;
   --bg-elev-1: #1c1c1e;
@@ -3717,8 +3717,8 @@ button:focus-visible {
   --t-fast: 0.16s;
   --t-med: 0.24s;
   --t-slow: 0.38s;
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-ui: system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --font-display: system-ui, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
   --font-mono: 'SF Mono', SFMono-Regular, ui-monospace, 'Cascadia Code', 'Consolas', monospace;
 }
 
@@ -3979,14 +3979,14 @@ button:focus-visible { outline: none; box-shadow: var(--ring); }
   }
 }
 
-/* APPLE_POLISH_V2 — radius/motion scale + legacy overrides (keep last) */
+/* POLISH_V2 — radius/motion scale + legacy overrides (keep last) */
 :root {
   --r-xs: 6px;
   --r-sm: 10px;
   --r-md: 14px;
   --r-lg: 20px;
   --r-xl: 28px;
-  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-system: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 150ms;
   --t-med: 300ms;

@@ -1,7 +1,7 @@
 /**
  * Standalone MCP server run as plain Node (ELECTRON_RUN_AS_NODE) so the app can
- * expose its own trading-daemon tools to any MCP client — mirrors Qoder's
- * mcp-runtime pattern. Newline-delimited JSON-RPC 2.0 over stdio.
+ * expose its own trading-daemon tools to any MCP client — mirrors the
+ * host mcp-runtime pattern. Newline-delimited JSON-RPC 2.0 over stdio.
  */
 const DAEMON_URL = process.env.MINITOK_DAEMON_URL ?? 'http://127.0.0.1:19102';
 

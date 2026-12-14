@@ -13,7 +13,7 @@ interface Pending {
 
 /**
  * Minimal MCP client over stdio JSON-RPC 2.0 (newline-delimited),
- * modeled on Qoder's pluginHost protocol verbs (host.ping, plugin.activate,
+ * using pluginHost-style protocol verbs (host.ping, plugin.activate,
  * extensions.read) but speaking the official MCP handshake
  * (initialize -> initialized -> tools/list -> tools/call).
  */
