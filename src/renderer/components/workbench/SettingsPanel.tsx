@@ -231,7 +231,7 @@ export function SettingsPanel() {
       const saved = await window.minitok.settings.set({
         inference: {
           activeProviderId: id,
-          providers: { [id]: prov },
+          providers: { ...settings.inference.providers, [id]: prov },
         },
       });
       let keyErr: string | null = null;

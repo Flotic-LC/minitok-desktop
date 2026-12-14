@@ -137,7 +137,7 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   if (patch.inference) {
     next.inference = { ...getSettings().inference, ...patch.inference };
     if (patch.inference.providers) {
-      next.inference.providers = { ...getSettings().inference.providers, ...patch.inference.providers };
+      next.inference.providers = { ...patch.inference.providers };
     }
   }
   next.ollamaUrl = next.ollamaUrl.trim().replace(/\/+$/, '');
