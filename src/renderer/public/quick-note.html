@@ -12,6 +12,7 @@
   header span { font-weight:600; font-size:12px; color:var(--text3); letter-spacing:.06em; }
   header .hdr-actions { -webkit-app-region:no-drag; display:flex; gap:4px; }
   header button { background:none; border:none; color:var(--text3); cursor:pointer; font-size:14px; padding:2px 6px; border-radius:6px; }
+  header .hdr-actions { display:flex; gap:2px; align-items:center; }
   header button:hover { background:var(--bg2); color:var(--text1); }
   header button.primary { color:var(--blue); }
   .main { flex:1; display:flex; overflow:hidden; }
@@ -40,6 +41,8 @@
 <header>
   <span>QUICK NOTE</span>
   <div class="hdr-actions">
+    <button id="copy" title="전체 복사">📋</button>
+    <button id="undo-del" title="삭제 실행취소">↩</button>
     <button id="archive" title="보관/복원">📦</button>
     <button id="close" title="숨기기 (Esc)">✕</button>
   </div>
@@ -142,6 +145,25 @@
     await refresh();
   });
 
+  document.getElementById('copy').addEventListener('click', async () => {
+    const active = state.notes.find((n) => n.id === state.activeId);
+    if (!active) return;
+    const ok = await window.minitok.quickNote.copy(active.id);
+    if (ok) {
+      status.textContent = '복사됨';
+      status.classList.add('saved');
+      setTimeout(() => { status.textContent = '저장됨'; }, 1200);
+    }
+  });
+  document.getElementById('undo-del').addEventListener('click', async () => {
+    const ok = await window.minitok.quickNote.deleteUndo();
+    if (ok) {
+      await refresh();
+      status.textContent = '복원됨';
+      status.classList.add('saved');
+      setTimeout(() => { status.textContent = '저장됨'; }, 1200);
+    }
+  });
   document.getElementById('archive').addEventListener('click', async () => {
     if (!state.activeId) return;
     const active = state.notes.find((n) => n.id === state.activeId);
