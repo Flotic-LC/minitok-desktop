@@ -369,7 +369,11 @@ export interface ExecutionPolicy {
   max_cycles: number;
 }
 
-export function recommendPolicy(patterns: FailurePattern[], currentPolicy: Partial<ExecutionPolicy> = {}): {
+export function recommendPolicy(
+  patterns: FailurePattern[],
+  currentPolicy: Partial<ExecutionPolicy> = {},
+  successRate = 0,
+): {
   recommended: ExecutionPolicy;
   reasons: string[];
 } {
@@ -403,11 +407,7 @@ export function recommendPolicy(patterns: FailurePattern[], currentPolicy: Parti
     }
   }
 
-  const successCount = patterns.find(p => p.category === '_success')?.count || 0;
-  const totalCount = patterns.reduce((s, p) => s + p.count, 0);
-  const successRate = totalCount > 0 ? successCount / totalCount : 0;
-
-  if (successRate >= 0.8 && totalCount > 0) {
+  if (successRate >= 0.8 && patterns.length > 0) {
     const newCycles = Math.max(recommended.max_cycles - 1, 1);
     if (newCycles < recommended.max_cycles) {
       recommended.max_cycles = newCycles;

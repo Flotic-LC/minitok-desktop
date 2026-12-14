@@ -43,6 +43,81 @@ function NotificationPrefs() {
   );
 }
 
+interface EvolutionStats {
+  total: number;
+  success_rate: number;
+  avg_cycles: number;
+  avg_duration_ms: number;
+  avg_tokens: number;
+  patterns: Array<{ category: string; count: number; last_occurrence: string }>;
+  recommendations: string[];
+}
+
+function EvolutionSection() {
+  const [stats, setStats] = useState<EvolutionStats | null>(null);
+  const [optIn, setOptIn] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = () => {
+    void window.minitok.evolution.stats().then(setStats).catch(() => setStats(null));
+    void window.minitok.evolution.optinGet().then((s) => setOptIn(s.enabled)).catch(() => { /* ignore */ });
+  };
+  useEffect(refresh, []);
+
+  return (
+    <>
+      {stats && stats.total > 0 ? (
+        <>
+          <div className="settings-hint">
+            {stats.total} runs · success {Math.round(stats.success_rate * 100)}% · avg {stats.avg_cycles} cycles · avg {(stats.avg_duration_ms / 1000).toFixed(1)}s
+          </div>
+          {stats.patterns.length > 0 && (
+            <div className="settings-hint">
+              Failure patterns: {stats.patterns.map((p) => `${p.category} ×${p.count}`).join(', ')}
+            </div>
+          )}
+          {stats.recommendations.map((r) => (
+            <div className="settings-hint" key={r}>• {r}</div>
+          ))}
+        </>
+      ) : (
+        <div className="settings-hint">
+          No recorded agent runs yet. Outcomes are recorded locally after each agent run and injected into future prompts.
+        </div>
+      )}
+      <label className="settings-check">
+        <span>Share sanitized evolution telemetry (opt-in)</span>
+        <input
+          type="checkbox"
+          checked={optIn}
+          disabled={busy}
+          onChange={(e) => {
+            const v = e.target.checked;
+            setBusy(true);
+            void window.minitok.evolution.optinSet(v)
+              .then((r) => setOptIn(r.enabled))
+              .catch(() => { /* ignore */ })
+              .finally(() => setBusy(false));
+          }}
+        />
+      </label>
+      <div className="settings-hint">
+        Local evolution analysis always runs on this machine. Upload is disabled by default; payloads are sanitized to numeric fields only.
+      </div>
+      <div className="settings-row">
+        <button onClick={refresh}>Refresh</button>
+        <button
+          onClick={() => {
+            void window.minitok.evolution.clear().then(refresh);
+          }}
+        >
+          <Trash2 size={12} /> Clear history
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [envOverride, setEnvOverride] = useState<string | null>(null);
@@ -677,6 +752,11 @@ export function SettingsPanel() {
           </button>
         </div>
         {status && <div className="settings-hint" style={{ whiteSpace: 'pre-wrap' }}>{status}</div>}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Evolution</div>
+        <EvolutionSection />
       </section>
 
       <section className="settings-section">

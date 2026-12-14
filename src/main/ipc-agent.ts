@@ -952,7 +952,7 @@ async function runAgentLoop(
       });
       if (controller.signal.aborted) return;
       if (toolCalls.length === 0) {
-        recordSuccess('agent-loop', req.task.slice(0, 200));
+        recordSuccess(req.task, roundsUsed, Date.now() - runStartedAt, filesChanged);
         send({ type: 'done' });
         return;
       }
@@ -1008,6 +1008,18 @@ async function runAgentLoop(
           if (failure.action !== 'manual') {
             result = { ...result, output: `${result.output}\n\n[Failure Analysis] ${failure.summary} (action: ${failure.action})` };
           }
+          const category = categorizeFailure(result.output);
+          const decision = escalation.recordCycleOutcome(runId, { success: false, category });
+          if (decision.injectReasoning) {
+            const strategies = suggestRepair(category).slice(0, 3);
+            result = {
+              ...result,
+              output: `${result.output}\n\n[Evolution] Repeated ${category} failure detected. Repair strategies:\n${strategies.map((s) => `- ${s}`).join('\n')}`,
+            };
+          }
+        } else if (result.ok) {
+          if (/write|edit|patch/i.test(name)) filesChanged++;
+          escalation.recordCycleOutcome(runId, { success: true });
         }
         send({ type: 'tool-result', tool: name, ok: result.ok, result: capText(result.output, 4000), round });
         messages.push(toolResultMessage(call, name, capText(result.output, 30000)));
@@ -1024,6 +1036,14 @@ async function runAgentLoop(
         if (controller.signal.aborted) return;
       }
     }
+    recordOutcome({
+      goal: req.task.slice(0, 500),
+      status: 'partial',
+      cycles: roundsUsed,
+      duration_ms: Date.now() - runStartedAt,
+      files_changed: filesChanged,
+      summary: `Stopped after ${maxRounds} rounds`,
+    });
     send({ type: 'error', error: `Stopped after ${maxRounds} rounds. Send another message to continue.` });
     send({ type: 'done' });
   } catch (err) {
@@ -1032,7 +1052,7 @@ async function runAgentLoop(
       send({ type: 'done' });
     } else {
       hookStatus = 'error';
-      recordFailure('agent-loop', req.task.slice(0, 200), err instanceof Error ? err.message : String(err));
+      recordFailure(req.task, roundsUsed, Date.now() - runStartedAt, filesChanged, err instanceof Error ? err.message : String(err));
       send({ type: 'error', error: err instanceof Error ? err.message : String(err) });
     }
   } finally {
