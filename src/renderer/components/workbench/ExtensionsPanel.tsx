@@ -127,10 +127,10 @@ export function ExtensionsPanel() {
                 disabled={busy === row.config.id}
                 title={row.running ? 'Disconnect' : 'Connect'}
               >
-                <Power size={11} />
+                <Power size={12} />
               </button>
               <button onClick={() => void remove(row.config.id)} title="Remove">
-                <Trash2 size={11} />
+                <Trash2 size={12} />
               </button>
             </div>
             {row.error && <div className="mcp-error">{row.error}</div>}
@@ -143,7 +143,7 @@ export function ExtensionsPanel() {
                     onClick={() => void callTool(row.config.id, t.name)}
                     title={t.description}
                   >
-                    <Wrench size={11} /> {t.name}
+                    <Wrench size={12} /> {t.name}
                   </button>
                 ))}
               </div>

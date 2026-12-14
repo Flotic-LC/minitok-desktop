@@ -119,7 +119,7 @@ export function PluginsPanel() {
                 onClick={(e) => { e.stopPropagation(); void toggle(plugin); }}
                 disabled={busy === plugin.id}
               >
-                <Power size={11} />
+                <Power size={12} />
               </button>
             </div>
             <div className="plugin-chips">
@@ -132,10 +132,10 @@ export function PluginsPanel() {
               <div className="plugin-detail">
                 <div className="plugin-detail-row">
                   <button className="git-file-btn" title="Open plugin folder" onClick={() => void window.minitok.doc.openExternal(plugin.dir)}>
-                    <FolderOpen size={11} /> Open folder
+                    <FolderOpen size={12} /> Open folder
                   </button>
                   <button className="git-file-btn" title="Copy hooks into Settings → Hooks" onClick={() => void applyHooks(plugin)} disabled={!plugin.hooks.length || busy === plugin.id}>
-                    <Play size={11} /> Apply hooks
+                    <Play size={12} /> Apply hooks
                   </button>
                 </div>
                 {plugin.hooks.length > 0 && (
@@ -149,7 +149,7 @@ export function PluginsPanel() {
                     <span className="plugin-sub-title">MCP servers</span>
                     {plugin.mcpServers.map((s) => (
                       <button key={s.id} className="git-file-btn" title={`Register MCP ${s.id}`} onClick={() => void registerMcp(plugin, s)}>
-                        <Link2 size={11} /> {s.id}
+                        <Link2 size={12} /> {s.id}
                       </button>
                     ))}
                   </div>
@@ -165,7 +165,7 @@ export function PluginsPanel() {
                         onClick={() => void runCommand(plugin, c)}
                         disabled={busy === `${plugin.id}:${c.name}`}
                       >
-                        <Play size={11} /> {c.name}
+                        <Play size={12} /> {c.name}
                       </button>
                     ))}
                   </div>

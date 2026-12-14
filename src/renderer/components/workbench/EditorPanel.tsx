@@ -347,7 +347,7 @@ export function EditorPanel() {
             onClick={() => { setActiveDiff(tab.id); setActiveDoc(null); }}
             title={`${tab.path} (HEAD ↔ working)`}
           >
-            <span><FileDiff size={11} /> {tab.name}</span>
+            <span><FileDiff size={12} /> {tab.name}</span>
             <button onClick={(e) => { e.stopPropagation(); closeDiff(tab.id); }}>
               <X size={12} />
             </button>
@@ -360,7 +360,7 @@ export function EditorPanel() {
             onClick={() => { setActiveDoc(tab.id); setActiveDiff(null); }}
             title={tab.path}
           >
-            <span><FileText size={11} /> {tab.name}</span>
+            <span><FileText size={12} /> {tab.name}</span>
             <button onClick={(e) => { e.stopPropagation(); closeDoc(tab.id); }}>
               <X size={12} />
             </button>

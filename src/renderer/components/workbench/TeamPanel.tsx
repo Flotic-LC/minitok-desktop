@@ -67,7 +67,7 @@ export function TeamPanel() {
                 placeholder={`role (e.g. ${index === 0 ? 'test reviewer' : 'docs writer'})`}
               />
               <button className="git-file-btn" onClick={() => removeRow(index)} disabled={tasks.length <= 2} title="Remove member">
-                <Trash2 size={11} />
+                <Trash2 size={12} />
               </button>
             </div>
             <textarea

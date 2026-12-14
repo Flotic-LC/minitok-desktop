@@ -528,7 +528,7 @@ export function ChatPanel() {
           <div className="chat-skill-chip-row">
             <span className="chat-skill-chip">
               /{pickedSkill.id}
-              <button onClick={() => setPickedSkill(null)} title="Remove skill" aria-label={`Remove skill ${pickedSkill.id}`}><X size={11} /></button>
+              <button onClick={() => setPickedSkill(null)} title="Remove skill" aria-label={`Remove skill ${pickedSkill.id}`}><X size={12} /></button>
             </span>
           </div>
         )}
@@ -596,7 +596,7 @@ export function ChatPanel() {
                 onClick={() => setAttachments(prev => prev.filter((_, j) => j !== i))}
                 aria-label={`Remove ${a.name}`}
               >
-                <X size={10} />
+                <X size={12} />
               </button>
             </div>
           ))}

@@ -99,10 +99,10 @@ export function ArchivesPanel() {
               </span>
             </div>
             <button className="git-file-btn" title="Restore into workspace" onClick={() => void restore(entry)} disabled={busy}>
-              <RotateCcw size={11} />
+              <RotateCcw size={12} />
             </button>
             <button className="git-file-btn" title="Delete archive" onClick={() => void remove(entry)} disabled={busy}>
-              <Trash2 size={11} />
+              <Trash2 size={12} />
             </button>
           </div>
         ))}

@@ -96,7 +96,7 @@ export function MobilePanel() {
                   title="Open in system browser"
                   onClick={() => void window.minitok.browser.openExternal(`${url}?token=${status.token}`)}
                 >
-                  <ExternalLink size={11} />
+                  <ExternalLink size={12} />
                 </button>
               </div>
             ))}

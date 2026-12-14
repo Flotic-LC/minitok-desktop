@@ -586,7 +586,7 @@ export function SettingsPanel() {
               title="Clear recent"
               aria-label="Clear recent folders"
             >
-              <Trash2 size={11} />
+              <Trash2 size={12} />
             </button>
           </div>
           <div className="settings-recent">
@@ -650,7 +650,7 @@ export function SettingsPanel() {
               <span className={`memory-scope ${m.scope}`}>{m.scope}</span>
               <span className="memory-content">{m.content}</span>
               <button className="memory-remove" onClick={() => void removeMemory(m.id)} title="Delete memory" aria-label="Delete memory">
-                <Trash2 size={11} />
+                <Trash2 size={12} />
               </button>
             </div>
           ))}
@@ -730,10 +730,10 @@ export function SettingsPanel() {
                 <span className="hook-command" title={hook.command}>{hook.command}</span>
               </div>
               <button className="hook-btn" onClick={() => void testHookById(hook.id)} title="Test hook" aria-label={`Test hook ${hook.name || hook.event}`}>
-                <Play size={11} />
+                <Play size={12} />
               </button>
               <button className="hook-btn" onClick={() => void removeHook(hook.id)} title="Delete hook" aria-label={`Delete hook ${hook.name || hook.event}`}>
-                <Trash2 size={11} />
+                <Trash2 size={12} />
               </button>
             </div>
           ))}

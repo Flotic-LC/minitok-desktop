@@ -185,7 +185,7 @@ export function Sidebar({ viewMode }: Props) {
                       title="Refresh"
                       aria-label={`Refresh ${rootName}`}
                     >
-                      <RefreshCw size={11} />
+                      <RefreshCw size={12} />
                     </button>
                     <button
                       className="workspace-root-remove"
@@ -193,7 +193,7 @@ export function Sidebar({ viewMode }: Props) {
                       title="Remove from Workspace"
                       aria-label={`Remove ${rootName} from workspace`}
                     >
-                      <X size={11} />
+                      <X size={12} />
                     </button>
                   </div>
                   {expanded.has(root) && trees[root]?.map((node) => renderNode(node, 1))}

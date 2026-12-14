@@ -89,7 +89,7 @@ export function CompanionActivity({ view }: { view: string }) {
             return (
               <li key={a.id} className={`companion-activity-item is-${a.kind}`}>
                 <span className="companion-activity-icon" aria-hidden="true">
-                  <Icon size={11} className={a.kind === 'running' ? 'spin' : undefined} />
+                  <Icon size={12} className={a.kind === 'running' ? 'spin' : undefined} />
                 </span>
                 <span className="companion-activity-text" title={a.text}>{a.text}</span>
                 <span className="companion-activity-time">{relTime(a.at)}</span>

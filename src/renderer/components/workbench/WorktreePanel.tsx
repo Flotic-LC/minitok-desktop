@@ -87,9 +87,9 @@ export function WorktreePanel() {
               </span>
               <span className="ckpt-meta">{wt.head || '—'} · {wt.path}</span>
             </div>
-            <button className="git-file-btn" title="Open as workspace folder" onClick={() => void open(wt.path)} disabled={busy}><FolderOpen size={11} /></button>
+            <button className="git-file-btn" title="Open as workspace folder" onClick={() => void open(wt.path)} disabled={busy}><FolderOpen size={12} /></button>
             {!wt.current && (
-              <button className="git-file-btn" title="Remove worktree" onClick={() => void remove(wt.path)} disabled={busy}><Trash2 size={11} /></button>
+              <button className="git-file-btn" title="Remove worktree" onClick={() => void remove(wt.path)} disabled={busy}><Trash2 size={12} /></button>
             )}
           </div>
         ))}

@@ -146,8 +146,8 @@ export function GitPanel() {
             />
             {(status.ahead > 0 || status.behind > 0) && (
               <span className="git-sync">
-                {status.ahead > 0 && <span><ArrowUp size={10} />{status.ahead}</span>}
-                {status.behind > 0 && <span><ArrowDown size={10} />{status.behind}</span>}
+                {status.ahead > 0 && <span><ArrowUp size={12} />{status.ahead}</span>}
+                {status.behind > 0 && <span><ArrowDown size={12} />{status.behind}</span>}
               </span>
             )}
             <button
@@ -181,9 +181,9 @@ export function GitPanel() {
                 <div key={`s-${f.path}`} className="git-file">
                   <span className="git-file-status">{statusLabel(f)}</span>
                   <span className="git-file-path" title={f.path}>{f.path}</span>
-                  <button className="git-file-btn" title="Show diff" onClick={() => showDiff(f.path)}><FileDiff size={11} /></button>
+                  <button className="git-file-btn" title="Show diff" onClick={() => showDiff(f.path)}><FileDiff size={12} /></button>
                   {f.status !== '?' && (
-                    <button className="git-file-btn" title="Revert to HEAD" onClick={() => void revert(f.path)} disabled={busy}><RotateCcw size={11} /></button>
+                    <button className="git-file-btn" title="Revert to HEAD" onClick={() => void revert(f.path)} disabled={busy}><RotateCcw size={12} /></button>
                   )}
                   <button className="git-file-btn" title="Unstage" onClick={() => void run(() => window.minitok.git.unstage([f.path]))} disabled={busy}>−</button>
                 </div>
@@ -198,9 +198,9 @@ export function GitPanel() {
                 <div key={`u-${f.path}`} className="git-file">
                   <span className="git-file-status">{statusLabel(f)}</span>
                   <span className="git-file-path" title={f.path}>{f.path}</span>
-                  <button className="git-file-btn" title="Show diff" onClick={() => showDiff(f.path)}><FileDiff size={11} /></button>
+                  <button className="git-file-btn" title="Show diff" onClick={() => showDiff(f.path)}><FileDiff size={12} /></button>
                   {f.status !== '?' && (
-                    <button className="git-file-btn" title="Revert to HEAD" onClick={() => void revert(f.path)} disabled={busy}><RotateCcw size={11} /></button>
+                    <button className="git-file-btn" title="Revert to HEAD" onClick={() => void revert(f.path)} disabled={busy}><RotateCcw size={12} /></button>
                   )}
                   <button className="git-file-btn" title="Stage" onClick={() => void run(() => window.minitok.git.stage([f.path]))} disabled={busy}>+</button>
                 </div>

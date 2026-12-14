@@ -105,11 +105,11 @@ export function GoalsPanel() {
                 runs: {goal.runs}{goal.lastRunAt ? ` · last ${new Date(goal.lastRunAt).toLocaleString()}` : ''}
               </span>
             </div>
-            <button className="git-file-btn" title="Run goal in agent mode" onClick={() => void startGoal(goal)}><Play size={11} /></button>
+            <button className="git-file-btn" title="Run goal in agent mode" onClick={() => void startGoal(goal)}><Play size={12} /></button>
             <button className="git-file-btn" title={goal.status === 'done' ? 'Mark active' : 'Mark done'} onClick={() => void toggleStatus(goal)}>
-              {goal.status === 'done' ? <Circle size={11} /> : <CheckCircle2 size={11} />}
+              {goal.status === 'done' ? <Circle size={12} /> : <CheckCircle2 size={12} />}
             </button>
-            <button className="git-file-btn" title="Delete goal" onClick={() => void removeGoal(goal.id)}><Trash2 size={11} /></button>
+            <button className="git-file-btn" title="Delete goal" onClick={() => void removeGoal(goal.id)}><Trash2 size={12} /></button>
           </div>
         ))}
         {goals.length === 0 && (

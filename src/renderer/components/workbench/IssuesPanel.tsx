@@ -132,7 +132,7 @@ export function IssuesPanel() {
       </div>
 
       <div className="issue-filters">
-        <Filter size={11} />
+        <Filter size={12} />
         <Select
           value={filterStatus}
           onChange={(v) => setFilterStatus(v as IssueStatus | '')}
@@ -170,7 +170,7 @@ export function IssuesPanel() {
                 title={issue.status === 'closed' ? 'Reopen' : 'Close'}
                 onClick={(e) => { e.stopPropagation(); void toggleStatus(issue); }}
               >
-                {issue.status === 'closed' ? <Circle size={11} /> : <CheckCircle2 size={11} />}
+                {issue.status === 'closed' ? <Circle size={12} /> : <CheckCircle2 size={12} />}
               </button>
               {priorityIcon(issue.priority)}
               <span className="issue-title">{issue.title}</span>
@@ -190,7 +190,7 @@ export function IssuesPanel() {
                   <span>Created: {new Date(issue.createdAt).toLocaleString()}</span>
                   {issue.closedAt && <span>Closed: {new Date(issue.closedAt).toLocaleString()}</span>}
                   <button className="git-file-btn" title="Delete issue" onClick={() => void removeIssue(issue.id)}>
-                    <Trash2 size={11} />
+                    <Trash2 size={12} />
                   </button>
                 </div>
               </div>

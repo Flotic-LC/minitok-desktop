@@ -135,10 +135,10 @@ export function DiscussionsPanel() {
                   title={active.status === 'closed' ? 'Reopen' : 'Close'}
                   onClick={() => void toggleStatus(active)}
                 >
-                  {active.status === 'closed' ? <Circle size={11} /> : <CheckCircle2 size={11} />}
+                  {active.status === 'closed' ? <Circle size={12} /> : <CheckCircle2 size={12} />}
                 </button>
                 <button className="git-file-btn" title="Delete" onClick={() => void remove(active.id)}>
-                  <Trash2 size={11} />
+                  <Trash2 size={12} />
                 </button>
               </div>
               <div className="disc-messages">

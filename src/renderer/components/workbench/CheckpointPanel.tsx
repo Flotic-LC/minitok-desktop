@@ -100,9 +100,9 @@ export function CheckpointPanel() {
               <span className="ckpt-label">{ck.label}</span>
               <span className="ckpt-meta">{new Date(ck.createdAt).toLocaleString()} · {ck.sha.slice(0, 8)}</span>
             </div>
-            <button className="git-file-btn" title="Diff against working tree" onClick={() => void showDiff(ck.id, ck.label)}><FileDiff size={11} /></button>
-            <button className="git-file-btn" title="Restore snapshot" onClick={() => void restore(ck.id, ck.label)} disabled={busy}><RotateCcw size={11} /></button>
-            <button className="git-file-btn" title="Delete checkpoint" onClick={() => void remove(ck.id, ck.label)} disabled={busy}><Trash2 size={11} /></button>
+            <button className="git-file-btn" title="Diff against working tree" onClick={() => void showDiff(ck.id, ck.label)}><FileDiff size={12} /></button>
+            <button className="git-file-btn" title="Restore snapshot" onClick={() => void restore(ck.id, ck.label)} disabled={busy}><RotateCcw size={12} /></button>
+            <button className="git-file-btn" title="Delete checkpoint" onClick={() => void remove(ck.id, ck.label)} disabled={busy}><Trash2 size={12} /></button>
           </div>
         ))}
         {items.length === 0 && (

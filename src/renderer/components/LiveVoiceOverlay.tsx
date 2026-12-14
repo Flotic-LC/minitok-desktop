@@ -337,7 +337,7 @@ export function LiveVoiceOverlay() {
           aria-label={phase === 'listening' ? 'Stop listening' : 'Start listening'}
           title={phase === 'listening' ? 'Stop' : 'Talk'}
         >
-          {phase === 'listening' ? <Square size={15} /> : <Mic size={15} />}
+          {phase === 'listening' ? <Square size={16} /> : <Mic size={16} />}
         </button>
         <button
           type="button"
@@ -347,7 +347,7 @@ export function LiveVoiceOverlay() {
           aria-label={micOff ? 'Enable microphone' : 'Disable microphone'}
           title={micOff ? 'Enable microphone' : 'Disable microphone'}
         >
-          {micOff ? <MicOff size={15} /> : <Mic size={15} />}
+          {micOff ? <MicOff size={16} /> : <Mic size={16} />}
         </button>
         <button
           type="button"
@@ -357,7 +357,7 @@ export function LiveVoiceOverlay() {
           aria-label={muted ? 'Unmute voice' : 'Mute voice'}
           title={muted ? 'Unmute' : 'Mute'}
         >
-          {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
         </button>
         <button
           type="button"
@@ -366,7 +366,7 @@ export function LiveVoiceOverlay() {
           aria-label="Open chat"
           title="Open chat"
         >
-          <Headphones size={15} />
+          <Headphones size={16} />
         </button>
         <button
           type="button"
@@ -375,7 +375,7 @@ export function LiveVoiceOverlay() {
           aria-label="Close live voice"
           title="Close (Ctrl+Alt+V)"
         >
-          <X size={15} />
+          <X size={16} />
         </button>
       </div>
       <div className="live-voice-status" aria-live="polite">{status}</div>
