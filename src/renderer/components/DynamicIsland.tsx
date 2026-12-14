@@ -20,16 +20,23 @@ const stateColors = {
 export function DynamicIsland() {
   const [state, setState] = useState<IslandState>({ type: 'idle', label: '' });
   const [expanded, setExpanded] = useState(false);
+  const [autoHideMs, setAutoHideMs] = useState(2000);
+
+  useEffect(() => {
+    void window.minitok.settings.get?.().then((s: AppSettings | null) => {
+      if (s && typeof s.dynamicIslandAutoHideMs === 'number') setAutoHideMs(s.dynamicIslandAutoHideMs);
+    }).catch(() => { /* ignore */ });
+  }, []);
 
   useEffect(() => {
     const cleanup = window.minitok?.dynamicIsland?.onUpdate((update) => {
       setState(update as IslandState);
       if (update.type === 'idle') {
-        setTimeout(() => setState({ type: 'idle', label: '' }), 2000);
+        setTimeout(() => setState({ type: 'idle', label: '' }), autoHideMs);
       }
     });
     return cleanup;
-  }, []);
+  }, [autoHideMs]);
 
   if (state.type === 'idle' && !state.label) return null;
 

@@ -25,8 +25,11 @@ export interface AppSettings {
   sttModel: string;
   sttLanguage: string;
   desktopPet: boolean;
+  desktopPetSizePercent: number;
   dynamicIsland: boolean;
+  dynamicIslandAutoHideMs: number;
   companionActivity: boolean;
+  companionActivityWidth: number;
   onboardingCompleted: boolean;
   earnedStickers: string[];
 }
@@ -42,8 +45,11 @@ const DEFAULTS: AppSettings = {
   sttModel: '',
   sttLanguage: '',
   desktopPet: false,
+  desktopPetSizePercent: 100,
   dynamicIsland: true,
+  dynamicIslandAutoHideMs: 2000,
   companionActivity: false,
+  companionActivityWidth: 320,
   onboardingCompleted: false,
   earnedStickers: [],
 };
@@ -101,6 +107,15 @@ function migrateLegacy(parsed: Partial<AppSettings>): AppSettings {
   return base;
 }
 
+function clampNum(v: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function clampPercent(v: unknown, fallback: number): number {
+  return clampNum(v, fallback, 50, 200);
+}
+
 export function getSettings(): AppSettings {
   if (!cache) {
     try {
@@ -144,8 +159,11 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   next.sttModel = (next.sttModel ?? '').trim();
   next.sttLanguage = (next.sttLanguage ?? '').trim();
   next.desktopPet = next.desktopPet === true;
+  next.desktopPetSizePercent = clampPercent(next.desktopPetSizePercent, 100);
   next.dynamicIsland = next.dynamicIsland !== false;
+  next.dynamicIslandAutoHideMs = clampNum(next.dynamicIslandAutoHideMs, 2000, 500, 15000);
   next.companionActivity = next.companionActivity === true;
+  next.companionActivityWidth = clampNum(next.companionActivityWidth, 320, 200, 560);
   next.onboardingCompleted = next.onboardingCompleted === true;
   next.earnedStickers = Array.isArray(next.earnedStickers)
     ? [...new Set(next.earnedStickers.filter((s) => typeof s === 'string'))]

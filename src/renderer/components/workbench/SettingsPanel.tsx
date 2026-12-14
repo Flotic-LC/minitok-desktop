@@ -485,6 +485,24 @@ export function SettingsPanel() {
                 onChange={(e) => setSettings({ ...settings, companionActivity: e.target.checked })}
               />
             </label>
+            <label className="settings-label">Desktop pet size ({settings.desktopPetSizePercent ?? 100}%)</label>
+            <input
+              type="range"
+              min={50}
+              max={200}
+              step={10}
+              value={settings.desktopPetSizePercent ?? 100}
+              onChange={(e) => setSettings({ ...settings, desktopPetSizePercent: Number(e.target.value) })}
+            />
+            <label className="settings-label">Dynamic Island auto-hide ({settings.dynamicIslandAutoHideMs ?? 2000} ms)</label>
+            <input
+              type="range"
+              min={500}
+              max={15000}
+              step={500}
+              value={settings.dynamicIslandAutoHideMs ?? 2000}
+              onChange={(e) => setSettings({ ...settings, dynamicIslandAutoHideMs: Number(e.target.value) })}
+            />
             <div className="settings-hint">Changes apply after Save. Quick Note: Ctrl+Alt+N.</div>
           </>
         )}

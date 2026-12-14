@@ -17,9 +17,16 @@ const SPRITE_VARS = {
 export function DesktopPet() {
   const [agentRunning, setAgentRunning] = useState(false);
   const [happy, setHappy] = useState(false);
+  const [sizePct, setSizePct] = useState(100);
   const happyTimer = useRef<number | null>(null);
 
   useEffect(() => onStatus((s) => setAgentRunning(s.agentRunning === true)), []);
+
+  useEffect(() => {
+    void window.minitok.settings.get?.().then((s: AppSettings | null) => {
+      if (s && typeof s.desktopPetSizePercent === 'number') setSizePct(s.desktopPetSizePercent);
+    }).catch(() => { /* ignore */ });
+  }, []);
 
   useEffect(() => {
     void earnSticker('desktopPetFirstUse');
@@ -43,7 +50,7 @@ export function DesktopPet() {
       type="button"
       className="desktop-pet"
       data-pet-state={state}
-      style={SPRITE_VARS}
+      style={{ ...SPRITE_VARS, '--pet-scale': String(sizePct / 100) } as CSSProperties}
       onClick={poke}
       title={label}
       aria-label={label}

@@ -360,8 +360,11 @@ declare global {
     sttModel: string;
     sttLanguage: string;
     desktopPet: boolean;
+    desktopPetSizePercent: number;
     dynamicIsland: boolean;
+    dynamicIslandAutoHideMs: number;
     companionActivity: boolean;
+    companionActivityWidth: number;
     onboardingCompleted: boolean;
     earnedStickers: string[];
   }
