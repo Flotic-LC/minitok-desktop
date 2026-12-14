@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getActiveProvider } from './settings.js';
-import { streamChatCompletions, type ChatCompletionChunk } from './inference/provider.js';
+import { streamChatCompletions, extractInlineToolCalls, type ChatCompletionChunk } from './inference/provider.js';
 import { searchWorkspace } from './ipc-search.js';
 import { discoverSkills, readSkillDetail, readSkillReference, skillDirs } from './skills.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
@@ -659,6 +659,13 @@ function parseArgs(value: unknown): Record<string, unknown> {
   return {};
 }
 
+let toolCallSeq = 0;
+
+function newToolCallId(): string {
+  toolCallSeq += 1;
+  return `call_${Date.now().toString(36)}_${toolCallSeq}`;
+}
+
 async function streamAgentChat(
   model: string,
   messages: Array<Record<string, unknown>>,
@@ -671,10 +678,11 @@ async function streamAgentChat(
   }
   let content = '';
   const toolCallMap = new Map<number, ToolCallAccumulator>();
+  const idToIndex = new Map<string, number>();
 
   for await (const chunk of streamChatCompletions(provider, {
     model: model || provider.defaultModel,
-    messages: messages as Array<{ role: string; content: string }>,
+    messages,
     tools: TOOL_DEFS,
     stream: true,
     signal,
@@ -685,12 +693,18 @@ async function streamAgentChat(
     }
     if (chunk.toolCalls) {
       for (const tc of chunk.toolCalls) {
-        let acc = toolCallMap.get(tc.index);
+        // Prefer id continuity when the provider omits or reuses an index.
+        let index = tc.index;
+        if (tc.id && idToIndex.has(tc.id)) index = idToIndex.get(tc.id)!;
+        let acc = toolCallMap.get(index);
         if (!acc) {
-          acc = { index: tc.index, id: tc.id, name: '', arguments: '' };
-          toolCallMap.set(tc.index, acc);
+          acc = { index, id: tc.id || newToolCallId(), name: '', arguments: '' };
+          toolCallMap.set(index, acc);
         }
-        if (tc.id) acc.id = tc.id;
+        if (tc.id) {
+          acc.id = tc.id;
+          idToIndex.set(tc.id, index);
+        }
         if (tc.function?.name) acc.name = tc.function.name;
         if (tc.function?.arguments) acc.arguments += tc.function.arguments;
       }
@@ -698,7 +712,46 @@ async function streamAgentChat(
     if (chunk.done) break;
   }
 
-  return { content, toolCalls: Array.from(toolCallMap.values()) };
+  let toolCalls = Array.from(toolCallMap.values()).filter((c) => c.name);
+  // Text-embedded tool dialect fallback (e.g. <tool_call>{...}</tool_call>).
+  if (toolCalls.length === 0 && content) {
+    const inline = extractInlineToolCalls(content);
+    if (inline.length > 0) {
+      toolCalls = inline.map((c, i) => ({
+        index: c.index ?? i,
+        id: c.id || newToolCallId(),
+        name: c.function?.name || '',
+        arguments: c.function?.arguments || '',
+      })).filter((c) => c.name);
+    }
+  }
+  for (const call of toolCalls) {
+    if (!call.id) call.id = newToolCallId();
+  }
+  return { content, toolCalls };
+}
+
+function assistantToolMessage(
+  content: string,
+  toolCalls: ToolCallAccumulator[],
+): Record<string, unknown> {
+  return {
+    role: 'assistant',
+    content,
+    tool_calls: toolCalls.map((c) => ({
+      id: c.id || newToolCallId(),
+      type: 'function',
+      function: { name: c.name, arguments: c.arguments || '{}' },
+    })),
+  };
+}
+
+function toolResultMessage(
+  call: ToolCallAccumulator,
+  name: string,
+  content: string,
+): Record<string, unknown> {
+  return { role: 'tool', tool_call_id: call.id, name, content };
 }
 
 function systemPrompt(roots: string[], active: string | null, skills: SkillSummary[], memory: string): string {
@@ -813,7 +866,7 @@ async function runAgentLoop(
         if (toolCalls.length === 0) {
           return { ok: true, output: capText(finalText.trim() || '(sub-agent produced no output)', 20000) };
         }
-        messages.push({ role: 'assistant', content, tool_calls: toolCalls });
+        messages.push(assistantToolMessage(content, toolCalls));
         for (const call of toolCalls) {
           if (controller.signal.aborted) return { ok: false, output: 'Sub-agent aborted' };
           const toolName = call.name || 'unknown';
@@ -827,7 +880,7 @@ async function runAgentLoop(
           send({ type: 'tool-start', tool: `sub:${toolName}`, args: capText(JSON.stringify(toolArgs), 800), round: 0 });
           const result = await executeAgentTool(toolName, toolArgs, subCtx);
           send({ type: 'tool-result', tool: `sub:${toolName}`, ok: result.ok, result: capText(result.output, 2000), round: 0 });
-          messages.push({ role: 'tool', tool_name: toolName, content: capText(result.output, 12000) });
+          messages.push(toolResultMessage(call, toolName, capText(result.output, 12000)));
         }
       }
       return {
@@ -881,7 +934,7 @@ async function runAgentLoop(
         send({ type: 'done' });
         return;
       }
-      messages.push({ role: 'assistant', content, tool_calls: toolCalls });
+      messages.push(assistantToolMessage(content, toolCalls));
       for (const call of toolCalls) {
         const name = call.name || 'unknown';
         const args = parseArgs(call.arguments);
@@ -910,7 +963,7 @@ async function runAgentLoop(
           const decision = await requestApproval(win, runId, gateId, name, args, policy.level, policy.reason, controller.signal);
           if (decision === 'deny') {
             send({ type: 'tool-result', tool: name, ok: false, result: 'Denied by user approval gate.', round });
-            messages.push({ role: 'tool', tool_name: name, content: 'User denied this tool execution.' });
+            messages.push(toolResultMessage(call, name, 'User denied this tool execution.'));
             continue;
           }
           if (decision === 'always') {
@@ -935,7 +988,7 @@ async function runAgentLoop(
           }
         }
         send({ type: 'tool-result', tool: name, ok: result.ok, result: capText(result.output, 4000), round });
-        messages.push({ role: 'tool', tool_name: name, content: capText(result.output, 30000) });
+        messages.push(toolResultMessage(call, name, capText(result.output, 30000)));
         if (!pre.blocked) {
           void runHooks(hookStore(), 'tool-after', {
             runId,
