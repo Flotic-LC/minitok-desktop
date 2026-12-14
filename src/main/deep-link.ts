@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, BrowserWindow } from 'electron';
 
 const PROTOCOL = 'minitok';
 
@@ -27,8 +27,6 @@ function handle(raw: string): void {
   const parsed = parseUrl(raw);
   if (!parsed) return;
   pending = parsed;
-  // deliver to renderer if ready, else keep for bootstrap
-  const { BrowserWindow } = require('electron') as typeof import('electron');
   const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
   if (win) {
     win.webContents.send('deep-link:action-changed', parsed);

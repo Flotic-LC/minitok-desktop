@@ -14,7 +14,7 @@ export interface AttentionItem {
 const MAX = 200;
 
 function inboxPath(): string {
-  return path.join(app.getPath('userData()), 'local-inbox.json');
+  return path.join(app.getPath('userData'), 'local-inbox.json');
 }
 
 function readInbox(): AttentionItem[] {

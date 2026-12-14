@@ -119,6 +119,13 @@ export function Workbench() {
     else if (cmd === 'command-palette') setPaletteOpen(true);
   }), []);
 
+  useEffect(() => window.minitok.tray?.onNavigate?.((viewId: string) => {
+    if (viewId === 'quick-note') { void window.minitok.quickNote.toggle(); return; }
+    const map: Record<string, ViewId> = { chat: 'chat', agent: 'chat', settings: 'settings' };
+    const target = map[viewId];
+    if (target) go(target);
+  }), []);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;

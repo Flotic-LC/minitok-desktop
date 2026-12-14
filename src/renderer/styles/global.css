@@ -398,6 +398,39 @@ input {
   align-items: flex-end;
 }
 
+.prompt-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+.prompt-suggestion-chip {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--separator);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.prompt-suggestion-chip:hover { border-color: var(--tint-blue); color: var(--text-1); }
+
+.chat-attach-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--separator);
+  border-radius: var(--r-xs);
+  color: var(--text-2);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.chat-attach-btn:hover { color: var(--text-1); background: var(--bg-elev-1); }
+
 .chat-input {
   flex: 1;
   background: var(--bg-elev-1);

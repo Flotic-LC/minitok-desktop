@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones } from 'lucide-react';
+import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones, Paperclip } from 'lucide-react';
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
@@ -560,7 +560,38 @@ export function ChatPanel() {
         {(recording || voiceError) && (
           <div className="voice-status">{recording ? 'Recording… click the mic to stop' : voiceError}</div>
         )}
+        {!input && suggestions.length > 0 && !streaming && (
+          <div className="prompt-suggestions" role="list">
+            {suggestions.slice(0, 5).map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="prompt-suggestion-chip"
+                role="listitem"
+                onClick={() => {
+                  setInput(s);
+                  void window.minitok.promptSuggestions.reportClick().catch(() => { /* ignore */ });
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
       <div className="chat-input-area">
+        <button
+          className="chat-attach-btn"
+          onClick={async () => {
+            try {
+              const files = await window.minitok.chatAttachment.pick();
+              if (files.length > 0) setAttachments(prev => [...prev, ...files]);
+            } catch { /* ignore */ }
+          }}
+          title="이미지 첨부"
+          aria-label="Attach image"
+        >
+          <Paperclip size={18} />
+        </button>
         <button
           className={`chat-mic ${recording ? 'recording' : ''}`}
           onClick={() => void toggleMic()}

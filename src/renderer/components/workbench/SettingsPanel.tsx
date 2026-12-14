@@ -2,6 +2,47 @@ import { useEffect, useState } from 'react';
 import { FolderOpen, Save, Trash2, Plus, Play, Key, Server, Cpu } from 'lucide-react';
 import { Select } from '../ui/Select';
 
+interface NotifPrefs {
+  enabled: boolean;
+  agentDone: boolean;
+  agentError: boolean;
+  updates: boolean;
+}
+
+function NotificationPrefs() {
+  const [prefs, setPrefs] = useState<NotifPrefs | null>(null);
+  const [supported, setSupported] = useState(true);
+  useEffect(() => {
+    void window.minitok.notifications.stateGet().then(setPrefs).catch(() => setPrefs(null));
+    void window.minitok.notifications.permissionRequest().then((r) => setSupported(r.supported)).catch(() => setSupported(false));
+  }, []);
+  const update = (patch: Partial<NotifPrefs>) => {
+    void window.minitok.notifications.preferencesUpdate(patch).then(setPrefs).catch(() => { /* ignore */ });
+  };
+  if (!prefs) return <div className="settings-hint">Loading…</div>;
+  if (!supported) return <div className="settings-hint">Desktop notifications are not supported on this system.</div>;
+  return (
+    <>
+      <label className="settings-check">
+        <span>Enable desktop notifications</span>
+        <input type="checkbox" checked={prefs.enabled} onChange={(e) => update({ enabled: e.target.checked })} />
+      </label>
+      <label className="settings-check">
+        <span>Notify when agent finishes a task</span>
+        <input type="checkbox" checked={prefs.agentDone} disabled={!prefs.enabled} onChange={(e) => update({ agentDone: e.target.checked })} />
+      </label>
+      <label className="settings-check">
+        <span>Notify on agent errors</span>
+        <input type="checkbox" checked={prefs.agentError} disabled={!prefs.enabled} onChange={(e) => update({ agentError: e.target.checked })} />
+      </label>
+      <label className="settings-check">
+        <span>Notify when updates are available</span>
+        <input type="checkbox" checked={prefs.updates} disabled={!prefs.enabled} onChange={(e) => update({ updates: e.target.checked })} />
+      </label>
+    </>
+  );
+}
+
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [envOverride, setEnvOverride] = useState<string | null>(null);
@@ -447,6 +488,11 @@ export function SettingsPanel() {
             <div className="settings-hint">Changes apply after Save. Quick Note: Ctrl+Alt+N.</div>
           </>
         )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Notifications</div>
+        <NotificationPrefs />
       </section>
 
       <section className="settings-section">
