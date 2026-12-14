@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2 } from 'lucide-react';
+import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones } from 'lucide-react';
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
 import { startActivity, finishActivity, finishAllRunning } from '../../lib/activityBus';
+import { emitLiveVoiceToggle } from '../../lib/liveVoice';
 import { Select } from '../ui/Select';
 
 interface ChatMessage {
@@ -274,6 +275,21 @@ export function ChatPanel() {
   }), []);
 
   useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ user?: string; reply?: string }>).detail;
+      if (!detail?.user && !detail?.reply) return;
+      const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setMessages(prev => [
+        ...prev,
+        ...(detail.user ? [{ id: `v-${stamp}-u`, role: 'user' as const, content: detail.user }] : []),
+        ...(detail.reply ? [{ id: `v-${stamp}-a`, role: 'assistant' as const, content: detail.reply }] : []),
+      ]);
+    };
+    window.addEventListener('minitok:voice-transcript', handler);
+    return () => window.removeEventListener('minitok:voice-transcript', handler);
+  }, []);
+
+  useEffect(() => {
     emitStatus({ agentRunning: streaming });
   }, [streaming]);
 
@@ -404,6 +420,14 @@ export function ChatPanel() {
               />
             </label>
           )}
+          <button
+            className="chat-skills-btn"
+            title="Live voice (Ctrl+Alt+V)"
+            aria-label="Open live voice"
+            onClick={emitLiveVoiceToggle}
+          >
+            <Headphones size={12} /> Voice
+          </button>
           <button
             className={`chat-skills-btn ${pickerOpen ? 'active' : ''}`}
             title="Skills (type / or click)"

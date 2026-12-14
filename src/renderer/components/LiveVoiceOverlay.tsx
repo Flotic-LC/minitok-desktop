@@ -158,7 +158,7 @@ export function LiveVoiceOverlay() {
       }
       const text = res.text.trim();
       setUserText(text);
-      historyRef.current = [...historyRef.current, { role: 'user', content: text }].slice(-8);
+      historyRef.current = [...historyRef.current, { role: 'user' as const, content: text }].slice(-8);
       await askChat(text);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
