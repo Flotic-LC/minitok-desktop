@@ -229,7 +229,7 @@ export function focusOrCreateWindow(): void {
 function createWindow(): void {
   const iconFile = appIconPath();
   mainWindow = new BrowserWindow({
-    width: 1400, height: 900, minWidth: 800, minHeight: 640,
+    width: 1400, height: 900, minWidth: 480, minHeight: 640,
     title: 'minitok', backgroundColor: '#0a0a0a', autoHideMenuBar: true,
     frame: false,
     icon: fs.existsSync(iconFile) ? iconFile : undefined,
