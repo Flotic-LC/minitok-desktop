@@ -4317,9 +4317,33 @@ kbd {
 .live-voice-btn.is-active-warn { background: color-mix(in srgb, var(--tint-orange, #f59e0b) 24%, var(--bg-elev-2)); color: var(--tint-orange, #f59e0b); }
 .live-voice-status { font: 500 11px var(--font-ui); color: var(--text-3); padding: 3px 10px; background: var(--bg-material-thick); backdrop-filter: blur(20px); border: 1px solid var(--separator); border-radius: var(--r-pill); }
 .live-voice-overlay[data-phase='error'] .live-voice-status { color: var(--tint-red, #ef4444); }
+.live-voice-orb img { animation: voice-orb-float 2.8s ease-in-out infinite; }
+.live-voice-overlay[data-phase='listening'] .live-voice-orb img { animation: voice-orb-listen .9s ease-in-out infinite; }
+.live-voice-overlay[data-phase='transcribing'] .live-voice-orb img,
+.live-voice-overlay[data-phase='thinking'] .live-voice-orb img { animation: voice-orb-think 1.4s ease-in-out infinite; }
+.live-voice-overlay[data-phase='speaking'] .live-voice-orb img { animation: voice-orb-speak .55s ease-in-out infinite; }
+.live-voice-overlay[data-phase='error'] .live-voice-orb img { animation: voice-orb-shake .4s ease-in-out 2; }
+@keyframes voice-orb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes voice-orb-listen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes voice-orb-think { 0%, 100% { transform: translateY(0) rotate(0deg); } 33% { transform: translateY(-3px) rotate(-3deg); } 66% { transform: translateY(-1px) rotate(3deg); } }
+@keyframes voice-orb-speak { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08) translateY(-2px); } }
+@keyframes voice-orb-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) {
   .live-voice-overlay { animation: none; }
   .live-voice-halo { animation: none !important; }
+  .live-voice-orb img { animation: none !important; }
+}
+
+/* First-use sticker toast */
+.sticker-toast-stack { position: fixed; top: 52px; right: 16px; z-index: 700; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.sticker-toast { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-width: 220px; max-width: 300px; background: var(--bg-material-thick); backdrop-filter: blur(20px); border: 1px solid var(--separator); border-radius: var(--r-lg, 14px); box-shadow: var(--shadow-3); animation: sticker-toast-in .32s var(--ease-spring); }
+.sticker-toast-icon { font-size: 22px; line-height: 1; flex-shrink: 0; }
+.sticker-toast-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sticker-toast-title { font: 600 12px var(--font-ui); color: var(--text-1); }
+.sticker-toast-desc { font: 400 11px var(--font-ui); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes sticker-toast-in { from { opacity: 0; transform: translateX(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sticker-toast { animation: none; }
 }
 
 /* Dynamic island expanded panel */

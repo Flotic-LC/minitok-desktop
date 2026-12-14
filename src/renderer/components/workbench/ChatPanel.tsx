@@ -6,6 +6,7 @@ import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
 import { startActivity, finishActivity, finishAllRunning } from '../../lib/activityBus';
 import { emitLiveVoiceToggle } from '../../lib/liveVoice';
+import { earnSticker } from '../../lib/stickers';
 import { Select } from '../ui/Select';
 
 interface ChatMessage {
@@ -207,6 +208,7 @@ export function ChatPanel() {
         messages: history.filter(m => m.content !== '').map(({ role, content }) => ({ role, content })),
         system,
       });
+      void earnSticker('chatFirstSend');
       if (messageId !== assistantId) {
         setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, id: messageId } : m));
       }

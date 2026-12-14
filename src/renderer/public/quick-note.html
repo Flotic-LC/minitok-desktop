@@ -112,6 +112,17 @@
     }
   }
 
+  async function earnQuickNoteSticker() {
+    try {
+      const st = await window.minitok.settings.get();
+      const list = Array.isArray(st.earnedStickers) ? st.earnedStickers : [];
+      if (list.includes('quickNoteFirstUse')) return;
+      await window.minitok.settings.set({ earnedStickers: [...list, 'quickNoteFirstUse'] });
+      status.textContent = '스티커 획득: 📝';
+      status.classList.add('saved');
+    } catch { /* ignore */ }
+  }
+
   note.addEventListener('input', () => {
     if (!state.activeId) return;
     status.textContent = '저장 중…';
@@ -122,6 +133,7 @@
       status.textContent = '저장됨';
       status.classList.add('saved');
       renderList();
+      if (note.value.trim()) void earnQuickNoteSticker();
     }, 400);
   });
 
