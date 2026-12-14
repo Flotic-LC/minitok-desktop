@@ -83,7 +83,7 @@ input {
 .events-list {
   max-height: 320px;
   overflow: auto;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
 }
 .event {
@@ -511,7 +511,7 @@ input {
 
 .mcp-result pre {
   margin: 0;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -990,7 +990,7 @@ input {
 .search-match, .search-context-line {
   display: flex; gap: 12px;
   padding: 4px 12px;
-  font-family: var(--font-mono, 'SF Mono', 'Consolas', monospace); font-size: 12px; line-height: 1.6;
+  font-family: var(--font-mono, ui-monospace, 'Consolas', monospace); font-size: 12px; line-height: 1.6;
 }
 .search-match {
   color: var(--text-1); cursor: pointer;
@@ -1144,7 +1144,7 @@ input {
   letter-spacing: 0.4px;
 }
 .agent-tool-args {
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   color: var(--text-3);
   word-break: break-all;
 }
@@ -1156,7 +1156,7 @@ input {
   border: 1px solid var(--separator);
   border-radius: var(--r-xs);
   padding: 6px 8px;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1249,7 +1249,7 @@ input {
   justify-content: flex-start;
 }
 .skill-picker-item.active { background: color-mix(in srgb, var(--tint-blue) 32%, var(--bg-elev-1)); color: #fff; }
-.skill-picker-name { font-family: 'SF Mono', 'Consolas', monospace; color: var(--tint-green); }
+.skill-picker-name { font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace; color: var(--tint-green); }
 .skill-picker-desc {
   flex: 1;
   overflow: hidden;
@@ -1476,7 +1476,7 @@ input {
   background: var(--bg-base);
   border: 1px solid var(--separator);
   border-radius: var(--r-xs);
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   color: var(--text-3);
   white-space: pre-wrap;
@@ -1528,7 +1528,7 @@ input {
   margin: 0;
   padding: 10px 12px;
   overflow: auto;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
   line-height: 1.5;
   color: var(--text-2);
@@ -1601,7 +1601,7 @@ input {
 .hunk-header {
   flex: 1;
   min-width: 0;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   color: color-mix(in srgb, var(--tint-blue) 55%, white);
   overflow: hidden;
@@ -1621,7 +1621,7 @@ input {
 .hunk-lines {
   margin: 0;
   padding: 4px 8px 6px;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   white-space: pre-wrap;
   color: var(--text-3);
@@ -1780,7 +1780,7 @@ input {
   margin-left: 4px;
 }
 .hook-command {
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   color: var(--text-3);
   overflow: hidden;
@@ -2204,7 +2204,7 @@ input {
 .plugin-sub .git-file-btn { display: flex; align-items: center; gap: 4px; font-size: 10.5px; }
 .plugin-token {
   font-size: 10px;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   color: color-mix(in srgb, var(--tint-indigo) 55%, white);
   background: rgba(99, 102, 241, 0.12);
   border-radius: var(--r-xs);
@@ -2223,7 +2223,7 @@ input {
   padding: 8px 10px;
   max-height: 200px;
   overflow: auto;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   color: var(--text-2);
   white-space: pre-wrap;
@@ -2279,7 +2279,7 @@ input {
   color: var(--text-1);
   font-size: 12px;
   padding: 5px 0;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   outline: none;
 }
 .browser-go {
@@ -2505,7 +2505,7 @@ input {
   color: var(--tint-orange);
   border-radius: var(--r-xs);
   padding: 3px 8px;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2545,7 +2545,7 @@ input {
 .mobile-url code {
   flex: 1;
   min-width: 0;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
   color: color-mix(in srgb, var(--tint-blue) 55%, white);
   overflow: hidden;
@@ -2981,7 +2981,7 @@ input {
   100% { transform: translateY(0) scale(1); }
 }
 .pet-face {
-  font-family: 'SF Mono', ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-size: 18px;
   color: rgba(255, 255, 255, 0.9);
   display: inline-block;
@@ -3032,7 +3032,7 @@ input {
   border-radius: var(--r-sm);
   padding: 6px 10px;
   color: #a5f3fc;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 12px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   animation: pet-float 3.5s ease-in-out infinite;
@@ -3187,7 +3187,7 @@ input {
 }
 .mobile-value { color: rgba(255, 255, 255, 0.9); font-variant-numeric: tabular-nums; }
 .mobile-token {
-  font-family: 'SF Mono', ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-size: 11px;
   color: #ffd60a;
   background: rgba(255, 214, 10, 0.08);
@@ -3209,7 +3209,7 @@ input {
 .mobile-url code {
   flex: 1;
   min-width: 0;
-  font-family: 'SF Mono', ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-size: 10.5px;
   color: color-mix(in srgb, var(--tint-blue) 55%, white);
   overflow: hidden;
@@ -3586,7 +3586,7 @@ button:focus-visible {
   border-radius: var(--r-sm);
   padding: 6px 10px;
   color: #a5f3fc;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 12px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   animation: pet-float 3.5s ease-in-out infinite;
@@ -3655,7 +3655,7 @@ button:focus-visible {
   color: var(--tint-orange);
   border-radius: var(--r-xs);
   padding: 2px 8px;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 11px;
   user-select: all;
 }
@@ -3671,7 +3671,7 @@ button:focus-visible {
 .mobile-url code {
   flex: 1;
   min-width: 0;
-  font-family: 'SF Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
   font-size: 10.5px;
   color: color-mix(in srgb, var(--tint-blue) 55%, white);
   overflow: hidden;
@@ -3719,7 +3719,7 @@ button:focus-visible {
   --t-slow: 0.38s;
   --font-ui: system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   --font-display: system-ui, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
-  --font-mono: 'SF Mono', SFMono-Regular, ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
 }
 
 html, body, #root {

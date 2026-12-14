@@ -44,7 +44,7 @@ export function TerminalView() {
     const term = new Terminal({
       cursorBlink: true,
       fontSize: 13,
-      fontFamily: '"SF Mono", "Menlo", "Consolas", monospace',
+      fontFamily: '"Cascadia Code", "Consolas", ui-monospace, monospace',
       theme: {
         background: '#1c1c1e',
         foreground: '#f5f5f7',

@@ -19,7 +19,7 @@ function walk(dir) {
 roots.forEach(walk);
 
 const brandRe =
-  /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic/i;
+  /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic|SF Mono|SFMono-Regular|Menlo/i;
 const fontOnly = [
   [/-apple-system,?\s*/g, ''],
   [/BlinkMacSystemFont,?\s*/g, ''],
@@ -27,6 +27,10 @@ const fontOnly = [
   [/'Apple Color Emoji',?\s*/g, ''],
   [/"Apple SD Gothic Neo",?\s*/g, ''],
   [/'Apple SD Gothic Neo',?\s*/g, ''],
+  [/["']SF Mono["'],?\s*/g, ''],
+  [/["']SFMono-Regular["'],?\s*/g, ''],
+  [/\bSFMono-Regular,?\s*/g, ''],
+  [/["']Menlo["'],?\s*/g, ''],
 ];
 const cssExtra = [
   [",\s*,", ','],
@@ -63,7 +67,7 @@ for (const file of files) {
   fs.writeFileSync(file, after);
   const n = (
     before.match(
-      /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic/g
+      /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic|SF Mono|SFMono-Regular|Menlo/g
     ) || []
   ).length;
   hits += n;

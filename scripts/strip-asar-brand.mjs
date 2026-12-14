@@ -18,7 +18,7 @@ export default async function afterPack(context) {
 
   const list = asar.listPackage(asarPath);
   const brandRe =
-    /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic/i;
+    /-apple-system|BlinkMacSystemFont|Apple Color Emoji|Apple SD Gothic|SF Mono|SFMono-Regular|Menlo/i;
   const fontOnly = [
     [/-apple-system,?\s*/g, ''],
     [/BlinkMacSystemFont,?\s*/g, ''],
@@ -26,6 +26,10 @@ export default async function afterPack(context) {
     [/'Apple Color Emoji',?\s*/g, ''],
     [/"Apple SD Gothic Neo",?\s*/g, ''],
     [/'Apple SD Gothic Neo',?\s*/g, ''],
+    [/["']SF Mono["'],?\s*/g, ''],
+    [/["']SFMono-Regular["'],?\s*/g, ''],
+    [/\bSFMono-Regular,?\s*/g, ''],
+    [/["']Menlo["'],?\s*/g, ''],
   ];
   const cssExtra = [
     [",\s*,", ','],

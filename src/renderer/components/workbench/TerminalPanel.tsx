@@ -38,7 +38,7 @@ export function TerminalPanel() {
       const term = new Terminal({
         cursorBlink: true,
         fontSize: 13,
-        fontFamily: "'SF Mono', SFMono-Regular, ui-monospace, 'Cascadia Code', Consolas, monospace",
+        fontFamily: "ui-monospace, 'Cascadia Code', 'Consolas', monospace",
         theme: {
           background: '#000000',
           foreground: '#f5f5f7',

@@ -21,6 +21,8 @@ const pats = {
   appleSd: /Apple SD Gothic/g,
   appleHIG: /Apple HIG|Human Interface Guidelines/g,
   sfPro: /SF Pro\b/g,
+  sfMono: /SF Mono|SFMono-Regular/g,
+  menlo: /Menlo/g,
   appleVar: /--apple-/g,
   webkit: /AppleWebKit/g,
 };
@@ -53,7 +55,7 @@ function walk(dir) {
 walk(tmp);
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const cosmetic = ['qoder', 'appleSystem', 'blink', 'appleColor', 'appleSd', 'appleHIG', 'sfPro', 'appleVar'];
+const cosmetic = ['qoder', 'appleSystem', 'blink', 'appleColor', 'appleSd', 'appleHIG', 'sfPro', 'sfMono', 'menlo', 'appleVar'];
 const bad = cosmetic.filter((k) => counts[k] > 0);
 console.log(JSON.stringify({ asarPath, counts, samples, verdict: bad.length ? 'FAIL' : 'PASS' }, null, 2));
 process.exit(bad.length ? 1 : 0);
