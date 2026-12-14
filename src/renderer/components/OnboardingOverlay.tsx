@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 const slides = [
-  { icon: '</>', title: 'minitok', body: '무료·로컬 우선 AI 개발 워크벤치입니다. 모든 기능이 제한 없이 열려 있습니다.' },
+  { icon: '</>', title: 'minitok', body: '프로젝트 폴더를 열고 AI 에이전트와 함께 설계·편집·실행하세요.' },
   { icon: '▦', title: '하나의 워크벤치', body: 'Chat · Agent · Editor · Terminal · Git · Browser — 왼쪽 액티비티 바에서 모든 패널을 전환합니다.' },
   { icon: '⌘', title: '단축키', body: 'Ctrl+Shift+P 명령 팔레트 · Ctrl+P 빠른 열기 · Ctrl+/ 단축키 보기 · Ctrl+Alt+N 퀵 노트' },
 ];

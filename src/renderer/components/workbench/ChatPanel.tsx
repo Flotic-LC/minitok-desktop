@@ -4,6 +4,7 @@ import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2 } f
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
+import { startActivity, finishActivity, finishAllRunning } from '../../lib/activityBus';
 import { Select } from '../ui/Select';
 
 interface ChatMessage {
@@ -48,6 +49,7 @@ export function ChatPanel() {
   const textAccumRef = useRef('');
   const activeTextIdRef = useRef<string | null>(null);
   const agentHistoryRef = useRef<AgentHistoryMessage[]>([]);
+  const pendingActivityRef = useRef<Map<string, string[]>>(new Map());
   const [skills, setSkills] = useState<SkillSummary[]>([]);
   const [pickedSkill, setPickedSkill] = useState<SkillSummary | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -120,12 +122,24 @@ export function ChatPanel() {
         const id = activeTextIdRef.current;
         setAgentBlocks(prev => prev.map(b => (b.id === id ? { ...b, text: (b.text ?? '') + ev.delta } : b)));
       } else if (ev.type === 'tool-start') {
-        setAgentBlocks(prev => [...prev, { id: uid(), type: 'tool', tool: ev.tool ?? 'tool', args: ev.args, running: true }]);
+        const toolName = ev.tool ?? 'tool';
+        const aid = startActivity(`${toolName}${ev.args && ev.args !== '{}' ? ` ${ev.args.slice(0, 60)}` : ''}`);
+        const stack = pendingActivityRef.current.get(toolName) ?? [];
+        stack.push(aid);
+        pendingActivityRef.current.set(toolName, stack);
+        setAgentBlocks(prev => [...prev, { id: uid(), type: 'tool', tool: toolName, args: ev.args, running: true }]);
       } else if (ev.type === 'tool-result') {
+        const toolName = ev.tool ?? 'tool';
+        const stack = pendingActivityRef.current.get(toolName);
+        if (stack && stack.length > 0) {
+          const aid = stack.shift()!;
+          if (stack.length === 0) pendingActivityRef.current.delete(toolName);
+          finishActivity(aid, ev.ok ? 'done' : 'error');
+        }
         setAgentBlocks(prev => {
           for (let i = prev.length - 1; i >= 0; i--) {
             const b = prev[i];
-            if (b.type === 'tool' && b.running && b.tool === ev.tool) {
+            if (b.type === 'tool' && b.running && b.tool === toolName) {
               const next = [...prev];
               next[i] = { ...b, running: false, ok: ev.ok, result: ev.result };
               return next;
@@ -138,9 +152,13 @@ export function ChatPanel() {
         setAgentBlocks(prev => prev.map(b =>
           b.id === id ? { ...b, text: `${b.text ?? ''}\n\n⚠ ${ev.error ?? 'error'}` } : b
         ));
+        finishAllRunning('error');
+        pendingActivityRef.current.clear();
         setStreaming(false);
       } else if (ev.type === 'done') {
         setStreaming(false);
+        finishAllRunning('done');
+        pendingActivityRef.current.clear();
         const text = textAccumRef.current.trim();
         if (text) {
           agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'assistant', content: text }];
@@ -262,6 +280,8 @@ export function ChatPanel() {
   const stop = useCallback(() => {
     if (mode === 'chat') void window.minitok.chat.stop();
     else if (runIdRef.current) void window.minitok.agent.stop(runIdRef.current);
+    finishAllRunning('done');
+    pendingActivityRef.current.clear();
     setStreaming(false);
   }, [mode]);
 

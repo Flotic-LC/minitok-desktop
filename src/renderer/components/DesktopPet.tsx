@@ -1,53 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { onStatus } from '../lib/statusBus';
+import idleUrl from '../assets/pet/idle.png';
+import runUrl from '../assets/pet/run.png';
+import walkUrl from '../assets/pet/walk.png';
 
-type Mood = 'idle' | 'happy' | 'thinking' | 'sleepy';
+type PetState = 'idle' | 'working' | 'happy';
 
-const FACE: Record<Mood, string> = {
-  idle: '(=^･ω･^=)',
-  happy: '(=^･‿･^=)',
-  thinking: '(=^‥^=)',
-  sleepy: '(=^-ω-^=)',
-};
-
-function moodFor(agentRunning: boolean | undefined): Mood {
-  if (agentRunning) return 'thinking';
-  const hour = new Date().getHours();
-  if (hour >= 0 && hour < 7) return 'sleepy';
-  return 'idle';
-}
+const SPRITE_VARS = {
+  '--pet-idle': `url(${idleUrl})`,
+  '--pet-walk': `url(${walkUrl})`,
+  '--pet-run': `url(${runUrl})`,
+} as CSSProperties;
 
 export function DesktopPet() {
-  const [mood, setMood] = useState<Mood>('idle');
-  const [bounce, setBounce] = useState(false);
+  const [agentRunning, setAgentRunning] = useState(false);
+  const [happy, setHappy] = useState(false);
+  const happyTimer = useRef<number | null>(null);
 
-  useEffect(() => {
-    return onStatus((s) => setMood(moodFor(s.agentRunning)));
-  }, []);
+  useEffect(() => onStatus((s) => setAgentRunning(s.agentRunning === true)), []);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setBounce(true);
-      window.setTimeout(() => setBounce(false), 700);
-    }, 6000);
-    return () => window.clearInterval(timer);
+  useEffect(() => () => {
+    if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
   }, []);
 
   const poke = () => {
-    setMood((m) => (m === 'happy' ? 'idle' : 'happy'));
-    setBounce(true);
-    window.setTimeout(() => setBounce(false), 700);
+    setHappy(true);
+    if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
+    happyTimer.current = window.setTimeout(() => setHappy(false), 1800);
   };
+
+  const state: PetState = happy ? 'happy' : agentRunning ? 'working' : 'idle';
+  const label = state === 'working' ? 'Desktop pet — agent is working' : 'Desktop pet — click to play';
 
   return (
     <button
       type="button"
-      className={`desktop-pet ${bounce ? 'bounce' : ''}`}
+      className="desktop-pet"
+      data-pet-state={state}
+      style={SPRITE_VARS}
       onClick={poke}
-      title="Desktop pet — click to poke"
-      aria-label="Desktop pet"
+      title={label}
+      aria-label={label}
     >
-      <span className="pet-face">{FACE[mood]}</span>
+      <span className="pet-sprite" aria-hidden="true" />
     </button>
   );
 }
