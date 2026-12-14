@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FolderOpen, Save, Trash2, Plus, Play, Key, Server, Cpu } from 'lucide-react';
+import { FolderOpen, Save, Trash2, Plus, Play, Key, Server, Cpu, Check } from 'lucide-react';
 import { Select } from '../ui/Select';
 
 interface NotifPrefs {
@@ -151,6 +151,8 @@ export function SettingsPanel() {
   const [fetchedModels, setFetchedModels] = useState<string[]>([]);
   const [selectedModels, setSelectedModels] = useState<string[]>([]);
   const [fetchStatus, setFetchStatus] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
 
   const fetchNewModels = async () => {
     const baseUrl = newBaseUrl.trim();
@@ -175,16 +177,16 @@ export function SettingsPanel() {
     }
   };
 
-  const refreshActiveModels = async () => {
-    if (!settings || !activeProvider || fetchingModels) return;
+  const refreshEditingModels = async () => {
+    if (!settings || !editingProvider || fetchingModels) return;
     setFetchingModels(true);
     setFetchStatus('');
     try {
-      const key = await window.minitok.keychain.retrieve(activeProvider.id);
+      const key = await window.minitok.keychain.retrieve(editingProvider.id);
       const names = await window.minitok.chat.fetchModels({
-        baseUrl: activeProvider.baseUrl,
+        baseUrl: editingProvider.baseUrl,
         apiKey: key ?? undefined,
-        mode: activeProvider.mode,
+        mode: editingProvider.mode,
       });
       const updated = {
         ...settings,
@@ -192,14 +194,16 @@ export function SettingsPanel() {
           ...settings.inference,
           providers: {
             ...settings.inference.providers,
-            [activeProvider.id]: { ...activeProvider, models: names },
+            [editingProvider.id]: { ...editingProvider, models: names },
           },
         },
       };
       const saved = await window.minitok.settings.set({ inference: updated.inference });
       setSettings(saved);
       window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
-      setModels(names.map((n) => ({ name: n, size: 0, modified_at: '' })));
+      if (editingProvider.id === settings.inference.activeProviderId) {
+        setModels(names.map((n) => ({ name: n, size: 0, modified_at: '' })));
+      }
       setFetchStatus(`${names.length} model(s) added.`);
     } catch (err) {
       setFetchStatus(err instanceof Error ? err.message : String(err));
@@ -409,11 +413,10 @@ export function SettingsPanel() {
   };
 
   const saveApiKey = async () => {
-    if (!settings || !apiKeyInput.trim()) return;
+    if (!settings || !editingProvider || !apiKeyInput.trim()) return;
     setKeychainStatus('Saving…');
     try {
-      const providerId = settings.inference.activeProviderId;
-      const result = await window.minitok.keychain.store(providerId, apiKeyInput.trim());
+      const result = await window.minitok.keychain.store(editingProvider.id, apiKeyInput.trim());
       setKeychainStatus(result.ok ? `Saved via ${result.method}` : 'Failed to save');
       setApiKeyInput('');
     } catch (err) {
@@ -421,27 +424,141 @@ export function SettingsPanel() {
     }
   };
 
+  const setActive = async (id: string) => {
+    if (!settings) return;
+    const saved = await window.minitok.settings.set({
+      inference: { ...settings.inference, activeProviderId: id },
+    });
+    setSettings(saved);
+    window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+  };
+
+  const removeProvider = async (id: string) => {
+    if (!settings) return;
+    if (!window.confirm(`Delete provider "${settings.inference.providers[id]?.label || id}"?`)) return;
+    const { [id]: _removed, ...rest } = settings.inference.providers;
+    const roleProviders = { ...(settings.inference.roleProviders ?? { plan: '', review: '', work: '', intel: '' }) };
+    for (const role of Object.keys(roleProviders) as EvolutionRole[]) {
+      if (roleProviders[role] === id) roleProviders[role] = '';
+    }
+    let activeProviderId = settings.inference.activeProviderId;
+    if (activeProviderId === id) {
+      activeProviderId = Object.keys(rest)[0] ?? '';
+    }
+    const saved = await window.minitok.settings.set({
+      inference: { ...settings.inference, providers: rest, activeProviderId, roleProviders },
+    });
+    setSettings(saved);
+    window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+    if (editingId === id) setEditingId(null);
+  };
+
   const basename = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p;
 
   const activeProvider = settings?.inference?.providers?.[settings.inference.activeProviderId];
+  const editingProvider =
+    settings && editingId ? settings.inference.providers[editingId] ?? null : activeProvider ?? null;
+
+  const providerList = settings
+    ? Object.values(settings.inference.providers).sort((a, b) => a.label.localeCompare(b.label))
+    : [];
+
+  const roleProviders = settings?.inference.roleProviders ?? {
+    plan: '',
+    review: '',
+    work: '',
+    intel: '',
+  };
+
+  const ROLE_LABELS: Record<EvolutionRole, string> = {
+    plan: 'Plan',
+    review: 'Review',
+    work: 'Work',
+    intel: 'Intel',
+  };
+
+  const ROLE_HINTS: Record<EvolutionRole, string> = {
+    plan: 'Designs goals, breaks down tasks, picks the next step.',
+    review: 'Audits diffs, catches regressions, enforces conventions.',
+    work: 'Writes code, edits files, runs the main agent loop.',
+    intel: 'Reads docs, searches the web, gathers context.',
+  };
+
+  const setRoleProvider = async (role: EvolutionRole, providerId: string) => {
+    if (!settings) return;
+    const next: Record<EvolutionRole, string> = {
+      plan: roleProviders.plan,
+      review: roleProviders.review,
+      work: roleProviders.work,
+      intel: roleProviders.intel,
+      [role]: providerId,
+    };
+    const saved = await window.minitok.settings.set({
+      inference: { ...settings.inference, roleProviders: next },
+    });
+    setSettings(saved);
+    window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+  };
 
   return (
     <div className="settings-panel">
       <div className="settings-title">Settings</div>
 
       <section className="settings-section">
-        <div className="settings-heading">AI Provider</div>
-        {settings && !activeProvider && (
-          <>
-            <div className="settings-hint">
-              No AI provider configured. Add an OpenAI-compatible endpoint or a local Ollama URL to use chat, agent, and AI commit messages.
-            </div>
+        <div className="settings-heading">AI Providers</div>
+        {settings && providerList.length === 0 && !showAddForm && (
+          <div className="settings-hint">
+            No AI provider configured. Add an OpenAI-compatible endpoint or a local Ollama URL to use chat, agent, and AI commit messages.
+          </div>
+        )}
+        {settings && providerList.length > 0 && (
+          <div className="settings-provider-list">
+            {providerList.map((p) => {
+              const isActive = p.id === settings.inference.activeProviderId;
+              const isEditing = editingId === p.id || (!editingId && isActive);
+              return (
+                <div
+                  key={p.id}
+                  className={`settings-provider-item${isEditing ? ' editing' : ''}${isActive ? ' active' : ''}`}
+                  onClick={() => { setEditingId(p.id); setShowAddForm(false); }}
+                >
+                  <div className="settings-provider-main">
+                    <div className="settings-provider-label">
+                      {p.label}
+                      {isActive && <span className="settings-provider-badge">active</span>}
+                    </div>
+                    <div className="settings-provider-meta">
+                      {p.mode} · {p.baseUrl.replace(/^https?:\/\//, '')}
+                      {p.defaultModel ? ` · ${p.defaultModel}` : ''}
+                    </div>
+                  </div>
+                  <div className="settings-provider-actions" onClick={(e) => e.stopPropagation()}>
+                    {!isActive && (
+                      <button onClick={() => void setActive(p.id)} title="Set as active" aria-label={`Set ${p.label} as active`}>
+                        <Check size={12} />
+                      </button>
+                    )}
+                    <button onClick={() => void removeProvider(p.id)} title="Delete provider" aria-label={`Delete ${p.label}`}>
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {settings && (
+          <button
+            className="settings-provider-add"
+            onClick={() => { setShowAddForm((v) => !v); setEditingId(null); }}
+          >
+            <Plus size={12} /> {showAddForm ? 'Cancel' : 'Add provider'}
+          </button>
+        )}
+        {settings && showAddForm && (
+          <div className="settings-provider-form">
             <label className="settings-label">Label</label>
-            <input
-              value={newLabel}
-              onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="My API"
-            />
+            <input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="My API" />
             <label className="settings-label">Mode</label>
             <Select
               className="search-scope"
@@ -471,15 +588,8 @@ export function SettingsPanel() {
             {fetchedModels.length > 0 && (
               <div className="settings-model-list" role="group" aria-label="Fetched models">
                 <div className="settings-model-actions">
-                  <button
-                    onClick={() => setSelectedModels(fetchedModels)}
-                    disabled={selectedModels.length === fetchedModels.length}
-                  >
-                    Select all
-                  </button>
-                  <button onClick={() => setSelectedModels([])} disabled={selectedModels.length === 0}>
-                    Clear
-                  </button>
+                  <button onClick={() => setSelectedModels(fetchedModels)} disabled={selectedModels.length === fetchedModels.length}>Select all</button>
+                  <button onClick={() => setSelectedModels([])} disabled={selectedModels.length === 0}>Clear</button>
                   <span className="settings-hint">{selectedModels.length} / {fetchedModels.length} selected</span>
                 </div>
                 {fetchedModels.map((name) => (
@@ -500,11 +610,7 @@ export function SettingsPanel() {
             )}
             {fetchStatus && <div className="settings-hint" role="status" aria-live="polite">{fetchStatus}</div>}
             <label className="settings-label">Default model</label>
-            <input
-              value={newModel}
-              onChange={(e) => setNewModel(e.target.value)}
-              placeholder="e.g. qwen-4-max-thinking"
-            />
+            <input value={newModel} onChange={(e) => setNewModel(e.target.value)} placeholder="e.g. qwen-4-max-thinking" />
             <label className="settings-label">
               <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
               API Key ({newMode === 'local' ? 'optional for local' : 'required'})
@@ -517,24 +623,27 @@ export function SettingsPanel() {
             />
             <div className="settings-row" style={{ marginTop: 8 }}>
               <button
-                onClick={() => void addProvider()}
+                onClick={async () => {
+                  await addProvider();
+                  setShowAddForm(false);
+                }}
                 disabled={!newLabel.trim() || !newBaseUrl.trim() || busy}
               >
                 <Plus size={12} /> Add provider
               </button>
             </div>
             {addStatus && <div className="settings-hint" role="status" aria-live="polite">{addStatus}</div>}
-          </>
+          </div>
         )}
-        {settings && activeProvider && (
-          <>
+        {settings && editingProvider && (
+          <div className="settings-provider-form">
             <div className="settings-hint">
-              Mode: <strong>{activeProvider.mode}</strong> · {activeProvider.label}
+              Editing <strong>{editingProvider.label}</strong> · mode <strong>{editingProvider.mode}</strong>
             </div>
             <label className="settings-label">Base URL</label>
             <div className="settings-row">
               <input
-                value={activeProvider.baseUrl}
+                value={editingProvider.baseUrl}
                 onChange={(e) => {
                   const updated = {
                     ...settings,
@@ -542,7 +651,7 @@ export function SettingsPanel() {
                       ...settings.inference,
                       providers: {
                         ...settings.inference.providers,
-                        [activeProvider.id]: { ...activeProvider, baseUrl: e.target.value },
+                        [editingProvider.id]: { ...editingProvider, baseUrl: e.target.value },
                       },
                     },
                   };
@@ -554,7 +663,7 @@ export function SettingsPanel() {
                 <Save size={12} /> Save
               </button>
             </div>
-            {envOverride && (
+            {envOverride && editingProvider.id === settings.inference.activeProviderId && (
               <div className="settings-hint">
                 Environment override active: MINITOK_OLLAMA_URL={envOverride}
               </div>
@@ -562,7 +671,7 @@ export function SettingsPanel() {
             <label className="settings-label">Default model</label>
             <input
               list="minitok-model-names"
-              value={activeProvider.defaultModel}
+              value={editingProvider.defaultModel}
               onChange={(e) => {
                 const updated = {
                   ...settings,
@@ -570,7 +679,7 @@ export function SettingsPanel() {
                     ...settings.inference,
                     providers: {
                       ...settings.inference.providers,
-                      [activeProvider.id]: { ...activeProvider, defaultModel: e.target.value },
+                      [editingProvider.id]: { ...editingProvider, defaultModel: e.target.value },
                     },
                   },
                 };
@@ -582,27 +691,26 @@ export function SettingsPanel() {
               {models.map((m) => <option key={m.name} value={m.name} />)}
             </datalist>
             <div className="settings-hint" role="status" aria-live="polite">
-              {models.length > 0 ? `${models.length} model(s) available` : 'No models detected'}
-              {status && ` · ${status}`}
+              {status && status}
               {error && <span style={{ color: 'var(--tint-red)' }} role="alert"> · {error}</span>}
             </div>
             <div className="settings-row">
               <button
-                onClick={() => void refreshActiveModels()}
+                onClick={() => void refreshEditingModels()}
                 disabled={fetchingModels}
                 title="Fetch the model list from this endpoint and save it"
               >
                 <Cpu size={12} /> {fetchingModels ? 'Loading…' : 'Fetch models'}
               </button>
-              {activeProvider.models && activeProvider.models.length > 0 && (
-                <span className="settings-hint">{activeProvider.models.length} saved</span>
+              {editingProvider.models && editingProvider.models.length > 0 && (
+                <span className="settings-hint">{editingProvider.models.length} saved</span>
               )}
             </div>
             {fetchStatus && <div className="settings-hint" role="status" aria-live="polite">{fetchStatus}</div>}
 
             <label className="settings-label">
               <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
-              API Key ({activeProvider.mode === 'local' ? 'optional for local' : 'required'})
+              API Key ({editingProvider.mode === 'local' ? 'optional for local' : 'required'})
             </label>
             <div className="settings-row">
               <input
@@ -616,7 +724,39 @@ export function SettingsPanel() {
               </button>
             </div>
             {keychainStatus && <div className="settings-hint" role="status" aria-live="polite">{keychainStatus}</div>}
-          </>
+          </div>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-heading">Evolution Roles</div>
+        <div className="settings-hint">
+          Assign a provider to each self-evolution role. Unassigned roles fall back to the active provider.
+        </div>
+        {settings && providerList.length > 0 ? (
+          <div className="settings-role-grid">
+            {(['plan', 'review', 'work', 'intel'] as EvolutionRole[]).map((role) => (
+              <div key={role} className="settings-role-row">
+                <div className="settings-role-label">
+                  <strong>{ROLE_LABELS[role]}</strong>
+                  <span className="settings-hint">{ROLE_HINTS[role]}</span>
+                </div>
+                <Select
+                  className="search-scope"
+                  value={roleProviders[role] || ''}
+                  onChange={(v) => void setRoleProvider(role, v)}
+                  title={`${ROLE_LABELS[role]} provider`}
+                  aria-label={`${ROLE_LABELS[role]} provider`}
+                  options={[
+                    { value: '', label: `Active (${activeProvider?.label || 'none'})` },
+                    ...providerList.map((p) => ({ value: p.id, label: p.label })),
+                  ]}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="settings-hint">Add at least one provider to assign roles.</div>
         )}
       </section>
 

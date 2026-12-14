@@ -553,12 +553,15 @@ declare global {
     models?: string[];
   }
 
+  type EvolutionRole = 'plan' | 'review' | 'work' | 'intel';
+
   interface AppSettings {
     ollamaUrl: string;
     defaultModel: string;
     inference: {
       activeProviderId: string;
       providers: Record<string, ProviderConfig>;
+      roleProviders?: Record<EvolutionRole, string>;
     };
     sttUrl: string;
     sttModel: string;

@@ -2,7 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getActiveProvider } from './settings.js';
+import { getProviderForRole, type EvolutionRole } from './settings.js';
 import { streamChatCompletions, extractInlineToolCalls, type ChatCompletionChunk } from './inference/provider.js';
 import { searchWorkspace } from './ipc-search.js';
 import { discoverSkills, readSkillDetail, readSkillReference, skillDirs } from './skills.js';
@@ -680,8 +680,9 @@ async function streamAgentChat(
   messages: Array<Record<string, unknown>>,
   signal: AbortSignal,
   onDelta: (delta: string) => void,
+  role: EvolutionRole = 'work',
 ): Promise<{ content: string; toolCalls: ToolCallAccumulator[] }> {
-  const provider = getActiveProvider();
+  const provider = getProviderForRole(role);
   if (!provider) {
     throw new Error('No AI provider configured. Add one in Settings.');
   }
@@ -876,7 +877,7 @@ async function runAgentLoop(
     try {
       for (let round = 0; round < maxRounds; round++) {
         if (controller.signal.aborted) return { ok: false, output: 'Sub-agent aborted' };
-        const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, () => {});
+        const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, () => {}, role as EvolutionRole);
         if (content) finalText += content;
         if (toolCalls.length === 0) {
           return { ok: true, output: capText(finalText.trim() || '(sub-agent produced no output)', 20000) };
@@ -949,7 +950,7 @@ async function runAgentLoop(
       roundsUsed = round;
       const { content, toolCalls } = await streamAgentChat(req.model, messages, controller.signal, (delta) => {
         send({ type: 'text', delta });
-      });
+      }, 'work');
       if (controller.signal.aborted) return;
       if (toolCalls.length === 0) {
         recordSuccess(req.task, roundsUsed, Date.now() - runStartedAt, filesChanged);

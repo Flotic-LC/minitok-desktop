@@ -15,12 +15,15 @@ export interface ProviderConfig {
   models?: string[];
 }
 
+export type EvolutionRole = 'plan' | 'review' | 'work' | 'intel';
+
 export interface AppSettings {
   ollamaUrl: string;
   defaultModel: string;
   inference: {
     activeProviderId: string;
     providers: Record<string, ProviderConfig>;
+    roleProviders?: Record<EvolutionRole, string>;
   };
   sttUrl: string;
   sttModel: string;
@@ -180,6 +183,15 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
 export function getActiveProvider(): ProviderConfig | null {
   const s = getSettings();
   return s.inference.providers[s.inference.activeProviderId] ?? null;
+}
+
+export function getProviderForRole(role: EvolutionRole): ProviderConfig | null {
+  const s = getSettings();
+  const roleProviderId = s.inference.roleProviders?.[role];
+  if (roleProviderId && s.inference.providers[roleProviderId]) {
+    return s.inference.providers[roleProviderId];
+  }
+  return getActiveProvider();
 }
 
 export function registerSettingsIpc(): void {
