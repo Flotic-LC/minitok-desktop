@@ -76,6 +76,15 @@ declare global {
         copySelection: (text: string) => Promise<boolean>;
         readClipboard: () => Promise<string>;
         deleteUndo: () => Promise<boolean>;
+        showWindow: () => Promise<boolean>;
+        closeWindow: () => Promise<boolean>;
+        imageSave: (input: { dataUrl: string; name?: string }) => Promise<{ ok: boolean; path?: string; error?: string }>;
+        viewStateGet: () => Promise<Record<string, unknown>>;
+        viewStateUpdate: (state: Record<string, unknown>) => Promise<boolean>;
+        windowAppearanceGet: () => Promise<{ theme: string }>;
+        trackInteraction: (kind: string) => Promise<boolean>;
+        onboardingRequired: () => Promise<boolean>;
+        onboardingEnsure: () => Promise<boolean>;
       };
       editor: {
         getSession: () => Promise<EditorSession>;
@@ -277,6 +286,30 @@ declare global {
       log: {
         renderer: (entry: { level?: string; message: string; at?: number }) => Promise<boolean>;
         rendererRead: () => Promise<{ ok: boolean; text: string }>;
+      };
+      linkPreview: {
+        get: (url: string) => Promise<{ url: string; title?: string; description?: string; favicon?: string; ok: boolean; error?: string }>;
+        faviconGet: (url: string) => Promise<{ ok: boolean; favicon?: string; error?: string }>;
+      };
+      videoPreview: {
+        validate: (p: string) => Promise<{ ok: boolean; kind: string; path?: string; size?: number; error?: string }>;
+        open: (p: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
+        report: (report: { path?: string; event?: string }) => Promise<{ ok: boolean; path: string; event: string }>;
+        release: () => Promise<boolean>;
+      };
+      updateNotification: {
+        get: () => Promise<{ phase: string; version?: string; skipped?: boolean }>;
+        fetch: () => Promise<{ ok: boolean; state: { phase: string; version?: string; skipped?: boolean }; error?: string }>;
+        interact: (action: string) => Promise<{ phase: string; version?: string; skipped?: boolean }>;
+        onChanged: (cb: (state: { phase: string; version?: string; skipped?: boolean }) => void) => (() => void) | undefined;
+      };
+      productUpdate: {
+        getState: () => Promise<{ phase: string; version?: string; skipped?: boolean }>;
+        stateChanged: () => Promise<{ phase: string; version?: string; skipped?: boolean }>;
+        check: () => Promise<{ ok: boolean; version?: string | null; error?: string }>;
+        download: () => Promise<{ ok: boolean; error?: string }>;
+        apply: () => Promise<{ ok: boolean }>;
+        skip: () => Promise<{ phase: string; skipped?: boolean }>;
       };
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;

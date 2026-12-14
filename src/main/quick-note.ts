@@ -225,6 +225,85 @@ export function registerQuickNote() {
     return true;
   });
 
+  ipcMain.handle('quicknote:show-window', () => {
+    if (win && !win.isDestroyed()) { win.show(); win.focus(); }
+    else toggle();
+    return true;
+  });
+  ipcMain.handle('quicknote:close-window', () => {
+    win?.hide();
+    return true;
+  });
+
+  ipcMain.handle('quicknote:image-save', (_e, input: { dataUrl?: string; name?: string }) => {
+    try {
+      const raw = String(input?.dataUrl ?? '');
+      const m = /^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/.exec(raw);
+      if (!m) return { ok: false, error: 'not an image data url' };
+      const dir = path.join(app.getPath('userData'), 'quick-note-images');
+      fs.mkdirSync(dir, { recursive: true });
+      const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+      const fname = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      fs.writeFileSync(path.join(dir, fname), Buffer.from(m[2], 'base64'));
+      return { ok: true, path: path.join(dir, fname) };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  const viewStatePath = () => path.join(app.getPath('userData'), 'quick-note-view-state.json');
+  ipcMain.handle('quicknote:view-state-get', () => {
+    try {
+      return JSON.parse(fs.readFileSync(viewStatePath(), 'utf8'));
+    } catch {
+      return {};
+    }
+  });
+  ipcMain.handle('quicknote:view-state-update', (_e, state: Record<string, unknown>) => {
+    try {
+      fs.writeFileSync(viewStatePath(), JSON.stringify(state ?? {}, null, 2), 'utf8');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('quicknote:window-appearance-get', () => ({
+    theme: process.platform === 'win32' ? 'dark' : 'light',
+  }));
+
+  ipcMain.handle('quicknote:track-interaction', (_e, kind: string) => {
+    // local-only counter, no telemetry export
+    try {
+      const p = path.join(app.getPath('userData'), 'quick-note-interactions.json');
+      const cur = JSON.parse(fs.readFileSync(p, 'utf8')) as Record<string, number>;
+      const k = String(kind ?? 'unknown');
+      cur[k] = (cur[k] ?? 0) + 1;
+      fs.writeFileSync(p, JSON.stringify(cur, null, 2), 'utf8');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('quicknote:onboarding-required', () => {
+    try {
+      const p = path.join(app.getPath('userData'), 'quick-note-onboarding.json');
+      return !fs.existsSync(p);
+    } catch {
+      return false;
+    }
+  });
+  ipcMain.handle('quicknote:onboarding-ensure', () => {
+    try {
+      const p = path.join(app.getPath('userData'), 'quick-note-onboarding.json');
+      if (!fs.existsSync(p)) fs.writeFileSync(p, JSON.stringify({ at: Date.now() }), 'utf8');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
   try {
     globalShortcut.register('CommandOrControl+Alt+N', toggle);
   } catch {

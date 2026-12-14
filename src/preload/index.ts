@@ -99,6 +99,16 @@ const api = {
     copySelection: (text: string) => ipcRenderer.invoke('quicknote:copy-selection', text) as Promise<boolean>,
     readClipboard: () => ipcRenderer.invoke('quicknote:read-clipboard') as Promise<string>,
     deleteUndo: () => ipcRenderer.invoke('quicknote:delete-undo') as Promise<boolean>,
+    showWindow: () => ipcRenderer.invoke('quicknote:show-window') as Promise<boolean>,
+    closeWindow: () => ipcRenderer.invoke('quicknote:close-window') as Promise<boolean>,
+    imageSave: (input: { dataUrl: string; name?: string }) =>
+      ipcRenderer.invoke('quicknote:image-save', input) as Promise<{ ok: boolean; path?: string; error?: string }>,
+    viewStateGet: () => ipcRenderer.invoke('quicknote:view-state-get') as Promise<Record<string, unknown>>,
+    viewStateUpdate: (state: Record<string, unknown>) => ipcRenderer.invoke('quicknote:view-state-update', state) as Promise<boolean>,
+    windowAppearanceGet: () => ipcRenderer.invoke('quicknote:window-appearance-get') as Promise<{ theme: string }>,
+    trackInteraction: (kind: string) => ipcRenderer.invoke('quicknote:track-interaction', kind) as Promise<boolean>,
+    onboardingRequired: () => ipcRenderer.invoke('quicknote:onboarding-required') as Promise<boolean>,
+    onboardingEnsure: () => ipcRenderer.invoke('quicknote:onboarding-ensure') as Promise<boolean>,
   },
   editor: {
     getSession: () => ipcRenderer.invoke('editor:getSession') as Promise<{ files: string[]; active: string | null }>,
@@ -341,6 +351,40 @@ const api = {
   log: {
     renderer: (entry: { level?: string; message: string; at?: number }) => ipcRenderer.invoke('log:renderer', entry) as Promise<boolean>,
     rendererRead: () => ipcRenderer.invoke('log:renderer-read') as Promise<{ ok: boolean; text: string }>,
+  },
+  linkPreview: {
+    get: (url: string) =>
+      ipcRenderer.invoke('link-preview:get', url) as Promise<{ url: string; title?: string; description?: string; favicon?: string; ok: boolean; error?: string }>,
+    faviconGet: (url: string) =>
+      ipcRenderer.invoke('link-preview:favicon-get', url) as Promise<{ ok: boolean; favicon?: string; error?: string }>,
+  },
+  videoPreview: {
+    validate: (p: string) =>
+      ipcRenderer.invoke('video-preview:validate', p) as Promise<{ ok: boolean; kind: string; path?: string; size?: number; error?: string }>,
+    open: (p: string) => ipcRenderer.invoke('video-preview:open', p) as Promise<{ ok: boolean; path?: string; error?: string }>,
+    report: (report: { path?: string; event?: string }) =>
+      ipcRenderer.invoke('video-preview:report', report) as Promise<{ ok: boolean; path: string; event: string }>,
+    release: () => ipcRenderer.invoke('video-preview:release') as Promise<boolean>,
+  },
+  updateNotification: {
+    get: () => ipcRenderer.invoke('update-notification:get') as Promise<{ phase: string; version?: string; skipped?: boolean }>,
+    fetch: () =>
+      ipcRenderer.invoke('update-notification:fetch') as Promise<{ ok: boolean; state: { phase: string; version?: string; skipped?: boolean }; error?: string }>,
+    interact: (action: string) =>
+      ipcRenderer.invoke('update-notification:interact', action) as Promise<{ phase: string; version?: string; skipped?: boolean }>,
+    onChanged: (cb: (state: { phase: string; version?: string; skipped?: boolean }) => void) => {
+      const listener = (_e: unknown, state: { phase: string; version?: string; skipped?: boolean }) => cb(state);
+      ipcRenderer.on('update-notification:changed', listener);
+      return () => ipcRenderer.removeListener('update-notification:changed', listener);
+    },
+  },
+  productUpdate: {
+    getState: () => ipcRenderer.invoke('product-update:get-state') as Promise<{ phase: string; version?: string; skipped?: boolean }>,
+    stateChanged: () => ipcRenderer.invoke('product-update:state-changed') as Promise<{ phase: string; version?: string; skipped?: boolean }>,
+    check: () => ipcRenderer.invoke('product-update:check') as Promise<{ ok: boolean; version?: string | null; error?: string }>,
+    download: () => ipcRenderer.invoke('product-update:download') as Promise<{ ok: boolean; error?: string }>,
+    apply: () => ipcRenderer.invoke('product-update:apply') as Promise<{ ok: boolean }>,
+    skip: () => ipcRenderer.invoke('product-update:skip') as Promise<{ phase: string; skipped?: boolean }>,
   },
   dynamicIsland: {
     onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => {
