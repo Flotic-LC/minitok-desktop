@@ -90,10 +90,35 @@ html, body, #root {
   color: var(--mt-color-text-primary);
   font-family: var(--mt-font-family);
   font-size: 13px;
+  color-scheme: light dark;
   -webkit-font-smoothing: antialiased;
+}
 
+/* Keyboard focus baseline for interactive elements without their own ring. */
+:focus-visible {
+  outline: 2px solid var(--mt-color-accent);
+  outline-offset: 2px;
+}
+
+[disabled],
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mt-color-accent) 28%, transparent);
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--mt-color-separator); border-radius: var(--mt-radius-sm); }
+::-webkit-scrollbar-thumb:hover { background: var(--mt-color-text-tertiary); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

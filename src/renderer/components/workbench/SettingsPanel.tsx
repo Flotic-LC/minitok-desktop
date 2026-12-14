@@ -136,6 +136,7 @@ export function SettingsPanel() {
   };
 
   const clearRecent = async () => {
+    if (!window.confirm('Clear the recent folders list?')) return;
     await window.minitok.fs.clearRecent();
     await refreshWorkspace();
   };
@@ -168,6 +169,7 @@ export function SettingsPanel() {
   };
 
   const clearMemories = async () => {
+    if (!window.confirm('Delete all saved memories? This cannot be undone.')) return;
     await window.minitok.memory.clear();
     await refreshMemories();
   };
@@ -296,7 +298,7 @@ export function SettingsPanel() {
                 <Plus size={12} /> Add provider
               </button>
             </div>
-            {addStatus && <div className="settings-hint">{addStatus}</div>}
+            {addStatus && <div className="settings-hint" role="status" aria-live="polite">{addStatus}</div>}
           </>
         )}
         {settings && activeProvider && (
@@ -354,10 +356,10 @@ export function SettingsPanel() {
             <datalist id="minitok-model-names">
               {models.map((m) => <option key={m.name} value={m.name} />)}
             </datalist>
-            <div className="settings-hint">
+            <div className="settings-hint" role="status" aria-live="polite">
               {models.length > 0 ? `${models.length} model(s) available` : 'No models detected'}
               {status && ` · ${status}`}
-              {error && <span style={{ color: '#ef4444' }}> · {error}</span>}
+              {error && <span style={{ color: 'var(--tint-red)' }} role="alert"> · {error}</span>}
             </div>
 
             <label className="settings-label">
@@ -375,7 +377,7 @@ export function SettingsPanel() {
                 <Key size={12} /> Store
               </button>
             </div>
-            {keychainStatus && <div className="settings-hint">{keychainStatus}</div>}
+            {keychainStatus && <div className="settings-hint" role="status" aria-live="polite">{keychainStatus}</div>}
           </>
         )}
       </section>
@@ -474,6 +476,7 @@ export function SettingsPanel() {
               className="settings-recent-clear"
               onClick={() => void clearRecent()}
               title="Clear recent"
+              aria-label="Clear recent folders"
             >
               <Trash2 size={11} />
             </button>
@@ -532,13 +535,13 @@ export function SettingsPanel() {
             ]}
           />
         </div>
-        {memStatus && <div className="settings-hint">{memStatus}</div>}
+        {memStatus && <div className="settings-hint" role="status" aria-live="polite">{memStatus}</div>}
         <div className="memory-list">
           {memories.map((m) => (
             <div key={m.id} className="memory-item">
               <span className={`memory-scope ${m.scope}`}>{m.scope}</span>
               <span className="memory-content">{m.content}</span>
-              <button className="memory-remove" onClick={() => void removeMemory(m.id)} title="Delete memory">
+              <button className="memory-remove" onClick={() => void removeMemory(m.id)} title="Delete memory" aria-label="Delete memory">
                 <Trash2 size={11} />
               </button>
             </div>
@@ -595,12 +598,13 @@ export function SettingsPanel() {
             value={hookTimeout}
             onChange={(e) => setHookTimeout(Number(e.target.value) || 15)}
             title="Timeout (seconds)"
+            aria-label="Hook timeout in seconds"
           />
           <button onClick={() => void addHook()} disabled={!hookCommand.trim()}>
             <Plus size={12} /> Add
           </button>
         </div>
-        {hookStatus && <div className="settings-hint">{hookStatus}</div>}
+        {hookStatus && <div className="settings-hint" role="status" aria-live="polite">{hookStatus}</div>}
         <div className="hook-list">
           {hooks.map((hook) => (
             <div key={hook.id} className="hook-item">
@@ -609,6 +613,7 @@ export function SettingsPanel() {
                 checked={hook.enabled}
                 onChange={() => void toggleHook(hook)}
                 title="Enabled"
+                aria-label="Enable hook"
               />
               <div className="hook-main">
                 <span className="hook-name">
@@ -616,10 +621,10 @@ export function SettingsPanel() {
                 </span>
                 <span className="hook-command" title={hook.command}>{hook.command}</span>
               </div>
-              <button className="hook-btn" onClick={() => void testHookById(hook.id)} title="Test hook">
+              <button className="hook-btn" onClick={() => void testHookById(hook.id)} title="Test hook" aria-label={`Test hook ${hook.name || hook.event}`}>
                 <Play size={11} />
               </button>
-              <button className="hook-btn" onClick={() => void removeHook(hook.id)} title="Delete hook">
+              <button className="hook-btn" onClick={() => void removeHook(hook.id)} title="Delete hook" aria-label={`Delete hook ${hook.name || hook.event}`}>
                 <Trash2 size={11} />
               </button>
             </div>

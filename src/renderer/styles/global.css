@@ -739,6 +739,21 @@ input {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.workspace-root-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
 .workspace-root-refresh,
 .workspace-root-remove {
   background: transparent;
@@ -749,7 +764,9 @@ input {
   transition: opacity 120ms ease;
 }
 .workspace-root-head:hover .workspace-root-refresh,
-.workspace-root-head:hover .workspace-root-remove { opacity: 1; }
+.workspace-root-head:hover .workspace-root-remove,
+.workspace-root-head:focus-within .workspace-root-refresh,
+.workspace-root-head:focus-within .workspace-root-remove { opacity: 1; }
 .workspace-root-refresh:hover,
 .workspace-root-remove:hover { color: var(--text-1); }
 .workspace-root-remove:hover { color: var(--tint-red); }

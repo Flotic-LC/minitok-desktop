@@ -106,11 +106,27 @@ export function Sidebar({ viewMode }: Props) {
         <div
           className="tree-node"
           style={{ paddingLeft }}
+          role="button"
+          tabIndex={0}
+          aria-expanded={node.type === 'directory' ? isExpanded : undefined}
           onClick={() => {
             if (node.type === 'directory') {
               void toggleExpand(node);
             } else {
               void window.minitok.fs.openFile(node.path);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              if (node.type === 'directory') void toggleExpand(node);
+              else void window.minitok.fs.openFile(node.path);
+            } else if (event.key === 'ArrowRight' && node.type === 'directory' && !isExpanded) {
+              event.preventDefault();
+              void toggleExpand(node);
+            } else if (event.key === 'ArrowLeft' && node.type === 'directory' && isExpanded) {
+              event.preventDefault();
+              void toggleExpand(node);
             }
           }}
         >
@@ -136,7 +152,7 @@ export function Sidebar({ viewMode }: Props) {
     <div className="workbench-sidebar">
       <div className="sidebar-header">
         <span>{viewMode === 'editor' ? 'EXPLORER' : viewMode.toUpperCase()}</span>
-        <button onClick={selectFolder} title="Add Folder to Workspace">
+        <button onClick={selectFolder} title="Add Folder to Workspace" aria-label="Add folder to workspace">
           <FolderPlus size={14} />
         </button>
       </div>
@@ -153,23 +169,29 @@ export function Sidebar({ viewMode }: Props) {
               const isActive = root === active;
               return (
                 <div key={root} className="workspace-root">
-                  <div
-                    className={`workspace-root-head ${isActive ? 'active' : ''}`}
-                    onClick={() => void switchRoot(root)}
-                  >
-                    <Folder size={14} />
-                    <span className="workspace-root-name">{rootName}</span>
+                  <div className={`workspace-root-head ${isActive ? 'active' : ''}`}>
+                    <button
+                      className="workspace-root-select"
+                      onClick={() => void switchRoot(root)}
+                      aria-current={isActive ? 'true' : undefined}
+                      title={`Switch to ${rootName}`}
+                    >
+                      <Folder size={14} />
+                      <span className="workspace-root-name">{rootName}</span>
+                    </button>
                     <button
                       className="workspace-root-refresh"
-                      onClick={(e) => { e.stopPropagation(); void refreshRoot(root); }}
+                      onClick={() => void refreshRoot(root)}
                       title="Refresh"
+                      aria-label={`Refresh ${rootName}`}
                     >
                       <RefreshCw size={11} />
                     </button>
                     <button
                       className="workspace-root-remove"
-                      onClick={(e) => { e.stopPropagation(); void removeRoot(root); }}
+                      onClick={() => void removeRoot(root)}
                       title="Remove from Workspace"
+                      aria-label={`Remove ${rootName} from workspace`}
                     >
                       <X size={11} />
                     </button>

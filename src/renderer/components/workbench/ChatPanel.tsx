@@ -357,6 +357,7 @@ export function ChatPanel() {
               onClick={() => setMode('chat')}
               disabled={streaming}
               title="Plain chat"
+              aria-pressed={mode === 'chat'}
             >
               <MessageSquare size={12} /> Chat
             </button>
@@ -365,6 +366,7 @@ export function ChatPanel() {
               onClick={() => setMode('agent')}
               disabled={streaming}
               title="Autonomous agent with workspace tools"
+              aria-pressed={mode === 'agent'}
             >
               <Bot size={12} /> Agent
             </button>
@@ -385,6 +387,7 @@ export function ChatPanel() {
           <button
             className={`chat-skills-btn ${pickerOpen ? 'active' : ''}`}
             title="Skills (type / or click)"
+            aria-expanded={showPicker}
             onClick={() => { void refreshSkills(); setPickerOpen(v => !v); }}
           >
             <BookOpen size={12} /> Skills
@@ -404,7 +407,14 @@ export function ChatPanel() {
         </div>
       </div>
 
-      <div className="chat-messages" ref={scrollContainerRef}>
+      <div
+        className="chat-messages"
+        ref={scrollContainerRef}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+        aria-label="Conversation"
+      >
         {chatItems.length === 0 ? (
           <div className="chat-empty">
             {models.length === 0
@@ -459,7 +469,7 @@ export function ChatPanel() {
           <div className="chat-skill-chip-row">
             <span className="chat-skill-chip">
               /{pickedSkill.id}
-              <button onClick={() => setPickedSkill(null)} title="Remove skill"><X size={11} /></button>
+              <button onClick={() => setPickedSkill(null)} title="Remove skill" aria-label={`Remove skill ${pickedSkill.id}`}><X size={11} /></button>
             </span>
           </div>
         )}
@@ -504,6 +514,7 @@ export function ChatPanel() {
           onClick={() => void toggleMic()}
           disabled={transcribing}
           title={recording ? 'Stop and transcribe' : 'Record voice input'}
+          aria-label={recording ? 'Stop recording' : 'Start voice input'}
         >
           {transcribing ? <Loader2 size={18} className="spin" /> : <Mic size={18} />}
         </button>
@@ -512,6 +523,8 @@ export function ChatPanel() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
+          aria-label="Message input"
+          aria-keyshortcuts="Enter"
           placeholder={
             models.length === 0
               ? 'AI provider 미설정 — Settings에서 endpoint 추가 후 사용하세요'

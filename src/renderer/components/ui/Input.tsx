@@ -12,6 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({ className, ...props },
         'transition-colors duration-200',
         'placeholder:text-text-tertiary',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1',
+        'aria-invalid:border-red-500 aria-invalid:focus-visible:ring-red-500/40',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
