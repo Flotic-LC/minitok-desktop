@@ -1,4 +1,4 @@
-import { Notification, ipcMain, app } from 'electron';
+import { Notification, ipcMain, app, BrowserWindow } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -34,6 +34,18 @@ export function showNotification(title: string, body: string, opts?: { silent?: 
   if (!prefs.enabled) return;
   try {
     const n = new Notification({ title, body, silent: opts?.silent ?? true });
+    n.on('click', () => {
+      const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+      if (win) {
+        if (win.isMinimized()) win.restore();
+        win.focus();
+        win.webContents.send('desktop-notification:activated', { title, body });
+      }
+    });
+    n.on('close', () => {
+      const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+      win?.webContents.send('desktop-notification:dismiss', { title, body });
+    });
     n.show();
   } catch { /* headless / unsupported */ }
 }
@@ -66,4 +78,10 @@ export function registerNotificationsIpc(): void {
     // Electron on Windows/macOS: Notification.isSupported()
     return { supported: typeof Notification !== 'undefined' && Notification.isSupported() };
   });
+  ipcMain.handle('desktop-notification:open-settings', () => {
+    const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+    win?.webContents.send('tray:navigate', 'settings');
+    return true;
+  });
+  ipcMain.handle('desktop-notification:registration-confirm', () => ({ registered: true }));
 }

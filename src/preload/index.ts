@@ -348,6 +348,32 @@ const api = {
       ipcRenderer.on('dynamic-island:update', listener);
       return () => ipcRenderer.removeListener('dynamic-island:update', listener);
     },
+    preferencesGet: () => ipcRenderer.invoke('dynamic-island:preferences-get') as Promise<{ autoHideMs: number; enabled: boolean }>,
+    preferencesUpdate: (patch: { autoHideMs?: number; enabled?: boolean }) =>
+      ipcRenderer.invoke('dynamic-island:preferences-update', patch) as Promise<{ autoHideMs: number; enabled: boolean }>,
+    state: () => ipcRenderer.invoke('dynamic-island:state') as Promise<{ visible: boolean }>,
+    bootstrap: () => ipcRenderer.invoke('dynamic-island:bootstrap') as Promise<{ autoHideMs: number; enabled: boolean }>,
+  },
+  onboardingOverlay: {
+    firstLaunchEnabledGet: () => ipcRenderer.invoke('onboarding-overlay:first-launch-enabled-get') as Promise<boolean>,
+    firstLaunchEnabledSet: (enabled: boolean) => ipcRenderer.invoke('onboarding-overlay:first-launch-enabled-set', enabled) as Promise<boolean>,
+    resetFirstLaunch: () => ipcRenderer.invoke('onboarding-overlay:reset-first-launch') as Promise<boolean>,
+    progress: (step: number) => ipcRenderer.invoke('onboarding-overlay:progress', step) as Promise<{ step: number }>,
+    ready: () => ipcRenderer.invoke('onboarding-overlay:ready') as Promise<boolean>,
+    bootstrap: () => ipcRenderer.invoke('onboarding-overlay:bootstrap') as Promise<{ firstLaunchEnabled: boolean }>,
+    close: () => ipcRenderer.invoke('onboarding-overlay:close') as Promise<boolean>,
+    complete: () => ipcRenderer.invoke('onboarding-overlay:complete') as Promise<boolean>,
+    showPreview: () => ipcRenderer.invoke('onboarding-overlay:show-preview') as Promise<boolean>,
+  },
+  companionActivity: {
+    bootstrap: () => ipcRenderer.invoke('companion-activity:bootstrap') as Promise<{ enabled: boolean; width: number }>,
+    state: () => ipcRenderer.invoke('companion-activity:state') as Promise<{ enabled: boolean; width: number }>,
+    action: (action: string) => ipcRenderer.invoke('companion-activity:action', action) as Promise<boolean>,
+  },
+  liveVoiceOverlay: {
+    bootstrap: () => ipcRenderer.invoke('live-voice-overlay:bootstrap') as Promise<{ available: boolean }>,
+    state: () => ipcRenderer.invoke('live-voice-overlay:state') as Promise<{ available: boolean }>,
+    action: (action: string) => ipcRenderer.invoke('live-voice-overlay:action', action) as Promise<boolean>,
   },
   liveVoice: {
     onToggle: (cb: () => void) => {
@@ -421,6 +447,18 @@ const api = {
       ipcRenderer.invoke('desktop-notification:show', title, body) as Promise<boolean>,
     permissionRequest: () =>
       ipcRenderer.invoke('desktop-notification:permission-request') as Promise<{ supported: boolean }>,
+    openSettings: () => ipcRenderer.invoke('desktop-notification:open-settings') as Promise<boolean>,
+    registrationConfirm: () => ipcRenderer.invoke('desktop-notification:registration-confirm') as Promise<{ registered: boolean }>,
+    onActivated: (cb: (info: { title: string; body: string }) => void) => {
+      const listener = (_e: unknown, info: { title: string; body: string }) => cb(info);
+      ipcRenderer.on('desktop-notification:activated', listener);
+      return () => ipcRenderer.removeListener('desktop-notification:activated', listener);
+    },
+    onDismiss: (cb: (info: { title: string; body: string }) => void) => {
+      const listener = (_e: unknown, info: { title: string; body: string }) => cb(info);
+      ipcRenderer.on('desktop-notification:dismiss', listener);
+      return () => ipcRenderer.removeListener('desktop-notification:dismiss', listener);
+    },
   },
   deepLink: {
     actionGet: () =>
@@ -492,6 +530,12 @@ const api = {
       ipcRenderer.on('attention:changed', listener);
       return () => ipcRenderer.removeListener('attention:changed', listener);
     },
+    badgeCountReport: (count: number) =>
+      ipcRenderer.invoke('attention:badge-count-report', count) as Promise<{ unread: number; reported: number }>,
+    policySet: (policy: { mutedSources?: string[] }) =>
+      ipcRenderer.invoke('attention:policy-set', policy) as Promise<{ mutedSources: string[] }>,
+    usageReport: () =>
+      ipcRenderer.invoke('attention:usage-report') as Promise<{ total: number; unread: number; bySource: Record<string, number> }>,
   },
   promptSuggestions: {
     get: () => ipcRenderer.invoke('prompt-suggestions:get') as Promise<string[]>,

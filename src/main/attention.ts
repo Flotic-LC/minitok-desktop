@@ -65,6 +65,28 @@ export function registerAttentionIpc(): void {
     return [...new Set(items.map((i) => i.source))];
   });
   ipcMain.handle('attention:changed', () => ({ unread: unreadCount() }));
+  ipcMain.handle('attention:badge-count-report', (_e, count: number) => {
+    // Renderer reports its own badge count; we rebroadcast the authoritative inbox count.
+    return { unread: unreadCount(), reported: Number(count) || 0 };
+  });
+  let mutedSources: string[] = [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'attention-policy.json'), 'utf8'));
+    if (Array.isArray(raw.muted)) mutedSources = raw.muted.map(String);
+  } catch { /* none */ }
+  ipcMain.handle('attention:policy-set', (_e, policy: { mutedSources?: string[] }) => {
+    if (Array.isArray(policy?.mutedSources)) mutedSources = policy.mutedSources.map(String);
+    try {
+      fs.writeFileSync(path.join(app.getPath('userData'), 'attention-policy.json'), JSON.stringify({ muted: mutedSources }, null, 2), 'utf8');
+    } catch { /* ignore */ }
+    return { mutedSources };
+  });
+  ipcMain.handle('attention:usage-report', () => {
+    const items = readInbox();
+    const bySource: Record<string, number> = {};
+    for (const i of items) bySource[i.source] = (bySource[i.source] ?? 0) + 1;
+    return { total: items.length, unread: items.filter((i) => !i.read).length, bySource };
+  });
 
   ipcMain.handle('local-inbox:list', () => readInbox());
   ipcMain.handle('local-inbox:history', () => readInbox());

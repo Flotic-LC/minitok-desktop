@@ -280,6 +280,31 @@ declare global {
       };
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;
+        preferencesGet: () => Promise<{ autoHideMs: number; enabled: boolean }>;
+        preferencesUpdate: (patch: { autoHideMs?: number; enabled?: boolean }) => Promise<{ autoHideMs: number; enabled: boolean }>;
+        state: () => Promise<{ visible: boolean }>;
+        bootstrap: () => Promise<{ autoHideMs: number; enabled: boolean }>;
+      };
+      onboardingOverlay: {
+        firstLaunchEnabledGet: () => Promise<boolean>;
+        firstLaunchEnabledSet: (enabled: boolean) => Promise<boolean>;
+        resetFirstLaunch: () => Promise<boolean>;
+        progress: (step: number) => Promise<{ step: number }>;
+        ready: () => Promise<boolean>;
+        bootstrap: () => Promise<{ firstLaunchEnabled: boolean }>;
+        close: () => Promise<boolean>;
+        complete: () => Promise<boolean>;
+        showPreview: () => Promise<boolean>;
+      };
+      companionActivity: {
+        bootstrap: () => Promise<{ enabled: boolean; width: number }>;
+        state: () => Promise<{ enabled: boolean; width: number }>;
+        action: (action: string) => Promise<boolean>;
+      };
+      liveVoiceOverlay: {
+        bootstrap: () => Promise<{ available: boolean }>;
+        state: () => Promise<{ available: boolean }>;
+        action: (action: string) => Promise<boolean>;
       };
       liveVoice: {
         onToggle: (cb: () => void) => (() => void) | undefined;
@@ -327,6 +352,10 @@ declare global {
         preferencesUpdate: (patch: Partial<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>) => Promise<{ enabled: boolean; agentDone: boolean; agentError: boolean; updates: boolean }>;
         show: (title: string, body: string) => Promise<boolean>;
         permissionRequest: () => Promise<{ supported: boolean }>;
+        openSettings: () => Promise<boolean>;
+        registrationConfirm: () => Promise<{ registered: boolean }>;
+        onActivated: (cb: (info: { title: string; body: string }) => void) => (() => void) | undefined;
+        onDismiss: (cb: (info: { title: string; body: string }) => void) => (() => void) | undefined;
       };
       deepLink: {
         actionGet: () => Promise<{ action: string; payload: Record<string, string> } | null>;
@@ -366,6 +395,9 @@ declare global {
         markRead: (id: string) => Promise<boolean>;
         readSummary: () => Promise<{ unread: number; total: number; latest: { id: string; source: string; title: string; body?: string; at: number; read: boolean } | null }>;
         onChanged: (cb: (data: { unread: number; latest?: unknown }) => void) => (() => void) | undefined;
+        badgeCountReport: (count: number) => Promise<{ unread: number; reported: number }>;
+        policySet: (policy: { mutedSources?: string[] }) => Promise<{ mutedSources: string[] }>;
+        usageReport: () => Promise<{ total: number; unread: number; bySource: Record<string, number> }>;
       };
       promptSuggestions: {
         get: () => Promise<string[]>;

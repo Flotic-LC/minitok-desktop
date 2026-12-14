@@ -87,6 +87,7 @@ import { registerAppExtrasIpc } from './app-extras.js';
 import { registerDirectoryPickerIpc } from './directory-picker.js';
 import { registerDataDirectoryIpc } from './data-directory.js';
 import { registerLogIpc } from './log.js';
+import { registerOverlayChannelsIpc } from './overlay-channels.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -996,6 +997,7 @@ app.whenReady().then(() => {
   registerDirectoryPickerIpc();
   registerDataDirectoryIpc();
   registerLogIpc();
+  registerOverlayChannelsIpc();
   const openedArgvFiles = process.argv.filter((a) => /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
   if (openedArgvFiles.length) queuePendingFiles(openedArgvFiles);
 
