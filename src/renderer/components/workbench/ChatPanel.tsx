@@ -397,7 +397,7 @@ export function ChatPanel() {
             aria-label="Model"
             options={
               models.length === 0
-                ? [{ value: '', label: 'No models (Ollama offline?)' }]
+                ? [{ value: '', label: 'No provider configured' }]
                 : models.map((m) => ({ value: m.name, label: m.name }))
             }
           />
@@ -408,7 +408,7 @@ export function ChatPanel() {
         {chatItems.length === 0 ? (
           <div className="chat-empty">
             {models.length === 0
-              ? 'Ollama에 연결할 수 없습니다. Ollama를 실행하거나 MINITOK_OLLAMA_URL을 설정하세요.'
+              ? 'AI provider가 설정되지 않았습니다. Settings → AI Provider에서 endpoint를 추가하세요.'
               : mode === 'chat' ? '메시지를 보내 대화를 시작하세요.' : 'Agent 모드: 작업을 설명하면 파일 탐색·검색·편집·명령 실행을 스스로 수행합니다.'}
           </div>
         ) : (
@@ -514,7 +514,7 @@ export function ChatPanel() {
           onKeyDown={handleKeyDown}
           placeholder={
             models.length === 0
-              ? 'Ollama not reachable at 127.0.0.1:11434'
+              ? 'AI provider 미설정 — Settings에서 endpoint 추가 후 사용하세요'
               : mode === 'agent'
                 ? '작업 지시… (예: "package.json 읽고 description 수정해줘")'
                 : '메시지 입력… (Enter 전송, Shift+Enter 줄바꿈)'

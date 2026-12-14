@@ -25,6 +25,51 @@ export function SettingsPanel() {
   const [hookStatus, setHookStatus] = useState('');
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [keychainStatus, setKeychainStatus] = useState('');
+  const [newLabel, setNewLabel] = useState('');
+  const [newBaseUrl, setNewBaseUrl] = useState('');
+  const [newModel, setNewModel] = useState('');
+  const [newKey, setNewKey] = useState('');
+  const [newMode, setNewMode] = useState<'byo' | 'local'>('byo');
+  const [addStatus, setAddStatus] = useState('');
+
+  const addProvider = async () => {
+    const label = newLabel.trim();
+    const baseUrl = newBaseUrl.trim();
+    if (!label || !baseUrl || busy) return;
+    setBusy(true);
+    setAddStatus('');
+    try {
+      const id = `p${Date.now().toString(36)}`;
+      const prov: ProviderConfig = {
+        id,
+        label,
+        mode: newMode,
+        baseUrl,
+        defaultModel: newModel.trim(),
+      };
+      const saved = await window.minitok.settings.set({
+        inference: {
+          activeProviderId: id,
+          providers: { [id]: prov },
+        },
+      });
+      if (newKey.trim()) {
+        await window.minitok.keychain.store(id, newKey.trim());
+      }
+      setSettings(saved);
+      window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+      setNewLabel('');
+      setNewBaseUrl('');
+      setNewModel('');
+      setNewKey('');
+      setAddStatus('Provider added.');
+      void window.minitok.chat.listModels().then(setModels);
+    } catch (err) {
+      setAddStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const refreshMemories = async () => {
     setMemories(await window.minitok.memory.list());
@@ -199,6 +244,61 @@ export function SettingsPanel() {
 
       <section className="settings-section">
         <div className="settings-heading">AI Provider</div>
+        {settings && !activeProvider && (
+          <>
+            <div className="settings-hint">
+              No AI provider configured. Add an OpenAI-compatible endpoint or a local Ollama URL to use chat, agent, and AI commit messages.
+            </div>
+            <label className="settings-label">Label</label>
+            <input
+              value={newLabel}
+              onChange={(e) => setNewLabel(e.target.value)}
+              placeholder="My API"
+            />
+            <label className="settings-label">Mode</label>
+            <Select
+              className="search-scope"
+              value={newMode}
+              onChange={(v) => setNewMode(v as 'byo' | 'local')}
+              aria-label="Provider mode"
+              options={[
+                { value: 'byo', label: 'OpenAI-compatible (BYO key)' },
+                { value: 'local', label: 'Local (Ollama)' },
+              ]}
+            />
+            <label className="settings-label">Base URL</label>
+            <input
+              value={newBaseUrl}
+              onChange={(e) => setNewBaseUrl(e.target.value)}
+              placeholder="https://api.openai.com/v1 or http://127.0.0.1:11434"
+            />
+            <label className="settings-label">Default model</label>
+            <input
+              value={newModel}
+              onChange={(e) => setNewModel(e.target.value)}
+              placeholder="e.g. qwen-4-max-thinking"
+            />
+            <label className="settings-label">
+              <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
+              API Key ({newMode === 'local' ? 'optional for local' : 'required'})
+            </label>
+            <input
+              type="password"
+              value={newKey}
+              onChange={(e) => setNewKey(e.target.value)}
+              placeholder={newMode === 'local' ? '(empty for local)' : 'sk-...'}
+            />
+            <div className="settings-row" style={{ marginTop: 8 }}>
+              <button
+                onClick={() => void addProvider()}
+                disabled={!newLabel.trim() || !newBaseUrl.trim() || busy}
+              >
+                <Plus size={12} /> Add provider
+              </button>
+            </div>
+            {addStatus && <div className="settings-hint">{addStatus}</div>}
+          </>
+        )}
         {settings && activeProvider && (
           <>
             <div className="settings-hint">
