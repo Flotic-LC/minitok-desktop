@@ -10,7 +10,7 @@ export function WindowControls() {
   }, []);
 
   return (
-    <div className="window-controls" role="group" aria-label="Window controls">
+    <div className="titlebar window-controls" role="group" aria-label="Window controls">
       <button
         className="wc-btn"
         onClick={() => void window.minitok.windowCtl.minimize()}
