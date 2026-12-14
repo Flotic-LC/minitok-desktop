@@ -311,6 +311,42 @@ declare global {
         apply: () => Promise<{ ok: boolean }>;
         skip: () => Promise<{ phase: string; skipped?: boolean }>;
       };
+      browserDownloads: {
+        snapshotGet: () => Promise<DownloadItem[]>;
+        search: (query: string) => Promise<DownloadItem[]>;
+        acknowledge: (id: string) => Promise<boolean>;
+        clear: () => Promise<boolean>;
+        action: (input: { id?: string; action?: string }) => Promise<boolean>;
+        showFolder: (p: string) => Promise<boolean>;
+        configure: (patch: { maxItems?: number }) => Promise<{ maxItems: number }>;
+        onChanged: (cb: (items: DownloadItem[]) => void) => (() => void) | undefined;
+        onFinished: (cb: (item: DownloadItem) => void) => (() => void) | undefined;
+      };
+      networkProxy: {
+        get: () => Promise<ProxyConfig>;
+        save: (cfg: Partial<ProxyConfig>) => Promise<{ ok: boolean; config: ProxyConfig; error?: string }>;
+        test: (url?: string) => Promise<{ ok: boolean; status?: number; ms: number; url: string; error?: string }>;
+        restart: () => Promise<{ ok: boolean; error?: string }>;
+        pacImport: (pacUrl: string) => Promise<{ ok: boolean; config?: ProxyConfig; error?: string }>;
+      };
+      byok: {
+        providersList: () => Promise<Array<{ id: string; label: string; keyless: boolean }>>;
+        configsList: () => Promise<ByokConfig[]>;
+        configCreate: (input: { providerId?: string; label?: string; baseUrl?: string; model?: string }) => Promise<ByokConfig>;
+        configUpdate: (id: string, patch: Partial<ByokConfig>) => Promise<ByokConfig | null>;
+        configDelete: (id: string) => Promise<boolean>;
+        catalogUpdateResolve: () => Promise<{ providers: Array<{ id: string; label: string; keyless: boolean }>; at: number }>;
+        onConfigsChanged: (cb: (configs: ByokConfig[]) => void) => (() => void) | undefined;
+      };
+      voiceFnShortcut: {
+        getState: () => Promise<{ enabled: boolean; combo: string; target: string }>;
+        setTarget: (target: string) => Promise<{ enabled: boolean; combo: string; target: string }>;
+        configure: (patch: { enabled?: boolean; combo?: string; target?: string }) => Promise<{ enabled: boolean; combo: string; target: string }>;
+        openPermissionSettings: () => Promise<{ required: boolean }>;
+        openConflictSettings: () => Promise<{ conflicts: unknown[] }>;
+        onStateChanged: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => (() => void) | undefined;
+        onPressed: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => (() => void) | undefined;
+      };
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;
         preferencesGet: () => Promise<{ autoHideMs: number; enabled: boolean }>;
@@ -639,6 +675,35 @@ declare global {
     electron: string;
     node: string;
     chrome: string;
+  }
+
+  interface DownloadItem {
+    id: string;
+    filename: string;
+    path: string;
+    url: string;
+    state: 'progressing' | 'done' | 'cancelled' | 'interrupted';
+    received: number;
+    total: number;
+    startedAt: number;
+    endedAt?: number;
+  }
+
+  interface ProxyConfig {
+    mode: 'system' | 'direct' | 'fixedServers' | 'pacScript';
+    proxyRules?: string;
+    proxyBypassRules?: string;
+    pacUrl?: string;
+  }
+
+  interface ByokConfig {
+    id: string;
+    providerId: string;
+    label: string;
+    baseUrl?: string;
+    model?: string;
+    createdAt: number;
+    updatedAt: number;
   }
 
   interface EditorSession {

@@ -6,6 +6,35 @@ interface WorkspaceState {
   recent: string[];
 }
 
+interface DownloadItem {
+  id: string;
+  filename: string;
+  path: string;
+  url: string;
+  state: 'progressing' | 'done' | 'cancelled' | 'interrupted';
+  received: number;
+  total: number;
+  startedAt: number;
+  endedAt?: number;
+}
+
+interface ProxyConfig {
+  mode: 'system' | 'direct' | 'fixedServers' | 'pacScript';
+  proxyRules?: string;
+  proxyBypassRules?: string;
+  pacUrl?: string;
+}
+
+interface ByokConfig {
+  id: string;
+  providerId: string;
+  label: string;
+  baseUrl?: string;
+  model?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 const api = {
   windowCtl: {
     minimize: () => ipcRenderer.invoke('window:minimize'),
@@ -385,6 +414,64 @@ const api = {
     download: () => ipcRenderer.invoke('product-update:download') as Promise<{ ok: boolean; error?: string }>,
     apply: () => ipcRenderer.invoke('product-update:apply') as Promise<{ ok: boolean }>,
     skip: () => ipcRenderer.invoke('product-update:skip') as Promise<{ phase: string; skipped?: boolean }>,
+  },
+  browserDownloads: {
+    snapshotGet: () => ipcRenderer.invoke('browser-downloads:snapshot-get') as Promise<DownloadItem[]>,
+    search: (query: string) => ipcRenderer.invoke('browser-downloads:search', query) as Promise<DownloadItem[]>,
+    acknowledge: (id: string) => ipcRenderer.invoke('browser-downloads:acknowledge', id) as Promise<boolean>,
+    clear: () => ipcRenderer.invoke('browser-downloads:clear') as Promise<boolean>,
+    action: (input: { id?: string; action?: string }) => ipcRenderer.invoke('browser-downloads:action', input) as Promise<boolean>,
+    showFolder: (p: string) => ipcRenderer.invoke('browser-downloads:show-folder', p) as Promise<boolean>,
+    configure: (patch: { maxItems?: number }) => ipcRenderer.invoke('browser-downloads:configure', patch) as Promise<{ maxItems: number }>,
+    onChanged: (cb: (items: DownloadItem[]) => void) => {
+      const listener = (_e: unknown, items: DownloadItem[]) => cb(items);
+      ipcRenderer.on('browser-downloads:changed', listener);
+      return () => ipcRenderer.removeListener('browser-downloads:changed', listener);
+    },
+    onFinished: (cb: (item: DownloadItem) => void) => {
+      const listener = (_e: unknown, item: DownloadItem) => cb(item);
+      ipcRenderer.on('browser-downloads:finished', listener);
+      return () => ipcRenderer.removeListener('browser-downloads:finished', listener);
+    },
+  },
+  networkProxy: {
+    get: () => ipcRenderer.invoke('network-proxy:get') as Promise<ProxyConfig>,
+    save: (cfg: Partial<ProxyConfig>) => ipcRenderer.invoke('network-proxy:save', cfg) as Promise<{ ok: boolean; config: ProxyConfig; error?: string }>,
+    test: (url?: string) => ipcRenderer.invoke('network-proxy:test', url) as Promise<{ ok: boolean; status?: number; ms: number; url: string; error?: string }>,
+    restart: () => ipcRenderer.invoke('network-proxy:restart') as Promise<{ ok: boolean; error?: string }>,
+    pacImport: (pacUrl: string) => ipcRenderer.invoke('network-proxy:pac-import', pacUrl) as Promise<{ ok: boolean; config?: ProxyConfig; error?: string }>,
+  },
+  byok: {
+    providersList: () => ipcRenderer.invoke('byok:providers-list') as Promise<Array<{ id: string; label: string; keyless: boolean }>>,
+    configsList: () => ipcRenderer.invoke('byok:configs-list') as Promise<ByokConfig[]>,
+    configCreate: (input: { providerId?: string; label?: string; baseUrl?: string; model?: string }) =>
+      ipcRenderer.invoke('byok:config-create', input) as Promise<ByokConfig>,
+    configUpdate: (id: string, patch: Partial<ByokConfig>) => ipcRenderer.invoke('byok:config-update', id, patch) as Promise<ByokConfig | null>,
+    configDelete: (id: string) => ipcRenderer.invoke('byok:config-delete', id) as Promise<boolean>,
+    catalogUpdateResolve: () => ipcRenderer.invoke('byok:catalog-update-resolve') as Promise<{ providers: Array<{ id: string; label: string; keyless: boolean }>; at: number }>,
+    onConfigsChanged: (cb: (configs: ByokConfig[]) => void) => {
+      const listener = (_e: unknown, configs: ByokConfig[]) => cb(configs);
+      ipcRenderer.on('byok:configs-changed', listener);
+      return () => ipcRenderer.removeListener('byok:configs-changed', listener);
+    },
+  },
+  voiceFnShortcut: {
+    getState: () => ipcRenderer.invoke('voice-fn-shortcut:get-state') as Promise<{ enabled: boolean; combo: string; target: string }>,
+    setTarget: (target: string) => ipcRenderer.invoke('voice-fn-shortcut:set-target', target) as Promise<{ enabled: boolean; combo: string; target: string }>,
+    configure: (patch: { enabled?: boolean; combo?: string; target?: string }) =>
+      ipcRenderer.invoke('voice-fn-shortcut:configure', patch) as Promise<{ enabled: boolean; combo: string; target: string }>,
+    openPermissionSettings: () => ipcRenderer.invoke('voice-fn-shortcut:open-permission-settings') as Promise<{ required: boolean }>,
+    openConflictSettings: () => ipcRenderer.invoke('voice-fn-shortcut:open-conflict-settings') as Promise<{ conflicts: unknown[] }>,
+    onStateChanged: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => {
+      const listener = (_e: unknown, state: { enabled: boolean; combo: string; target: string }) => cb(state);
+      ipcRenderer.on('voice-fn-shortcut:state-changed', listener);
+      return () => ipcRenderer.removeListener('voice-fn-shortcut:state-changed', listener);
+    },
+    onPressed: (cb: (state: { enabled: boolean; combo: string; target: string }) => void) => {
+      const listener = (_e: unknown, state: { enabled: boolean; combo: string; target: string }) => cb(state);
+      ipcRenderer.on('voice-fn-shortcut:pressed', listener);
+      return () => ipcRenderer.removeListener('voice-fn-shortcut:pressed', listener);
+    },
   },
   dynamicIsland: {
     onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => {

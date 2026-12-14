@@ -90,6 +90,10 @@ import { registerLogIpc } from './log.js';
 import { registerOverlayChannelsIpc } from './overlay-channels.js';
 import { registerLinkPreviewIpc } from './link-preview.js';
 import { registerVideoPreviewIpc } from './video-preview.js';
+import { registerBrowserDownloadsIpc } from './browser-downloads.js';
+import { registerNetworkProxyIpc } from './network-proxy.js';
+import { registerByokIpc } from './byok.js';
+import { registerVoiceFnShortcutIpc } from './voice-fn-shortcut.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -1002,6 +1006,10 @@ app.whenReady().then(() => {
   registerOverlayChannelsIpc();
   registerLinkPreviewIpc();
   registerVideoPreviewIpc();
+  registerBrowserDownloadsIpc();
+  registerNetworkProxyIpc();
+  registerByokIpc();
+  registerVoiceFnShortcutIpc();
   const openedArgvFiles = process.argv.filter((a) => /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
   if (openedArgvFiles.length) queuePendingFiles(openedArgvFiles);
 
