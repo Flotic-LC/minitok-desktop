@@ -59,14 +59,9 @@ export function ChatPanel() {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
-  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [attachments, setAttachments] = useState<Array<{ path: string; dataUrl: string; name: string }>>([]);
   const recorderRef = useRef<RecordingHandle | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    void window.minitok.promptSuggestions.get().then(setSuggestions).catch(() => { /* ignore */ });
-  }, []);
 
   const chatItems = mode === 'chat' ? messages : agentBlocks;
   const virtualizer = useVirtualizer({
@@ -566,24 +561,6 @@ export function ChatPanel() {
         )}
         {(recording || voiceError) && (
           <div className="voice-status">{recording ? 'Recording… click the mic to stop' : voiceError}</div>
-        )}
-        {!input && suggestions.length > 0 && !streaming && (
-          <div className="prompt-suggestions" role="list">
-            {suggestions.slice(0, 5).map((s) => (
-              <button
-                key={s}
-                type="button"
-                className="prompt-suggestion-chip"
-                role="listitem"
-                onClick={() => {
-                  setInput(s);
-                  void window.minitok.promptSuggestions.reportClick().catch(() => { /* ignore */ });
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
         )}
       {attachments.length > 0 && (
         <div className="chat-attachment-strip">
