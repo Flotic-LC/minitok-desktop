@@ -182,6 +182,7 @@ export async function gitPush(workspaceRoot: string): Promise<GitCommandResult> 
 
 async function resolveModel(): Promise<string> {
   const provider = getActiveProvider();
+  if (!provider) return '';
   if (provider.defaultModel) return provider.defaultModel;
   if (provider.mode !== 'local') return '';
   try {
@@ -206,7 +207,7 @@ export async function generateCommitMessage(workspaceRoot: string): Promise<GitC
     .join('\n');
 
   const model = await resolveModel();
-  if (!model) return { ok: false, error: 'No Ollama model available. Set a default model in Settings.' };
+  if (!model) return { ok: false, error: 'No AI provider/model configured. Set a provider and default model in Settings.' };
 
   const userPrompt = [
     'Write a git commit message for the changes below.',
@@ -223,6 +224,7 @@ export async function generateCommitMessage(workspaceRoot: string): Promise<GitC
 
   try {
     const provider = getActiveProvider();
+    if (!provider) return { ok: false, error: 'No AI provider configured. Add one in Settings.' };
     let message = '';
     for await (const chunk of streamChatCompletions(provider, {
       model,

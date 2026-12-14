@@ -14,7 +14,13 @@ function getMainWindow(): BrowserWindow | null {
 export function registerChatIpc(): void {
   ipcMain.handle('chat:list-models', async (): Promise<ModelInfo[]> => {
     const provider = getActiveProvider();
-    if (provider.mode !== 'local') return [];
+    if (!provider) return [];
+    if (provider.mode !== 'local') {
+      // OpenAI-compatible: expose the configured default model so the UI can send.
+      return provider.defaultModel
+        ? [{ name: provider.defaultModel, size: 0, modified_at: '' }]
+        : [];
+    }
     try {
       const res = await fetch(`${provider.baseUrl}/api/tags`, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) return [];
@@ -49,6 +55,9 @@ export function registerChatIpc(): void {
       : req.messages;
 
     const provider = getActiveProvider();
+    if (!provider) {
+      throw new Error('No AI provider configured. Add one in Settings.');
+    }
 
     (async () => {
       try {

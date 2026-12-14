@@ -666,6 +666,9 @@ async function streamAgentChat(
   onDelta: (delta: string) => void,
 ): Promise<{ content: string; toolCalls: ToolCallAccumulator[] }> {
   const provider = getActiveProvider();
+  if (!provider) {
+    throw new Error('No AI provider configured. Add one in Settings.');
+  }
   let content = '';
   const toolCallMap = new Map<number, ToolCallAccumulator>();
 

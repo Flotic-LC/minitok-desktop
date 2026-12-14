@@ -34,16 +34,8 @@ const DEFAULTS: AppSettings = {
   ollamaUrl: 'http://127.0.0.1:11434',
   defaultModel: '',
   inference: {
-    activeProviderId: 'local',
-    providers: {
-      local: {
-        id: 'local',
-        label: 'Local (Ollama)',
-        mode: 'local',
-        baseUrl: 'http://127.0.0.1:11434',
-        defaultModel: '',
-      },
-    },
+    activeProviderId: '',
+    providers: {},
   },
   sttUrl: 'http://127.0.0.1:8080/inference',
   sttModel: '',
@@ -63,27 +55,46 @@ function settingsFile(): string {
 function migrateLegacy(parsed: Partial<AppSettings>): AppSettings {
   const base = { ...DEFAULTS, ...parsed };
   if (!base.inference) {
-    base.inference = { ...DEFAULTS.inference };
+    base.inference = { activeProviderId: '', providers: {} };
   }
   if (!base.inference.providers) {
-    base.inference.providers = { ...DEFAULTS.inference.providers };
+    base.inference.providers = {};
   }
   if (!base.inference.activeProviderId) {
-    base.inference.activeProviderId = 'local';
+    const first = Object.keys(base.inference.providers)[0];
+    base.inference.activeProviderId = first ?? '';
   }
   const legacyUrl = (parsed.ollamaUrl ?? '').trim().replace(/\/+$/, '');
-  if (legacyUrl && legacyUrl !== DEFAULTS.ollamaUrl) {
+  if (legacyUrl && legacyUrl !== DEFAULTS.ollamaUrl && !base.inference.providers.local) {
     base.inference.providers.local = {
-      ...base.inference.providers.local,
+      id: 'local',
+      label: 'Local (Ollama)',
+      mode: 'local',
       baseUrl: legacyUrl,
+      defaultModel: '',
     };
+    if (!base.inference.activeProviderId) {
+      base.inference.activeProviderId = 'local';
+    }
   }
   const legacyModel = (parsed.defaultModel ?? '').trim();
   if (legacyModel) {
-    base.inference.providers.local = {
-      ...base.inference.providers.local,
-      defaultModel: legacyModel,
-    };
+    const targetId = base.inference.activeProviderId || 'local';
+    const target = base.inference.providers[targetId];
+    if (target) {
+      target.defaultModel = legacyModel;
+    } else if (legacyUrl && legacyUrl !== DEFAULTS.ollamaUrl) {
+      base.inference.providers.local = {
+        id: 'local',
+        label: 'Local (Ollama)',
+        mode: 'local',
+        baseUrl: legacyUrl,
+        defaultModel: legacyModel,
+      };
+      if (!base.inference.activeProviderId) {
+        base.inference.activeProviderId = 'local';
+      }
+    }
   }
   return base;
 }
@@ -122,7 +133,7 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     prov.label = (prov.label ?? '').trim() || id;
   }
   if (!next.inference.providers[next.inference.activeProviderId]) {
-    next.inference.activeProviderId = Object.keys(next.inference.providers)[0] ?? 'local';
+    next.inference.activeProviderId = Object.keys(next.inference.providers)[0] ?? '';
   }
   next.sttUrl = (next.sttUrl ?? '').trim().replace(/\/+$/, '');
   if (next.sttUrl && !/^https?:\/\/[^\s]+$/i.test(next.sttUrl)) {
@@ -142,9 +153,9 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   return { ...next };
 }
 
-export function getActiveProvider(): ProviderConfig {
+export function getActiveProvider(): ProviderConfig | null {
   const s = getSettings();
-  return s.inference.providers[s.inference.activeProviderId] ?? s.inference.providers.local ?? DEFAULTS.inference.providers.local;
+  return s.inference.providers[s.inference.activeProviderId] ?? null;
 }
 
 export function registerSettingsIpc(): void {
