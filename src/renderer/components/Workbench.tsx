@@ -23,7 +23,9 @@ import { DesktopPet } from './DesktopPet';
 import { OnboardingOverlay } from './OnboardingOverlay';
 import { CompanionActivity } from './CompanionActivity';
 import { LiveVoiceOverlay } from './LiveVoiceOverlay';
+import { StickerToast } from './StickerToast';
 import { ApprovalGateDialog } from './ApprovalGateDialog';
+import { earnSticker } from '../lib/stickers';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
 import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle } from 'lucide-react';
@@ -95,6 +97,7 @@ export function Workbench() {
   const finishOnboarding = () => {
     setOnboardingOpen(false);
     void window.minitok.settings.set({ onboardingCompleted: true }).catch(() => {});
+    void earnSticker('onboardingComplete');
   };
 
   useEffect(() => {
@@ -261,6 +264,7 @@ export function Workbench() {
       />
       {onboardingOpen && <OnboardingOverlay onDone={finishOnboarding} />}
       {uiPrefs.companionActivity && <CompanionActivity view={view} />}
+      <StickerToast />
       <ApprovalGateDialog />
     </div>
   );

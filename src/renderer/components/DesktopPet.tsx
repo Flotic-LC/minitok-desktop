@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { onStatus } from '../lib/statusBus';
+import { earnSticker } from '../lib/stickers';
 import idleUrl from '../assets/pet/idle.png';
 import runUrl from '../assets/pet/run.png';
 import walkUrl from '../assets/pet/walk.png';
@@ -19,6 +20,10 @@ export function DesktopPet() {
   const happyTimer = useRef<number | null>(null);
 
   useEffect(() => onStatus((s) => setAgentRunning(s.agentRunning === true)), []);
+
+  useEffect(() => {
+    void earnSticker('desktopPetFirstUse');
+  }, []);
 
   useEffect(() => () => {
     if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);

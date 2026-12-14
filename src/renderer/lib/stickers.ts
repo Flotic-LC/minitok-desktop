@@ -77,3 +77,19 @@ export function tryEarnSticker(
 }
 
 export const STICKER_EVENT = EVENT;
+
+/** Earn once via settings; dispatches toast event when newly earned. */
+export async function earnSticker(id: StickerId): Promise<boolean> {
+  const def = STICKERS[id];
+  if (!def) return false;
+  try {
+    const st = await window.minitok.settings.get();
+    const list = Array.isArray(st.earnedStickers) ? st.earnedStickers : [];
+    if (list.includes(id)) return false;
+    await window.minitok.settings.set({ earnedStickers: [...list, id] });
+    dispatchSticker(def);
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -5,6 +5,7 @@ import { startRecording } from '../lib/recorder';
 import type { RecordingHandle } from '../lib/recorder';
 import { canTalk, PHASE_LABEL, pickVoice, type LiveVoicePhase } from '../lib/liveVoice';
 import { emitUiCommand } from '../lib/uiBus';
+import { earnSticker } from '../lib/stickers';
 import idleUrl from '../assets/pet/idle.png';
 
 interface VoiceTurn { role: 'user' | 'assistant'; content: string }
@@ -194,6 +195,11 @@ export function LiveVoiceOverlay() {
       window.removeEventListener('minitok:live-voice-toggle', onEvt);
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    void earnSticker('voiceFirstUse');
+  }, [open]);
 
   useEffect(() => {
     if (open) return;

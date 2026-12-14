@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { onActivity } from '../lib/activityBus';
 import type { ActivityItem } from '../lib/activityBus';
+import { earnSticker } from '../lib/stickers';
 
 const VIEW_LABEL: Record<string, string> = {
   chat: 'Chat', agent: 'Agent', editor: 'Editor', terminal: 'Terminal',
@@ -29,9 +30,16 @@ export function CompanionActivity({ view }: { view: string }) {
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const [, setNow] = useState(0);
+  const stickerSent = useRef(false);
 
   useEffect(() => {
-    const off = onActivity(setItems);
+    const off = onActivity((next) => {
+      setItems(next);
+      if (!stickerSent.current && next.length > 0) {
+        stickerSent.current = true;
+        void earnSticker('companionFirstActivity');
+      }
+    });
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => { off(); window.clearInterval(timer); };
   }, []);
