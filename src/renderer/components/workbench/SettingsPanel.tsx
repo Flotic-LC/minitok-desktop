@@ -215,7 +215,7 @@ export function SettingsPanel() {
   const addProvider = async () => {
     const label = newLabel.trim();
     const baseUrl = newBaseUrl.trim();
-    if (!label || !baseUrl || busy) return;
+    if (!label || !baseUrl || busy || !settings) return;
     setBusy(true);
     setAddStatus('');
     try {
