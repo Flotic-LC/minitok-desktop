@@ -21,9 +21,13 @@ import { loadStartupEnvironment } from './startup-env.js';
   }
 
   if (!envFailed) {
-    app.on('second-instance', () => {
+    app.on('second-instance', (_e, argv) => {
       import('./main.js').then((m) => {
         if (typeof m.focusOrCreateWindow === 'function') m.focusOrCreateWindow();
+        const files = (argv || []).filter((a) => typeof a === 'string' && /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
+        if (files.length && typeof (m as unknown as { queuePendingFiles?: (p: string[]) => void }).queuePendingFiles === 'function') {
+          (m as unknown as { queuePendingFiles: (p: string[]) => void }).queuePendingFiles(files);
+        }
       }).catch((e) => console.error('[boot] main load failed on second-instance', e));
     });
 

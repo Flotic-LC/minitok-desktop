@@ -81,6 +81,7 @@ import { registerFeedbackIpc } from './feedback.js';
 import { registerAttentionIpc, attentionRequest } from './attention.js';
 import { registerPromptSuggestionsIpc } from './prompt-suggestions.js';
 import { registerNetworkDiagnosticsIpc } from './network-diagnostics.js';
+import { registerSystemFileOpenIpc, queuePendingFiles } from './system-file-open.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -984,6 +985,7 @@ app.whenReady().then(() => {
   registerAttentionIpc();
   registerPromptSuggestionsIpc();
   registerNetworkDiagnosticsIpc();
+  registerSystemFileOpenIpc();
 
   ipcMain.handle('canvas:save', async (_e, data: unknown) => {
     const fs = await import('node:fs');

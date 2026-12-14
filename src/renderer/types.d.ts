@@ -304,6 +304,11 @@ declare global {
         actionDecide: (decision: 'accept' | 'ignore') => Promise<boolean>;
         onAction: (cb: (action: { action: string; payload: Record<string, string> }) => void) => (() => void) | undefined;
       };
+      systemFileOpen: {
+        get: () => Promise<string[]>;
+        acknowledge: (paths: string[]) => Promise<boolean>;
+        onChanged: (cb: (paths: string[]) => void) => (() => void) | undefined;
+      };
       filePreview: {
         resolvePathKind: (p: string) => Promise<{ kind: string; path: string }>;
         readText: (p: string) => Promise<{ ok: boolean; text?: string; truncated?: boolean; error?: string }>;

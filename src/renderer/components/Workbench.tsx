@@ -121,6 +121,27 @@ export function Workbench() {
   }, []);
 
   useEffect(() => {
+    const off = window.minitok.systemFileOpen?.onChanged?.((paths: string[]) => {
+      for (const p of paths) {
+        try {
+          window.dispatchEvent(new CustomEvent('minitok:open-file', { detail: { path: p } }));
+        } catch { /* ignore */ }
+      }
+      void window.minitok.systemFileOpen.acknowledge(paths);
+    });
+    void window.minitok.systemFileOpen?.get?.().then((paths: string[]) => {
+      if (paths && paths.length) {
+        for (const p of paths) {
+          window.dispatchEvent(new CustomEvent('minitok:open-file', { detail: { path: p } }));
+        }
+        void window.minitok.systemFileOpen.acknowledge(paths);
+      }
+    }).catch(() => { /* ignore */ });
+    return () => { off?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<AppSettings>).detail;
       if (detail) {

@@ -102,6 +102,17 @@ export function EditorPanel() {
   }, []);
 
   useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ path?: string }>).detail;
+      if (detail && detail.path) {
+        window.minitok.fs.openFile(detail.path).catch(() => { /* ignore */ });
+      }
+    };
+    window.addEventListener('minitok:open-file', handler);
+    return () => window.removeEventListener('minitok:open-file', handler);
+  }, []);
+
+  useEffect(() => {
     const unsubscribe = window.minitok.fs.onFileOpened((file) => {
       const kind = docKindOfPath(file.path);
       if (kind) {

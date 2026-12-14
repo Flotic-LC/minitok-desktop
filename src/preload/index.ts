@@ -404,6 +404,15 @@ const api = {
       return () => ipcRenderer.removeListener('deep-link:action-changed', listener);
     },
   },
+  systemFileOpen: {
+    get: () => ipcRenderer.invoke('system-file-open:get') as Promise<string[]>,
+    acknowledge: (paths: string[]) => ipcRenderer.invoke('system-file-open:acknowledge', paths) as Promise<boolean>,
+    onChanged: (cb: (paths: string[]) => void) => {
+      const listener = (_e: unknown, data: { paths: string[] }) => cb(data.paths);
+      ipcRenderer.on('system-file-open:changed', listener);
+      return () => ipcRenderer.removeListener('system-file-open:changed', listener);
+    },
+  },
   filePreview: {
     resolvePathKind: (p: string) =>
       ipcRenderer.invoke('file-preview:resolve-path-kind', p) as Promise<{ kind: string; path: string }>,
