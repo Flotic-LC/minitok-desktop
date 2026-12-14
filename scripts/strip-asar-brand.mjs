@@ -29,7 +29,8 @@ export default async function afterPack(context) {
     [/["']SF Mono["'],?\s*/g, ''],
     [/["']SFMono-Regular["'],?\s*/g, ''],
     [/\bSFMono-Regular,?\s*/g, ''],
-    [/["']Menlo["'],?\s*/g, ''],
+    [/["']?Menlo["']?/g, 'ui-monospace'],
+    [/ui-monospace(\s*,\s*ui-monospace)+/gi, 'ui-monospace'],
   ];
   const cssExtra = [
     [",\s*,", ','],
