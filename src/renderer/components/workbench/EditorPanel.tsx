@@ -3,6 +3,7 @@ import Editor, { DiffEditor, OnMount } from '@monaco-editor/react';
 import { X, Save, FileDiff, RotateCcw, FileText, Layers } from 'lucide-react';
 import { onOpenDiff, openDiff } from '../../lib/diffBus';
 import { docKindOfPath } from '../../lib/docKind';
+import { dispatchFilePreview } from '../FilePreview';
 import { DocViewer } from './DocViewer';
 
 interface OpenFile {
@@ -110,6 +111,10 @@ export function EditorPanel() {
         setActiveDoc(id);
         setActiveDiff(null);
         setSaveError('');
+        return;
+      }
+      if (/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.path)) {
+        dispatchFilePreview(file.path);
         return;
       }
       const targetLine = typeof file.line === 'number' && file.line > 0 ? file.line : undefined;

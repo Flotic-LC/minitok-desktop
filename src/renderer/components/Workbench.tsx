@@ -326,6 +326,7 @@ export function Workbench() {
         onCommand={(cmd) => { void (async () => { const target = VIEW_OF_COMMAND[cmd as UiCommand]; if (target) go(target); else if (cmd === 'quick-open') setQuickOpen(true); else if (cmd === 'toggle-sidebar') setSidebarOpen(v => !v); else if (cmd === 'shortcuts') setShortcutsOpen(true); else if (cmd === 'command-palette') setPaletteOpen(true); })(); }}
       />
       {onboardingOpen && <OnboardingOverlay onDone={finishOnboarding} />}
+      <FilePreview />
       {uiPrefs.companionActivity && <CompanionActivity view={view} />}
       <StickerToast />
       <ApprovalGateDialog />
