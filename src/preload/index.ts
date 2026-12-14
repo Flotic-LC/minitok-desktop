@@ -72,6 +72,21 @@ const api = {
     save: (text: string) => ipcRenderer.invoke('quicknote:save', text) as Promise<boolean>,
     toggle: () => ipcRenderer.invoke('quicknote:toggle') as Promise<boolean>,
     hide: () => ipcRenderer.send('quicknote:hide'),
+    list: () =>
+      ipcRenderer.invoke('quicknote:list') as Promise<{
+        notes: Array<{ id: string; text: string; createdAt: number; updatedAt: number; archived: boolean }>;
+        activeId: string | null;
+      }>,
+    add: () =>
+      ipcRenderer.invoke('quicknote:add') as Promise<{
+        notes: Array<{ id: string; text: string; createdAt: number; updatedAt: number; archived: boolean }>;
+        activeId: string | null;
+      }>,
+    update: (id: string, text: string) => ipcRenderer.invoke('quicknote:update', id, text) as Promise<boolean>,
+    remove: (id: string) => ipcRenderer.invoke('quicknote:delete', id) as Promise<boolean>,
+    setArchived: (id: string, archived: boolean) =>
+      ipcRenderer.invoke('quicknote:set-archived', id, archived) as Promise<boolean>,
+    select: (id: string) => ipcRenderer.invoke('quicknote:select', id) as Promise<boolean>,
   },
   editor: {
     getSession: () => ipcRenderer.invoke('editor:getSession') as Promise<{ files: string[]; active: string | null }>,

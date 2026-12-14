@@ -28,6 +28,7 @@ export interface AppSettings {
   dynamicIsland: boolean;
   companionActivity: boolean;
   onboardingCompleted: boolean;
+  earnedStickers: string[];
 }
 
 const DEFAULTS: AppSettings = {
@@ -44,6 +45,7 @@ const DEFAULTS: AppSettings = {
   dynamicIsland: true,
   companionActivity: false,
   onboardingCompleted: false,
+  earnedStickers: [],
 };
 
 let cache: AppSettings | null = null;
@@ -145,6 +147,9 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   next.dynamicIsland = next.dynamicIsland !== false;
   next.companionActivity = next.companionActivity === true;
   next.onboardingCompleted = next.onboardingCompleted === true;
+  next.earnedStickers = Array.isArray(next.earnedStickers)
+    ? [...new Set(next.earnedStickers.filter((s) => typeof s === 'string'))]
+    : [];
   cache = next;
   try {
     fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });

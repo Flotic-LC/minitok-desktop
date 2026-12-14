@@ -37,6 +37,7 @@ declare global {
           dynamicIsland?: boolean;
           companionActivity?: boolean;
           onboardingCompleted?: boolean;
+          earnedStickers?: string[];
         }) => Promise<AppSettings>;
       };
       keychain: {
@@ -57,6 +58,12 @@ declare global {
         save: (text: string) => Promise<boolean>;
         toggle: () => Promise<boolean>;
         hide: () => void;
+        list: () => Promise<QuickNoteListResult>;
+        add: () => Promise<QuickNoteListResult>;
+        update: (id: string, text: string) => Promise<boolean>;
+        remove: (id: string) => Promise<boolean>;
+        setArchived: (id: string, archived: boolean) => Promise<boolean>;
+        select: (id: string) => Promise<boolean>;
       };
       editor: {
         getSession: () => Promise<EditorSession>;
@@ -308,6 +315,7 @@ declare global {
     dynamicIsland: boolean;
     companionActivity: boolean;
     onboardingCompleted: boolean;
+    earnedStickers: string[];
   }
 
   interface SttResult {
@@ -695,5 +703,18 @@ declare global {
     path: string;
     type: 'file' | 'directory';
     children?: FileNode[];
+  }
+
+  interface QuickNoteItem {
+    id: string;
+    text: string;
+    createdAt: number;
+    updatedAt: number;
+    archived: boolean;
+  }
+
+  interface QuickNoteListResult {
+    notes: QuickNoteItem[];
+    activeId: string | null;
   }
 }
