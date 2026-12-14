@@ -22,6 +22,7 @@ import { DynamicIsland } from './DynamicIsland';
 import { DesktopPet } from './DesktopPet';
 import { OnboardingOverlay } from './OnboardingOverlay';
 import { CompanionActivity } from './CompanionActivity';
+import { LiveVoiceOverlay } from './LiveVoiceOverlay';
 import { ApprovalGateDialog } from './ApprovalGateDialog';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
 import { emitStatus } from '../lib/statusBus';
@@ -177,6 +178,7 @@ export function Workbench() {
         <DynamicIsland />
       )}
       {uiPrefs.desktopPet && <DesktopPet />}
+      <LiveVoiceOverlay />
       <div className="workbench-activity-bar">
         {btn('chat', <MessageSquare size={20} />, 'AI Chat')}
         {btn('search', <Search size={20} />, 'Search (Ctrl+Shift+F)')}

@@ -17,6 +17,7 @@ const SHORTCUT_GROUPS: Array<{
       { keys: ['Ctrl', ','], label: 'Settings' },
       { keys: ['Ctrl', 'B'], label: 'Toggle Sidebar' },
       { keys: ['Ctrl', '/'], label: 'Keyboard Shortcuts' },
+      { keys: ['Ctrl', 'Alt', 'V'], label: 'Live Voice' },
     ],
   },
   {

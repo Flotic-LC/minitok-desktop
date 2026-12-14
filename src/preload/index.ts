@@ -301,6 +301,13 @@ const api = {
       return () => ipcRenderer.removeListener('dynamic-island:update', listener);
     },
   },
+  liveVoice: {
+    onToggle: (cb: () => void) => {
+      const listener = () => cb();
+      ipcRenderer.on('live-voice:toggle', listener);
+      return () => ipcRenderer.removeListener('live-voice:toggle', listener);
+    },
+  },
   pluginView: {
     open: (pluginDir: string) => ipcRenderer.invoke('plugin-view:open', { pluginDir }) as Promise<string>,
     close: (id: string) => ipcRenderer.invoke('plugin-view:close', id) as Promise<boolean>,

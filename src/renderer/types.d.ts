@@ -241,6 +241,9 @@ declare global {
       dynamicIsland: {
         onUpdate: (cb: (state: { type: string; label: string; progress?: number; detail?: string }) => void) => (() => void) | undefined;
       };
+      liveVoice: {
+        onToggle: (cb: () => void) => (() => void) | undefined;
+      };
       pluginView: {
         open: (pluginDir: string) => Promise<string>;
         close: (id: string) => Promise<boolean>;

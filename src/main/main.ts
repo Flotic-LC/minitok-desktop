@@ -72,6 +72,7 @@ import { DiscussionStore, registerDiscussionsIpc } from './discussions.js';
 import { ArchiveStore, createArchive, deleteArchive, registerArchivesIpc, restoreArchive } from './archives.js';
 import { MobileServer, registerMobileIpc } from './mobile.js';
 import { registerQuickNote } from './quick-note.js';
+import { registerLiveVoice } from './live-voice.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
@@ -939,6 +940,7 @@ app.whenReady().then(() => {
   registerSkillsIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
   registerMemoryIpc();
   registerQuickNote();
+  registerLiveVoice(() => mainWindow);
   if (mainWindow) registerPluginHostIpc(mainWindow);
   if (mainWindow) registerInAppBrowserIpc(mainWindow);
   registerGitIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
