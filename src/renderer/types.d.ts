@@ -115,6 +115,7 @@ declare global {
         send: (req: ChatRequest) => Promise<{ messageId: string }>;
         stop: () => Promise<void>;
         listModels: () => Promise<ModelInfo[]>;
+        fetchModels: (req: { baseUrl: string; apiKey?: string; mode?: string }) => Promise<string[]>;
         onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => () => void;
         onError: (cb: (err: { messageId: string; error: string }) => void) => () => void;
       };

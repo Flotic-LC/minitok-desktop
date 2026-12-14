@@ -72,6 +72,66 @@ export function SettingsPanel() {
   const [newKey, setNewKey] = useState('');
   const [newMode, setNewMode] = useState<'byo' | 'local'>('byo');
   const [addStatus, setAddStatus] = useState('');
+  const [fetchingModels, setFetchingModels] = useState(false);
+  const [fetchedModels, setFetchedModels] = useState<string[]>([]);
+  const [selectedModels, setSelectedModels] = useState<string[]>([]);
+  const [fetchStatus, setFetchStatus] = useState('');
+
+  const fetchNewModels = async () => {
+    const baseUrl = newBaseUrl.trim();
+    if (!baseUrl || fetchingModels) return;
+    setFetchingModels(true);
+    setFetchStatus('');
+    try {
+      const names = await window.minitok.chat.fetchModels({
+        baseUrl,
+        apiKey: newKey.trim() || undefined,
+        mode: newMode,
+      });
+      setFetchedModels(names);
+      setSelectedModels(names);
+      setFetchStatus(`${names.length} model(s) found — select to add.`);
+    } catch (err) {
+      setFetchedModels([]);
+      setSelectedModels([]);
+      setFetchStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setFetchingModels(false);
+    }
+  };
+
+  const refreshActiveModels = async () => {
+    if (!settings || !activeProvider || fetchingModels) return;
+    setFetchingModels(true);
+    setFetchStatus('');
+    try {
+      const key = await window.minitok.keychain.retrieve(activeProvider.id);
+      const names = await window.minitok.chat.fetchModels({
+        baseUrl: activeProvider.baseUrl,
+        apiKey: key ?? undefined,
+        mode: activeProvider.mode,
+      });
+      const updated = {
+        ...settings,
+        inference: {
+          ...settings.inference,
+          providers: {
+            ...settings.inference.providers,
+            [activeProvider.id]: { ...activeProvider, models: names },
+          },
+        },
+      };
+      const saved = await window.minitok.settings.set({ inference: updated.inference });
+      setSettings(saved);
+      window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+      setModels(names.map((n) => ({ name: n, size: 0, modified_at: '' })));
+      setFetchStatus(`${names.length} model(s) added.`);
+    } catch (err) {
+      setFetchStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setFetchingModels(false);
+    }
+  };
 
   const addProvider = async () => {
     const label = newLabel.trim();
@@ -86,7 +146,8 @@ export function SettingsPanel() {
         label,
         mode: newMode,
         baseUrl,
-        defaultModel: newModel.trim(),
+        defaultModel: newModel.trim() || selectedModels[0] || '',
+        models: selectedModels.length > 0 ? selectedModels : undefined,
       };
       const saved = await window.minitok.settings.set({
         inference: {
@@ -103,6 +164,9 @@ export function SettingsPanel() {
       setNewBaseUrl('');
       setNewModel('');
       setNewKey('');
+      setFetchedModels([]);
+      setSelectedModels([]);
+      setFetchStatus('');
       setAddStatus('Provider added.');
       void window.minitok.chat.listModels().then(setModels);
     } catch (err) {
@@ -310,11 +374,51 @@ export function SettingsPanel() {
               ]}
             />
             <label className="settings-label">Base URL</label>
-            <input
-              value={newBaseUrl}
-              onChange={(e) => setNewBaseUrl(e.target.value)}
-              placeholder="https://api.openai.com/v1 or http://127.0.0.1:11434"
-            />
+            <div className="settings-row">
+              <input
+                value={newBaseUrl}
+                onChange={(e) => setNewBaseUrl(e.target.value)}
+                placeholder="https://api.openai.com/v1 or http://127.0.0.1:11434"
+              />
+              <button
+                onClick={() => void fetchNewModels()}
+                disabled={!newBaseUrl.trim() || fetchingModels}
+                title="Fetch model list from this endpoint"
+              >
+                <Cpu size={12} /> {fetchingModels ? 'Loading…' : 'Models'}
+              </button>
+            </div>
+            {fetchedModels.length > 0 && (
+              <div className="settings-model-list" role="group" aria-label="Fetched models">
+                <div className="settings-model-actions">
+                  <button
+                    onClick={() => setSelectedModels(fetchedModels)}
+                    disabled={selectedModels.length === fetchedModels.length}
+                  >
+                    Select all
+                  </button>
+                  <button onClick={() => setSelectedModels([])} disabled={selectedModels.length === 0}>
+                    Clear
+                  </button>
+                  <span className="settings-hint">{selectedModels.length} / {fetchedModels.length} selected</span>
+                </div>
+                {fetchedModels.map((name) => (
+                  <label key={name} className="settings-model-item">
+                    <input
+                      type="checkbox"
+                      checked={selectedModels.includes(name)}
+                      onChange={(e) =>
+                        setSelectedModels((prev) =>
+                          e.target.checked ? [...prev, name] : prev.filter((m) => m !== name),
+                        )
+                      }
+                    />
+                    <span>{name}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {fetchStatus && <div className="settings-hint" role="status" aria-live="polite">{fetchStatus}</div>}
             <label className="settings-label">Default model</label>
             <input
               value={newModel}

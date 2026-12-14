@@ -2,7 +2,7 @@ import { ipcMain, BrowserWindow } from 'electron';
 import type { ChatRequest, ModelInfo } from '../shared/types.js';
 import { getActiveProvider } from './settings.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
-import { streamChatCompletions } from './inference/provider.js';
+import { streamChatCompletions, normalizeBaseUrl } from './inference/provider.js';
 
 let abortController: AbortController | null = null;
 
@@ -12,11 +12,41 @@ function getMainWindow(): BrowserWindow | null {
 }
 
 export function registerChatIpc(): void {
+  ipcMain.handle('chat:fetch-models', async (
+    _e,
+    req: { baseUrl: string; apiKey?: string; mode?: string },
+  ): Promise<string[]> => {
+    const baseUrl = typeof req?.baseUrl === 'string' ? req.baseUrl.trim() : '';
+    if (!baseUrl) throw new Error('Base URL required');
+    const headers: Record<string, string> = {};
+    if (req.apiKey) headers.Authorization = `Bearer ${req.apiKey}`;
+    let url: string;
+    if (req.mode === 'local') {
+      url = `${baseUrl.replace(/\/+$/, '')}/api/tags`;
+    } else {
+      url = `${normalizeBaseUrl(baseUrl)}/models`;
+    }
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`Models request failed (${res.status})`);
+    const data = await res.json() as {
+      data?: Array<{ id?: string }>;
+      models?: Array<{ name?: string }>;
+    };
+    const names = req.mode === 'local'
+      ? (data.models ?? []).map((m) => String(m.name ?? ''))
+      : (data.data ?? []).map((m) => String(m.id ?? ''));
+    const unique = [...new Set(names.filter(Boolean))];
+    if (unique.length === 0) throw new Error('No models returned by endpoint');
+    return unique;
+  });
   ipcMain.handle('chat:list-models', async (): Promise<ModelInfo[]> => {
     const provider = getActiveProvider();
     if (!provider) return [];
     if (provider.mode !== 'local') {
-      // OpenAI-compatible: expose the configured default model so the UI can send.
+      // OpenAI-compatible: expose stored model list, falling back to the configured default.
+      if (provider.models && provider.models.length > 0) {
+        return provider.models.map((name) => ({ name, size: 0, modified_at: '' }));
+      }
       return provider.defaultModel
         ? [{ name: provider.defaultModel, size: 0, modified_at: '' }]
         : [];

@@ -185,6 +185,8 @@ const api = {
     stop: () => ipcRenderer.invoke('chat:stop') as Promise<void>,
     listModels: () =>
       ipcRenderer.invoke('chat:list-models') as Promise<Array<{ name: string; size: number; modified_at: string }>>,
+    fetchModels: (req: { baseUrl: string; apiKey?: string; mode?: string }) =>
+      ipcRenderer.invoke('chat:fetch-models', req) as Promise<string[]>,
     onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => {
       const listener = (_e: unknown, chunk: { messageId: string; delta: string; done: boolean }) => cb(chunk);
       ipcRenderer.on('chat:chunk', listener);
