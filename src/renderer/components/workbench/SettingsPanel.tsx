@@ -514,6 +514,34 @@ export function SettingsPanel() {
       </section>
 
       <section className="settings-section">
+        <div className="settings-heading">Diagnostics & Feedback</div>
+        <div className="settings-row">
+          <button
+            onClick={async () => {
+              const r = await window.minitok.feedback.captureScreenshot();
+              setStatus(r.ok ? `스크린샷 저장됨: ${r.path}` : `스크린샷 실패: ${r.error}`);
+            }}
+          >
+            스크린샷 캡처
+          </button>
+          <button
+            onClick={async () => {
+              const r = await window.minitok.feedback.exportDiagnosticPackage();
+              if (r.ok && r.path) {
+                await window.minitok.feedback.revealDiagnosticPackage(r.path);
+                setStatus(`진단 패키지: ${r.path}`);
+              } else {
+                setStatus(`진단 패키지 실패: ${r.error}`);
+              }
+            }}
+          >
+            진단 패키지 내보내기
+          </button>
+        </div>
+        {status && <div className="settings-hint">{status}</div>}
+      </section>
+
+      <section className="settings-section">
         <div className="settings-heading">Workspace</div>
         <div className="settings-row">
           <input
