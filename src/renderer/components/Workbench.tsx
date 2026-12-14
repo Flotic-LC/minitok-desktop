@@ -83,6 +83,7 @@ export function Workbench() {
   const [searchFocusToken, setSearchFocusToken] = useState(0);
   const [uiPrefs, setUiPrefs] = useState({ desktopPet: false, dynamicIsland: true, companionActivity: false });
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<{ version?: string } | null>(null);
 
   useEffect(() => {
     void window.minitok.settings.get()
@@ -95,6 +96,14 @@ export function Workbench() {
         if (s.onboardingCompleted !== true) setOnboardingOpen(true);
       })
       .catch(() => { /* keep defaults */ });
+    const off = window.minitok.updater?.onUpdateAvailable?.((info: unknown) => {
+      const v = (info as { version?: string })?.version;
+      if (v) setUpdateInfo({ version: v });
+    });
+    return () => { off?.(); };
+  }, []);
+
+  useEffect(() => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<AppSettings>).detail;
       if (detail) {
@@ -207,6 +216,12 @@ export function Workbench() {
 
   return (
     <div className="workbench">
+      {updateInfo && (
+        <div className="update-banner" role="status">
+          <span>Update available — v{updateInfo.version}</span>
+          <button type="button" onClick={() => setUpdateInfo(null)} aria-label="Dismiss update notice">✕</button>
+        </div>
+      )}
       {uiPrefs.dynamicIsland && (
         <DynamicIsland />
       )}
