@@ -986,6 +986,8 @@ app.whenReady().then(() => {
   registerPromptSuggestionsIpc();
   registerNetworkDiagnosticsIpc();
   registerSystemFileOpenIpc();
+  const openedArgvFiles = process.argv.filter((a) => /\.(png|jpe?g|gif|webp|bmp|svg|txt|md|json|csv|pdf)$/i.test(a));
+  if (openedArgvFiles.length) queuePendingFiles(openedArgvFiles);
 
   ipcMain.handle('canvas:save', async (_e, data: unknown) => {
     const fs = await import('node:fs');
