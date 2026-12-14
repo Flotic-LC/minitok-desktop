@@ -207,11 +207,18 @@ export function ChatPanel() {
     setInput('');
     setPickedSkill(null);
     setStreaming(true);
+    const sentAttachments = attachments;
+    setAttachments([]);
 
     try {
       const { messageId } = await window.minitok.chat.send({
         model,
-        messages: history.filter(m => m.content !== '').map(({ role, content }) => ({ role, content })),
+        messages: history.filter(m => m.content !== '').map(({ role, content }) => ({
+          role,
+          content: sentAttachments.length > 0 && role === 'user' && content === displayText
+            ? `${content}\n\n${sentAttachments.map((a) => `[첨부: ${a.name}]`).join('\n')}`
+            : content,
+        })),
         system,
       });
       void earnSticker('chatFirstSend');
@@ -226,7 +233,7 @@ export function ChatPanel() {
       ));
       setStreaming(false);
     }
-  }, [input, streaming, model, messages, pickedSkill, skills]);
+  }, [input, streaming, model, messages, pickedSkill, skills, attachments]);
 
   const sendAgent = useCallback(async (override?: string) => {
     const base = override ?? input;
@@ -578,6 +585,23 @@ export function ChatPanel() {
             ))}
           </div>
         )}
+      {attachments.length > 0 && (
+        <div className="chat-attachment-strip">
+          {attachments.map((a, i) => (
+            <div key={`${a.path}-${i}`} className="chat-attachment-thumb">
+              <img src={a.dataUrl} alt={a.name} />
+              <button
+                type="button"
+                className="chat-attachment-remove"
+                onClick={() => setAttachments(prev => prev.filter((_, j) => j !== i))}
+                aria-label={`Remove ${a.name}`}
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="chat-input-area">
         <button
           className="chat-attach-btn"

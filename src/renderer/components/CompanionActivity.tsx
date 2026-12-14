@@ -29,8 +29,15 @@ const relTime = (at: number) => {
 export function CompanionActivity({ view }: { view: string }) {
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [collapsed, setCollapsed] = useState(false);
+  const [width, setWidth] = useState(320);
   const [, setNow] = useState(0);
   const stickerSent = useRef(false);
+
+  useEffect(() => {
+    void window.minitok.settings.get?.().then((s: AppSettings | null) => {
+      if (s && typeof s.companionActivityWidth === 'number') setWidth(s.companionActivityWidth);
+    }).catch(() => { /* ignore */ });
+  }, []);
 
   useEffect(() => {
     const off = onActivity((next) => {
@@ -53,6 +60,7 @@ export function CompanionActivity({ view }: { view: string }) {
   return (
     <div
       className={`companion-activity${collapsed ? ' collapsed' : ''}${attention ? ' attention' : ''}`}
+      style={{ width: `${width}px` }}
       role="status"
       aria-live="polite"
       aria-label={`${label} 활동`}
