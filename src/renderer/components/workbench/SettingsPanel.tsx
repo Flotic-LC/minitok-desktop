@@ -537,8 +537,24 @@ export function SettingsPanel() {
           >
             진단 패키지 내보내기
           </button>
+          <button
+            onClick={async () => {
+              setStatus('네트워크 진단 중…');
+              try {
+                const r = await window.minitok.networkDiagnostics.run();
+                const lines = r.results.map((x) =>
+                  `${x.ok ? '✓' : '✗'} ${x.name} — ${x.ok ? `${x.status} · ${x.ms}ms` : (x.error ?? 'failed')}`,
+                );
+                setStatus(`네트워크 진단:\n${lines.join('\n')}`);
+              } catch (err) {
+                setStatus(`네트워크 진단 실패: ${err instanceof Error ? err.message : String(err)}`);
+              }
+            }}
+          >
+            네트워크 진단 실행
+          </button>
         </div>
-        {status && <div className="settings-hint">{status}</div>}
+        {status && <div className="settings-hint" style={{ whiteSpace: 'pre-wrap' }}>{status}</div>}
       </section>
 
       <section className="settings-section">

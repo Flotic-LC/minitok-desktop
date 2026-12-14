@@ -80,6 +80,7 @@ import { registerChatAttachmentIpc } from './chat-attachment.js';
 import { registerFeedbackIpc } from './feedback.js';
 import { registerAttentionIpc, attentionRequest } from './attention.js';
 import { registerPromptSuggestionsIpc } from './prompt-suggestions.js';
+import { registerNetworkDiagnosticsIpc } from './network-diagnostics.js';
 import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
