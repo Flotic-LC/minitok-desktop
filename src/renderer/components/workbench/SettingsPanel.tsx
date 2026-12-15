@@ -669,27 +669,52 @@ export function SettingsPanel() {
               </div>
             )}
             <label className="settings-label">Default model</label>
-            <input
-              list="minitok-model-names"
+            <Select
+              className="search-scope"
               value={editingProvider.defaultModel}
-              onChange={(e) => {
+              onChange={(v) => {
                 const updated = {
                   ...settings,
                   inference: {
                     ...settings.inference,
                     providers: {
                       ...settings.inference.providers,
-                      [editingProvider.id]: { ...editingProvider, defaultModel: e.target.value },
+                      [editingProvider.id]: { ...editingProvider, defaultModel: v },
                     },
                   },
                 };
                 setSettings(updated);
+                void window.minitok.settings
+                  .set({ inference: updated.inference })
+                  .then((saved) => {
+                    setSettings(saved);
+                    window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+                    if (saved.inference.activeProviderId === editingProvider.id) {
+                      void window.minitok.chat.listModels().then(setModels);
+                    }
+                    setStatus('Saved.');
+                  })
+                  .catch((err) => setError(err instanceof Error ? err.message : String(err)));
               }}
+              aria-label="Default model"
               placeholder="(first available model)"
+              options={(() => {
+                const names = [
+                  ...(editingProvider.models ?? []),
+                  ...(editingProvider.id === settings.inference.activeProviderId
+                    ? models.map((m) => m.name)
+                    : []),
+                ];
+                if (editingProvider.defaultModel && !names.includes(editingProvider.defaultModel)) {
+                  names.unshift(editingProvider.defaultModel);
+                }
+                const unique = [...new Set(names.filter(Boolean))];
+                return [
+                  { value: '', label: '(first available model)' },
+                  ...unique.map((n) => ({ value: n, label: n })),
+                ];
+              })()}
             />
-            <datalist id="minitok-model-names">
-              {models.map((m) => <option key={m.name} value={m.name} />)}
-            </datalist>
             <div className="settings-hint" role="status" aria-live="polite">
               {status && status}
               {error && <span style={{ color: 'var(--tint-red)' }} role="alert"> · {error}</span>}

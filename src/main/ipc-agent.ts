@@ -691,7 +691,7 @@ async function streamAgentChat(
   const idToIndex = new Map<string, number>();
 
   for await (const chunk of streamChatCompletions(provider, {
-    model: model || provider.defaultModel,
+    model: provider.defaultModel || model,
     messages,
     tools: TOOL_DEFS,
     stream: true,

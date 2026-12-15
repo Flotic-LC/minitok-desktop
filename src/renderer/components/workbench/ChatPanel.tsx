@@ -93,16 +93,43 @@ export function ChatPanel() {
 
   useEffect(() => { void refreshSkills(); }, [refreshSkills]);
 
-  useEffect(() => {
-    void Promise.all([window.minitok.chat.listModels(), window.minitok.settings.get()]).then(([ms, st]) => {
+  const syncProviderModel = useCallback(async () => {
+    try {
+      const [ms, st] = await Promise.all([
+        window.minitok.chat.listModels(),
+        window.minitok.settings.get(),
+      ]);
       setModels(ms);
-      if (ms.length > 0 && !model) {
-        const preferred = st.defaultModel && ms.some(m => m.name === st.defaultModel)
-          ? st.defaultModel
-          : ms[0].name;
-        setModel(preferred);
+      if (ms.length === 0) {
+        setModel('');
+        return;
       }
-    });
+      const active = st.inference?.providers?.[st.inference.activeProviderId];
+      const preferred =
+        active?.defaultModel && ms.some(m => m.name === active.defaultModel)
+          ? active.defaultModel
+          : st.defaultModel && ms.some(m => m.name === st.defaultModel)
+            ? st.defaultModel
+            : ms[0].name;
+      setModel(prev => {
+        // Keep an explicit user choice only while it still exists on the active provider.
+        if (prev && ms.some(m => m.name === prev)) {
+          if (active?.defaultModel && prev === active.defaultModel) return prev;
+          if (!active?.defaultModel) return prev;
+          // Active provider default changed → follow settings.
+          if (prev !== preferred && active.defaultModel) return preferred;
+          return prev;
+        }
+        return preferred;
+      });
+    } catch { /* ignore refresh failures */ }
+  }, []);
+
+  useEffect(() => {
+    void syncProviderModel();
+
+    const onSettingsChanged = () => { void syncProviderModel(); };
+    window.addEventListener('minitok:settings-changed', onSettingsChanged);
 
     const offChunk = window.minitok.chat.onChunk(({ messageId, delta, done }) => {
       setMessages(prev => prev.map(m =>
@@ -171,7 +198,12 @@ export function ChatPanel() {
       }
     });
 
-    return () => { offChunk(); offError(); offAgent(); };
+    return () => {
+      window.removeEventListener('minitok:settings-changed', onSettingsChanged);
+      offChunk();
+      offError();
+      offAgent();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
