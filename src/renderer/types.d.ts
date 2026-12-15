@@ -236,15 +236,6 @@ declare global {
         add: (name: string) => Promise<{ ok: boolean; error?: string }>;
         remove: (path: string) => Promise<{ ok: boolean; error?: string }>;
       };
-      team: {
-        list: () => Promise<TeamSession>;
-        run: (req: TeamRunRequest) => Promise<TeamSession>;
-        status: (id: string) => Promise<TeamSession>;
-        stop: (id: string) => Promise<{ ok: boolean; error?: string }>;
-      };
-      review: {
-        run: (options?: { scope?: string }) => Promise<ReviewResult>;
-      };
       discussions: {
         list: () => Promise<DiscussionThread[]>;
         get: (id: string) => Promise<DiscussionThreadDetail>;
@@ -673,41 +664,6 @@ declare global {
     token: string;
     urls: string[];
     startedAt: number | null;
-  }
-
-  interface TeamMember {
-    name: string;
-    role: string;
-    model: string;
-  }
-
-  interface TeamSession {
-    id: string;
-    goal: string;
-    members: TeamMember[];
-    status: 'running' | 'stopped' | 'done';
-    startedAt: number;
-    finishedAt?: number;
-    messages: Array<{ from: string; text: string; at: number }>;
-  }
-
-  interface TeamRunRequest {
-    goal: string;
-    members: TeamMember[];
-    rounds?: number;
-  }
-
-  interface ReviewIssue {
-    severity: 'low' | 'medium' | 'high';
-    file: string;
-    line?: number;
-    message: string;
-  }
-
-  interface ReviewResult {
-    summary: string;
-    issues: ReviewIssue[];
-    suggestions: string[];
   }
 
   interface DiscussionMessage {

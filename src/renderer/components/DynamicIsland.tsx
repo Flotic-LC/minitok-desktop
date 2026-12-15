@@ -23,9 +23,13 @@ export function DynamicIsland() {
   const [autoHideMs, setAutoHideMs] = useState(2000);
 
   useEffect(() => {
-    void window.minitok.settings.get?.().then((s: AppSettings | null) => {
+    const apply = (s: AppSettings | null) => {
       if (s && typeof s.dynamicIslandAutoHideMs === 'number') setAutoHideMs(s.dynamicIslandAutoHideMs);
-    }).catch(() => { /* ignore */ });
+    };
+    void window.minitok.settings.get?.().then(apply).catch(() => { /* ignore */ });
+    const onChanged = (e: Event) => apply((e as CustomEvent<AppSettings>).detail ?? null);
+    window.addEventListener('minitok:settings-changed', onChanged);
+    return () => window.removeEventListener('minitok:settings-changed', onChanged);
   }, []);
 
   useEffect(() => {

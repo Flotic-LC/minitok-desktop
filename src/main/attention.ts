@@ -89,7 +89,6 @@ export function registerAttentionIpc(): void {
   });
 
   ipcMain.handle('local-inbox:list', () => readInbox());
-  ipcMain.handle('local-inbox:history', () => readInbox());
   ipcMain.handle('local-inbox:mark-read', (_e, id: string) => {
     const items = readInbox();
     const t = items.find((i) => i.id === id);
