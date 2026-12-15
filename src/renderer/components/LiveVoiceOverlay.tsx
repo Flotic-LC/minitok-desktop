@@ -69,9 +69,13 @@ export function LiveVoiceOverlay() {
       const models = await window.minitok.chat.listModels();
       if (models.length === 0) throw new Error('AI provider가 설정되지 않았습니다');
       const st = await window.minitok.settings.get();
-      const model = st.defaultModel && models.some((m) => m.name === st.defaultModel)
-        ? st.defaultModel
-        : models[0].name;
+      const active = st.inference?.providers?.[st.inference.activeProviderId];
+      const model =
+        active?.defaultModel && models.some((m) => m.name === active.defaultModel)
+          ? active.defaultModel
+          : st.defaultModel && models.some((m) => m.name === st.defaultModel)
+            ? st.defaultModel
+            : models[0].name;
 
       let myId: string | null = null;
       const early = new Map<string, { text: string; done: boolean }>();

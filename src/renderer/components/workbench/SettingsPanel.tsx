@@ -291,9 +291,11 @@ export function SettingsPanel() {
     setError('');
     setStatus('');
     try {
+      const activeId = settings.inference.activeProviderId;
+      const activeProv = activeId ? settings.inference.providers?.[activeId] : null;
       const saved = await window.minitok.settings.set({
         ollamaUrl: settings.ollamaUrl,
-        defaultModel: settings.defaultModel,
+        defaultModel: activeProv?.defaultModel || settings.defaultModel,
         inference: settings.inference,
         sttUrl: settings.sttUrl,
         sttModel: settings.sttModel,
@@ -610,7 +612,33 @@ export function SettingsPanel() {
             )}
             {fetchStatus && <div className="settings-hint" role="status" aria-live="polite">{fetchStatus}</div>}
             <label className="settings-label">Default model</label>
-            <input value={newModel} onChange={(e) => setNewModel(e.target.value)} placeholder="e.g. qwen-4-max-thinking" />
+            {(() => {
+              const names = [...new Set([...selectedModels, ...fetchedModels].filter(Boolean))];
+              if (names.length === 0) {
+                return (
+                  <input
+                    value={newModel}
+                    onChange={(e) => setNewModel(e.target.value)}
+                    placeholder="e.g. qwen-4-max-thinking"
+                    aria-label="Default model"
+                  />
+                );
+              }
+              if (newModel && !names.includes(newModel)) names.unshift(newModel);
+              return (
+                <Select
+                  className="search-scope"
+                  value={newModel}
+                  onChange={setNewModel}
+                  aria-label="Default model"
+                  placeholder="(first available model)"
+                  options={[
+                    { value: '', label: '(first available model)' },
+                    ...names.map((n) => ({ value: n, label: n })),
+                  ]}
+                />
+              );
+            })()}
             <label className="settings-label">
               <Key size={12} style={{ display: 'inline', marginRight: 4 }} />
               API Key ({newMode === 'local' ? 'optional for local' : 'required'})
