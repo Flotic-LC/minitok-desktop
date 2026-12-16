@@ -128,7 +128,11 @@ export function TerminalPanel() {
             onClick={() => setActiveSession(session.id)}
           >
             <span>{session.name}</span>
-            <button onClick={(e) => { e.stopPropagation(); void closeSession(session.id); }}>
+            <button
+              title="Close Terminal"
+              aria-label="Close Terminal"
+              onClick={(e) => { e.stopPropagation(); void closeSession(session.id); }}
+            >
               <X size={12} />
             </button>
           </div>

@@ -330,6 +330,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
   font-size: 13px;
   line-height: 1.5;
+  text-align: center;
 }
 
 .terminal-content {
@@ -4363,7 +4364,8 @@ input:focus, textarea:focus, select:focus {
   font-family: var(--font-ui); font-size: 15px;
   background: transparent; border: none; outline: none;
   color: var(--text-1);
-  height: auto;
+  height: var(--ctl-h);
+  padding: 0 10px;
 }
 .cmd-input::placeholder { color: var(--text-3); }
 .cmd-close {
