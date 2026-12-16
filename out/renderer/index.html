@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- localhost 子域只用于受控预览，原生门禁在文档加载前拒绝未登记给当前窗口的精确入口；其他来源策略保持不变。 -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; frame-src http://127.0.0.1:* http://*.localhost:* https://test.minitok.ai https://minitok.sh https://*.minitok.sh https://minitok.com https://*.minitok.com https://minitok.com.cn https://*.minitok.com.cn https://*.imm.aliyuncs.com https://ali-skill.alibaba-inc.com https://aiknowledge.alibaba-inc.com;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 不声明文档标题：HTML 一旦带标题，Electron 就会忽略各窗口的 title，让所有产品和独立窗口共用同一个名字。 -->
+    <style>
+      :root {
+        --minitok-boot-bg: var(--q5eeff6, Canvas);
+        --minitok-boot-logo-base: color-mix(in srgb, var(--qd6963b, GrayText) 72%, transparent);
+        --minitok-boot-logo-sweep-core: color-mix(in srgb, var(--q10a6c9, GrayText) 54%, transparent);
+        --minitok-boot-logo-sweep-mid: color-mix(in srgb, var(--qd6963b, GrayText) 38%, transparent);
+        --minitok-boot-logo-sweep-edge: color-mix(in srgb, var(--qd6963b, GrayText) 18%, transparent);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+        }
+      }
+
+      html,
+      body,
+      #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        background: var(--minitok-boot-bg);
+      }
+
+      /* 72px 标志的轮廓中心在 (34.5, 34.5)。两段加载画面共用布局补偿，
+         让可见轮廓向右下移动 1.5px，避免切换时跳动。 */
+      #minitok-boot-splash,
+      [data-minitok-auth-restoring] {
+        box-sizing: border-box;
+        padding: 3px 0 0 3px;
+      }
+
+      #minitok-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--minitok-boot-bg);
+        -webkit-app-region: drag;
+      }
+
+      #minitok-boot-splash[data-hidden="true"] {
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+      }
+
+      .minitok-boot-logo {
+        --minitok-boot-logo-size: 72px;
+        --minitok-boot-logo-mask: url("./assets/minitok-loading-line-Bq9ip4M2.svg");
+        position: relative;
+        display: inline-block;
+        width: var(--minitok-boot-logo-size);
+        height: var(--minitok-boot-logo-size);
+        color: var(--minitok-boot-logo-base);
+        opacity: 0.6;
+        line-height: 1;
+      }
+
+      .minitok-boot-logo__base,
+      .minitok-boot-logo__bottom-blur,
+      .minitok-boot-logo__sweep {
+        position: absolute;
+        inset: 0;
+        width: var(--minitok-boot-logo-size);
+        height: var(--minitok-boot-logo-size);
+        pointer-events: none;
+      }
+
+      .minitok-boot-logo__base,
+      .minitok-boot-logo__bottom-blur {
+        mask-image: var(--minitok-boot-logo-mask);
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        -webkit-mask-image: var(--minitok-boot-logo-mask);
+        -webkit-mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        background: currentColor;
+      }
+
+      .minitok-boot-logo__base {
+        filter: blur(0.18px);
+        animation: minitok-boot-logo-breath 2.15s linear infinite;
+      }
+
+      .minitok-boot-logo__bottom-blur {
+        filter: blur(24px);
+        opacity: 0.58;
+        mask-image: var(--minitok-boot-logo-mask), linear-gradient(to bottom, transparent 70%, black 100%);
+        mask-size: contain, 100% 100%;
+        mask-repeat: no-repeat, no-repeat;
+        mask-position: center, center;
+        mask-composite: intersect;
+        -webkit-mask-image: var(--minitok-boot-logo-mask), linear-gradient(to bottom, transparent 70%, black 100%);
+        -webkit-mask-size: contain, 100% 100%;
+        -webkit-mask-repeat: no-repeat, no-repeat;
+        -webkit-mask-position: center, center;
+        -webkit-mask-composite: source-in;
+      }
+
+      .minitok-boot-logo__sweep {
+        overflow: hidden;
+        filter: blur(0.18px);
+        mask-image: var(--minitok-boot-logo-mask);
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        -webkit-mask-image: var(--minitok-boot-logo-mask);
+        -webkit-mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mix-blend-mode: multiply;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .minitok-boot-logo__sweep {
+          mix-blend-mode: screen;
+        }
+      }
+
+      .minitok-boot-logo__sweep span {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 122% 96% at 50% 50%,
+            transparent 0%,
+            var(--minitok-boot-logo-sweep-edge) 18%,
+            var(--minitok-boot-logo-sweep-mid) 38%,
+            var(--minitok-boot-logo-sweep-core) 52%,
+            var(--minitok-boot-logo-sweep-mid) 66%,
+            transparent 86%
+          );
+        filter: blur(10px);
+        transform: translateY(-120%) rotate(-24deg) scale(1.18);
+        transform-origin: center;
+        animation: minitok-boot-logo-sweep 2.15s cubic-bezier(0.28, 0, 0.62, 1) infinite;
+        will-change: transform;
+      }
+
+      @keyframes minitok-boot-logo-sweep {
+        0% { transform: translateY(-120%) rotate(-24deg) scale(1.18); }
+        72% { transform: translateY(120%) rotate(-24deg) scale(1.18); }
+        100% { transform: translateY(120%) rotate(-24deg) scale(1.18); }
+      }
+
+      @keyframes minitok-boot-logo-breath {
+        0%, 100% { opacity: 1; }
+        62% { opacity: 0.86; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .minitok-boot-logo__base,
+        .minitok-boot-logo__sweep span {
+          animation: none;
+        }
+
+        .minitok-boot-logo__sweep {
+          display: none;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/CDIe3jFc.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/DV50teGR.js">
+    <link rel="modulepreload" crossorigin href="./assets/CQD6JH7W.js">
+    <link rel="modulepreload" crossorigin href="./assets/D0QJHMTP.js">
+    <link rel="modulepreload" crossorigin href="./assets/DExRv6oR.js">
+    <link rel="modulepreload" crossorigin href="./assets/Y_RAtMJ4.js">
+    <link rel="modulepreload" crossorigin href="./assets/B-aLN9jY.js">
+    <link rel="modulepreload" crossorigin href="./assets/CEyc1OtW.js">
+    <link rel="modulepreload" crossorigin href="./assets/DssOu1_O.js">
+    <link rel="modulepreload" crossorigin href="./assets/C9mPDzhz.js">
+    <link rel="modulepreload" crossorigin href="./assets/BIDs7Ugf.js">
+    <link rel="modulepreload" crossorigin href="./assets/C5-V-F0k.js">
+    <link rel="modulepreload" crossorigin href="./assets/wPpTINrc.js">
+    <link rel="modulepreload" crossorigin href="./assets/D5_vqDbo.js">
+    <link rel="modulepreload" crossorigin href="./assets/DR4rL6w2.js">
+    <link rel="modulepreload" crossorigin href="./assets/BtyWvVtu.js">
+    <link rel="modulepreload" crossorigin href="./assets/b8Knsocd.js">
+    <link rel="modulepreload" crossorigin href="./assets/CqUGX03Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/Bi3PfDB0.js">
+    <link rel="modulepreload" crossorigin href="./assets/amkOvibw.js">
+    <link rel="modulepreload" crossorigin href="./assets/DFr3eNt5.js">
+    <link rel="stylesheet" crossorigin href="./assets/gitProtocol-myvd7Ulp.css">
+    <link rel="stylesheet" crossorigin href="./assets/BrowserInternetBlockedPage-DNP_xu6v.css">
+    <link rel="stylesheet" crossorigin href="./assets/DynamicIslandPanel-B6m4ZR6F.css">
+    <link rel="stylesheet" crossorigin href="./assets/onboardingImportDetectionService-YzcmV9ZH.css">
+    <link rel="stylesheet" crossorigin href="./assets/styles-DpMRqQsq.css">
+  </head>
+  <body>
+    <div id="minitok-boot-splash" role="status" aria-label="正在恢复登录状态">
+      <div class="minitok-boot-logo" aria-hidden="true">
+        <div class="minitok-boot-logo__base"></div>
+        <div class="minitok-boot-logo__bottom-blur"></div>
+        <div class="minitok-boot-logo__sweep"><span></span></div>
+      </div>
+    </div>
+    <div id="root"></div>
+  </body>
+</html>

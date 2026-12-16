@@ -1,0 +1,1 @@
+import{p as e,c as r,l as i}from"./chunks/B__f4fma.js";import"node:fs";import"node:path";const a=process.parentPort;if(!a)throw new Error("EXTENSION_LOCAL_COPY_UNAVAILABLE");let o=!1;a.on("message",s=>{if(!o){o=!0;try{const t=e(s.data);r(t.sourceRoot,t.destination,t.limits),a.postMessage({kind:"done"})}catch(t){a.postMessage({kind:"failed",...i(t)})}}});

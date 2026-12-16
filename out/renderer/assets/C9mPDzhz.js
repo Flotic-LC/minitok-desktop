@@ -1,0 +1,1 @@
+import{j as r}from"./DV50teGR.js";const s=({size:t,color:e="currentColor",...i})=>{const o=t!==void 0?t:"1em";return r.jsx("svg",{viewBox:"0 0 24 24",width:o,height:o,fill:e,xmlns:"http://www.w3.org/2000/svg",...i,children:r.jsx("path",{d:"M19.75 9H17.75V14.5H19.75V9ZM15.25 6.5H13.25V17.35H15.25V6.5ZM10.75 3.5H8.75V20H10.75V3.5ZM6.25 7.5H4.25V16.5H6.25V7.5Z"})})};export{s as Q};

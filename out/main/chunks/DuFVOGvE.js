@@ -1,0 +1,1 @@
+import{channel as e}from"node:diagnostics_channel";const i={worker:"worker-diagnostics.log",memory:"memory-diagnostics.log"},n=256*1024,s=e("minitok.resource-diagnostics");function c(o,r){s.hasSubscribers&&s.publish({message:o,data:r})}export{i as R,n as a,c as p,s as r};

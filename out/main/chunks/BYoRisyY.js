@@ -1,0 +1,1 @@
+const i=2097152;function n(t){if(t===null||Buffer.byteLength(t,"utf8")<=1024)return t;const S=Buffer.from(t,"utf8");let r=1021;for(;r>0&&(S[r]&192)===128;)r--;return""+S.subarray(0,r).toString("utf8")+"…"}function u(t){return{...t,description:n(t.description),descriptionZh:n(t.descriptionZh)}}export{i as S,u as s};

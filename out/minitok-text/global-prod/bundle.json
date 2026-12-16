@@ -1,0 +1,2490 @@
+{
+  "bundleFormat": 1,
+  "contractVersion": 2,
+  "namespace": "minitok-text",
+  "environment": "global-prod",
+  "clientType": "minitokapp",
+  "keys": {
+    "modelPresentations": {
+      "revision": "13",
+      "releaseId": "34c9bbd5-2ee5-43d5-bcb3-ced1ac37153d",
+      "valueSha256": "b4f7873b769c887cb4e401292bbaa3c3efa2950d8181c42fb28ac9303b26d565"
+    },
+    "errorPresentations": {
+      "revision": "9",
+      "releaseId": "e2f45209-25f9-48d4-9bce-61e464c1cb80",
+      "valueSha256": "afa71a36257b0723e690c951a9cdc7667c3ec6b2e95af38ab08fc88a674e1266"
+    }
+  },
+  "bundleId": "846c9ccd5f652fd15248c4b5b5ca296063b45778389088d6fe9d6f5371e28589",
+  "values": {
+    "modelPresentations": {
+      "ui": {
+        "tags": {
+          "new": {
+            "en": "New",
+            "zh": "上新"
+          },
+          "free": {
+            "en": "Free",
+            "zh": "免费"
+          },
+          "retiring": {
+            "en": "Retiring",
+            "zh": "即将下线"
+          },
+          "Limited-Time-Free": {
+            "en": "Free Unlimited",
+            "zh": "免费畅用"
+          }
+        },
+        "hints": {
+          "providerTip": {
+            "en": "Managed by your organization",
+            "zh": "由您所在的企业管理"
+          },
+          "effortCreditsHint": {
+            "en": "Higher thinking effort may use credits faster",
+            "zh": "思考强度越高，积分消耗可能更快"
+          }
+        },
+        "promotions": {
+          "idle_time_model_credit_discount": {
+            "active": {
+              "en": "Off-peak discount active",
+              "zh": "错峰折扣进行中"
+            },
+            "countdown": {
+              "en": "Off-peak discount starts in ${time}",
+              "zh": "${time}后进入错峰折扣"
+            }
+          }
+        },
+        "queueStatus": {
+          "busy": {
+            "en": "Heavy traffic. Try another model to avoid a long wait.",
+            "zh": "拥堵，当前模型排队时间较长，建议切换其他模型。"
+          },
+          "idle": {
+            "en": "Available · Status is indicative",
+            "zh": "空闲 · 状态仅供参考"
+          },
+          "normal": {
+            "en": "High demand. Responses may be delayed.",
+            "zh": "繁忙，当前模型使用人数较多，响应可能延迟。"
+          }
+        }
+      },
+      "models": {
+        "auto": {
+          "label": {
+            "en": "Auto",
+            "zh": "Auto"
+          },
+          "detail": {
+            "en": "Smartly select the optimal model, balancing performance and cost",
+            "zh": "智能选择最适合的模型，平衡性能与成本"
+          },
+          "description": {
+            "en": "Smartly select the optimal model, balancing performance and cost",
+            "zh": "智能选择最适合的模型，平衡性能与成本"
+          }
+        },
+        "fast": {
+          "label": {
+            "en": "Fast",
+            "zh": "快速"
+          },
+          "detail": {
+            "en": "Fast responses and efficient generation for a smooth, speedy experience. The Fast tier is closely tied to agent optimizations. Update to lastest version to unlock full experience",
+            "zh": "敏捷响应与高效生成能力，畅享快速输出体验，快速档位与智能体优化强相关，建议更新到最新版客户端以解锁完整体验"
+          },
+          "description": {
+            "en": "Fast responses and efficient generation for a smooth, speedy experience",
+            "zh": "敏捷响应与高效生成能力，畅享快速输出体验"
+          }
+        },
+        "lite": {
+          "label": {
+            "en": "Lite",
+            "zh": "轻量"
+          },
+          "detail": {
+            "en": "Basic reasoning available on Free (may be slower during peak hours, spec generation is not supported.)",
+            "zh": "基础推理能力，免费使用（高峰期可能响应较慢）"
+          },
+          "description": {
+            "en": "Basic reasoning available on Free (may be slower during peak hours, spec generation is not supported.)",
+            "zh": "基础推理能力，免费使用（高峰期可能响应较慢）"
+          }
+        },
+        "cmodel": {
+          "label": {
+            "en": "Cantus",
+            "zh": "Cantus"
+          },
+          "detail": {
+            "en": "Be first to experience a world-class model built for long-horizon autonomous tasks",
+            "zh": "尝鲜体验全球顶级模型，擅长超长自主任务执行"
+          },
+          "description": {
+            "en": "Be first to experience a world-class model built for long-horizon autonomous tasks",
+            "zh": "尝鲜体验全球顶级模型，擅长超长自主任务执行"
+          }
+        },
+        "dmodel": {
+          "label": {
+            "en": "DeepSeek-V4-Pro",
+            "zh": "DeepSeek-V4-Pro"
+          },
+          "detail": {
+            "en": "DeepSeek's official release (DeepSeek-V4-Pro-0813), delivering exceptional agent capabilities, world knowledge, and reasoning performance. ",
+            "zh": "深度求索正式版模型（DeepSeek-V4-Pro-0813），Agent 能力、世界知识与推理性能全面领先"
+          },
+          "description": {
+            "en": "DeepSeek's official release (DeepSeek-V4-Pro-0813), delivering exceptional agent capabilities, world knowledge, and reasoning performance. ",
+            "zh": "深度求索正式版模型（DeepSeek-V4-Pro-0813），Agent 能力、世界知识与推理性能全面领先"
+          }
+        },
+        "gmodel": {
+          "label": {
+            "en": "GLM-5.3",
+            "zh": "GLM-5.3"
+          },
+          "detail": {
+            "en": "Zhipu AI's flagship model, excels at complex systems engineering and long-horizon tasks",
+            "zh": "智谱旗舰模型，擅长复杂系统工程与长程任务"
+          },
+          "description": {
+            "en": "Zhipu AI's flagship model, excels at complex systems engineering and long-horizon tasks",
+            "zh": "智谱旗舰模型，擅长复杂系统工程与长程任务"
+          }
+        },
+        "hmodel": {
+          "label": {
+            "en": "HungerG",
+            "zh": "HungerG"
+          },
+          "detail": {
+            "en": "🔥🔥🔥🔥🔥",
+            "zh": "🔥🔥🔥🔥🔥"
+          },
+          "description": {
+            "en": "🔥🔥🔥🔥🔥",
+            "zh": "🔥🔥🔥🔥🔥"
+          }
+        },
+        "jmodel": {
+          "label": {
+            "en": "Step-5",
+            "zh": "Step-5"
+          },
+          "detail": {
+            "en": "StepFun’s latest flagship model, built to tackle complex tasks efficiently and excel in software engineering, professional productivity, and creative design",
+            "zh": "阶跃星辰新一代旗舰模型，高效完成复杂任务，擅长软件工程、专业办公与创意设计"
+          },
+          "description": {
+            "en": "StepFun’s latest flagship model, built to tackle complex tasks efficiently and excel in software engineering, professional productivity, and creative design",
+            "zh": "阶跃星辰新一代旗舰模型，高效完成复杂任务，擅长软件工程、专业办公与创意设计"
+          }
+        },
+        "kmodel": {
+          "label": {
+            "en": "Kimi-K2.8-Preview",
+            "zh": "Kimi-K2.8-Preview"
+          },
+          "detail": {
+            "en": "Purpose-built for long-context coding: precise instruction following, reliable long-horizon execution",
+            "zh": "专为长上下文编程打造：精准遵循指令，可靠执行长链路任务"
+          },
+          "description": {
+            "en": "Purpose-built for long-context coding: precise instruction following, reliable long-horizon execution",
+            "zh": "专为长上下文编程打造：精准遵循指令，可靠执行长链路任务"
+          }
+        },
+        "lmodel": {
+          "label": {
+            "en": "QoDuck",
+            "zh": "QoDuck"
+          },
+          "detail": {
+            "en": "𓅭𓅭𓅭𓅭 Users on individual plans receive a free daily trial allowance for a limited time",
+            "zh": "𓅭𓅭𓅭𓅭 个人版限时每日赠送尝鲜额度"
+          },
+          "description": {
+            "en": "𓅭𓅭𓅭𓅭 Users on individual plans receive a free daily trial allowance for a limited time",
+            "zh": "𓅭𓅭𓅭𓅭 个人版限时每日赠送尝鲜额度"
+          }
+        },
+        "mmodel": {
+          "label": {
+            "en": "MiniMax-M3.1-Flash",
+            "zh": "MiniMax-M3.1-Flash"
+          },
+          "detail": {
+            "en": "MiniMax’s latest Flash model with native multimodality and enhanced coding, agentic, and cybersecurity capabilities for complex workflows",
+            "zh": "MiniMax 新一代 Flash 模型，原生多模态，编程、智能体与网络安全能力全面升级，驾驭复杂工作流"
+          },
+          "description": {
+            "en": "MiniMax’s latest Flash model with native multimodality and enhanced coding, agentic, and cybersecurity capabilities for complex workflows",
+            "zh": "MiniMax 新一代 Flash 模型，原生多模态，编程、智能体与网络安全能力全面升级，驾驭复杂工作流"
+          }
+        },
+        "qmodel": {
+          "label": {
+            "en": "Qwen3.7-Plus",
+            "zh": "Qwen3.7-Plus"
+          },
+          "detail": {
+            "en": "Qwen's premier model with enhanced reasoning and agentic reliability, excelling at coding and complex problem-solving",
+            "zh": "千问旗舰模型，增强推理和智能体能力，擅长编程与复杂问题解决"
+          },
+          "description": {
+            "en": "Qwen's premier model with enhanced reasoning and agentic reliability, excelling at coding and complex problem-solving",
+            "zh": "千问旗舰模型，增强推理和智能体能力，擅长编程与复杂问题解决"
+          }
+        },
+        "smodel": {
+          "label": {
+            "en": "Sonus",
+            "zh": "Sonus"
+          },
+          "detail": {
+            "en": "Be first to experience a world-class model, built for the hardest end-to-end work",
+            "zh": "尝鲜体验全球顶级模型，专为最艰巨的端到端任务而生"
+          },
+          "description": {
+            "en": "Be first to experience a world-class model, built for the hardest end-to-end work",
+            "zh": "尝鲜体验全球顶级模型，专为最艰巨的端到端任务而生"
+          }
+        },
+        "xmodel": {
+          "label": {
+            "en": "MiMo-V2.6-Pro",
+            "zh": "MiMo-V2.6-Pro"
+          },
+          "detail": {
+            "en": "Xiaomi's omni-modal reasoning model — native text, image, video and audio understanding for coding, office work and long-horizon tasks.",
+            "zh": "小米全模态推理模型，原生理解文本、图像、视频与音频，擅长代码开发、办公文档与长程复杂任务"
+          },
+          "description": {
+            "en": "Xiaomi's omni-modal reasoning model — native text, image, video and audio understanding for coding, office work and long-horizon tasks.",
+            "zh": "小米全模态推理模型，原生理解文本、图像、视频与音频，擅长代码开发、办公文档与长程复杂任务"
+          }
+        },
+        "dfmodel": {
+          "label": {
+            "en": "DeepSeek-Flash",
+            "zh": "DeepSeek-Flash"
+          },
+          "detail": {
+            "en": "DeepSeek’s production model (DeepSeek-V4.1-Flash-1017), with leading agent capabilities, world knowledge, and reasoning performance.",
+            "zh": "深度求索正式版模型（DeepSeek-V4.1-Flash-1017），Agent 能力、世界知识与推理性能全面领先"
+          },
+          "description": {
+            "en": "DeepSeek’s production model (DeepSeek-V4.1-Flash-1017), with leading agent capabilities, world knowledge, and reasoning performance.",
+            "zh": "深度求索正式版模型（DeepSeek-V4.1-Flash-1017），Agent 能力、世界知识与推理性能全面领先"
+          }
+        },
+        "gfmodel": {
+          "label": {
+            "en": "GLM-5.3-Flash",
+            "zh": "GLM-5.3-Flash"
+          },
+          "detail": {
+            "en": "Zhipu AI's new native multimodal model, with deep image and video understanding, plus autonomous research analysis and document creation",
+            "zh": "智谱全新原生多模态模型，深度理解图像与视频，自主完成研究分析、文档制作等复杂任务"
+          },
+          "description": {
+            "en": "Zhipu AI's new native multimodal model, with deep image and video understanding, plus autonomous research analysis and document creation",
+            "zh": "智谱全新原生多模态模型，深度理解图像与视频，自主完成研究分析、文档制作等复杂任务"
+          }
+        },
+        "qfmodel": {
+          "label": {
+            "en": "Qwen3.8-Flash",
+            "zh": "Qwen3.8-Flash"
+          },
+          "detail": {
+            "en": "Qwen’s open-weight multimodal MoE model, offering an excellent balance of capability, latency, and cost. ",
+            "zh": "千问开源权重的多模态 MoE 模型，在能力、延迟与成本间取得出色平衡"
+          },
+          "description": {
+            "en": "Qwen’s open-weight multimodal MoE model, offering an excellent balance of capability, latency, and cost. ",
+            "zh": "千问开源权重的多模态 MoE 模型，在能力、延迟与成本间取得出色平衡"
+          }
+        },
+        "ultimate": {
+          "label": {
+            "en": "Ultimate",
+            "zh": "极致"
+          },
+          "detail": {
+            "en": "Expert-level deep reasoning and thinking with peak output quality",
+            "zh": "专家级深度推理与思考能力，极致输出质量"
+          },
+          "description": {
+            "en": "Expert-level deep reasoning and thinking with peak output quality",
+            "zh": "专家级深度推理与思考能力，极致输出质量"
+          }
+        },
+        "efficient": {
+          "label": {
+            "en": "Efficient",
+            "zh": "经济"
+          },
+          "detail": {
+            "en": "Native multimodal, standard reasoning, cost-efficient. Free and unlimited for paid plans, for a limited time",
+            "zh": "原生多模态,标准推理能力,高性价比。付费用户专享，限时免费畅用"
+          },
+          "description": {
+            "en": "Native multimodal, standard reasoning, cost-efficient. Free and unlimited for paid plans, for a limited time",
+            "zh": "原生多模态,标准推理能力,高性价比。付费用户专享，限时免费畅用"
+          }
+        },
+        "qmodel_38o": {
+          "label": {
+            "en": "Qwen3.8-Omni-Flash",
+            "zh": "Qwen3.8-Omni-Flash"
+          },
+          "detail": {
+            "en": "Qwen omni-modal Flash model — text, image, audio, and video input, built for audio-visual understanding and long-content analysis.",
+            "zh": "千问全模态 Flash 模型，文本、图片、音频、视频一体输入，擅长音视频理解与长内容分析"
+          },
+          "description": {
+            "en": "Qwen omni-modal Flash model — text, image, audio, and video input, built for audio-visual understanding and long-content analysis.",
+            "zh": "千问全模态 Flash 模型，文本、图片、音频、视频一体输入，擅长音视频理解与长内容分析"
+          }
+        },
+        "performance": {
+          "label": {
+            "en": "Performance",
+            "zh": "性能"
+          },
+          "detail": {
+            "en": "Advanced reasoning with high output quality",
+            "zh": "高级推理能力，高质量输出"
+          },
+          "description": {
+            "en": "Advanced reasoning with high output quality",
+            "zh": "高级推理能力，高质量输出"
+          }
+        },
+        "qmodel_38max": {
+          "label": {
+            "en": "Qwen3.8-Max",
+            "zh": "Qwen3.8-Max"
+          },
+          "detail": {
+            "en": "Qwen foundation model (Qwen3.8-Max-0902) with 2.4 trillion parameters, delivering strong performance in software engineering, professional productivity, and advanced reasoning",
+            "zh": "千问基座模型（Qwen3.8-Max-0902），2.4 万亿参数，在代码工程、专业办公、深度推理等核心场景表现出色"
+          },
+          "description": {
+            "en": "Qwen foundation model (Qwen3.8-Max-0902) with 2.4 trillion parameters, delivering strong performance in software engineering, professional productivity, and advanced reasoning",
+            "zh": "千问基座模型（Qwen3.8-Max-0902），2.4 万亿参数，在代码工程、专业办公、深度推理等核心场景表现出色"
+          }
+        },
+        "gmodel_latest": {
+          "label": {
+            "en": "GLM-5.4",
+            "zh": "GLM-5.4"
+          },
+          "detail": {
+            "en": "Zhipu AI's flagship model, with visual understanding and stronger general-purpose coding capabilities, excels at complex systems engineering and long-horizon tasks",
+            "zh": "智谱旗舰模型，支持视觉理解与更强泛Coding，擅长复杂工程与长程任务"
+          },
+          "description": {
+            "en": "Zhipu AI's flagship model, with visual understanding and stronger general-purpose coding capabilities, excels at complex systems engineering and long-horizon tasks",
+            "zh": "智谱旗舰模型，支持视觉理解与更强泛Coding，擅长复杂工程与长程任务"
+          }
+        },
+        "kmodel_latest": {
+          "label": {
+            "en": "Kimi-K3.1-Pro",
+            "zh": "Kimi-K3.1-Pro"
+          },
+          "detail": {
+            "en": "Kimi’s most powerful model: 3T-class parameters, excelling at coding, 3D creation, financial research, and long-horizon agentic tasks",
+            "zh": "Kimi 迄今最强模型，3 万亿级参数，擅长编程、3D 创作、金融研究与长程智能体任务"
+          },
+          "description": {
+            "en": "Kimi’s most powerful model: 3T-class parameters, excelling at coding, 3D creation, financial research, and long-horizon agentic tasks",
+            "zh": "Kimi 迄今最强模型，3 万亿级参数，擅长编程、3D 创作、金融研究与长程智能体任务"
+          }
+        },
+        "mmodel_latest": {
+          "label": {
+            "en": "MiniMax-M4",
+            "zh": "MiniMax-M4"
+          },
+          "detail": {
+            "en": "MiniMax’s most powerful model yet: 2.74T parameters, native multimodality, and 1M context for complex coding, professional tasks, and 3D creation.",
+            "zh": "MiniMax 迄今最强模型，2.74T 参数、原生多模态与 1M 上下文，擅长复杂编程、专业任务与 3D 创作"
+          },
+          "description": {
+            "en": "MiniMax’s most powerful model yet: 2.74T parameters, native multimodality, and 1M context for complex coding, professional tasks, and 3D creation.",
+            "zh": "MiniMax 迄今最强模型，2.74T 参数、原生多模态与 1M 上下文，擅长复杂编程、专业任务与 3D 创作"
+          }
+        },
+        "qmodel_latest": {
+          "label": {
+            "en": "Qwen4-Max",
+            "zh": "Qwen4-Max"
+          },
+          "detail": {
+            "en": "Qwen’s most powerful model yet: 2.4T parameters, native vision, and 1M context for professional tasks, creative work, and complex projects through to delivery",
+            "zh": "千问迄今最强模型，2.4 万亿参数、原生视觉与百万上下文，擅长专业任务与创意制作，持续推进复杂项目直至交付"
+          },
+          "description": {
+            "en": "Qwen’s most powerful model yet: 2.4T parameters, native vision, and 1M context for professional tasks, creative work, and complex projects through to delivery",
+            "zh": "千问迄今最强模型，2.4 万亿参数、原生视觉与百万上下文，擅长专业任务与创意制作，持续推进复杂项目直至交付"
+          }
+        },
+        "qmodel_latest_preview": {
+          "label": {
+            "en": "Qwen4-Max-Preview",
+            "zh": "Qwen4-Max-Preview"
+          },
+          "detail": {
+            "en": "Qwen's latest foundation model with a richer understanding of the world and enhanced capabilities in complex coding, professional productivity, front-end design, and professional software operation",
+            "zh": "千问新一代基座模型，世界感知更立体，从复杂编程、专业办公到前端设计与专业软件操作全面进阶"
+          },
+          "description": {
+            "en": "Qwen's latest foundation model with a richer understanding of the world and enhanced capabilities in complex coding, professional productivity, front-end design, and professional software operation",
+            "zh": "千问新一代基座模型，世界感知更立体，从复杂编程、专业办公到前端设计与专业软件操作全面进阶"
+          }
+        }
+      },
+      "providers": {}
+    },
+    "errorPresentations": {
+      "101": {
+        "title": {
+          "en-US": "Request verification failed",
+          "zh-CN": "请求验证失败"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The request signature could not be verified. Retry. If this continues, update the app or report the issue.",
+          "zh-CN": "本次请求的签名校验未通过。请重试；如持续出现，请更新客户端或提交反馈。"
+        }
+      },
+      "102": {
+        "title": {
+          "en-US": "Request timestamp invalid",
+          "zh-CN": "请求时间校验失败"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The request timestamp could not be verified. Check your device clock, update the app, and retry.",
+          "zh-CN": "本次请求的时间校验未通过。请检查设备时间是否准确，更新客户端后重试。"
+        }
+      },
+      "103": {
+        "title": {
+          "en-US": "Duplicate request",
+          "zh-CN": "请求重复"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This request has already been received. Avoid sending it again. If no response arrives, retry later.",
+          "zh-CN": "本次请求已被接收，请勿重复发送。若仍未获得回复，可稍后重试。"
+        }
+      },
+      "104": {
+        "title": {
+          "en-US": "Account access unavailable",
+          "zh-CN": "账户暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account has no trial allowance or access entitlement. Check your account status or contact support.",
+          "zh-CN": "当前账户未获得试用额度或访问资格。请检查账户状态，或联系支持人员处理。"
+        }
+      },
+      "105": {
+        "title": {
+          "en-US": "Session expired",
+          "zh-CN": "登录已过期"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "relogin",
+            "role": "primary",
+            "label": {
+              "en-US": "Sign in again",
+              "zh-CN": "重新登录"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your sign-in has expired. Please sign in again to continue.",
+          "zh-CN": "您的登录状态已过期，请重新登录以继续使用。"
+        }
+      },
+      "107": {
+        "title": {
+          "en-US": "Network access restricted",
+          "zh-CN": "当前网络无访问权限"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your current IP address is not allowed by your organization. Use an allowed network or contact an administrator.",
+          "zh-CN": "当前网络 IP 不在组织允许的范围内。请切换到允许的网络，或联系管理员处理。"
+        }
+      },
+      "108": {
+        "title": {
+          "en-US": "No license available",
+          "zh-CN": "暂无可用许可证"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account has no available license. Contact an administrator to assign a license, then retry.",
+          "zh-CN": "当前账户未获得可用许可证。请联系管理员分配许可证后重试。"
+        }
+      },
+      "109": {
+        "title": {
+          "en-US": "Application disabled",
+          "zh-CN": "应用已被禁用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your organization has disabled this application. Contact an administrator to enable it, then retry.",
+          "zh-CN": "组织已禁用此应用。请联系管理员启用后重试。"
+        }
+      },
+      "110": {
+        "title": {
+          "en-US": "Daily chat limit reached",
+          "zh-CN": "今日对话次数已达上限"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade Plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You’ve reached today’s chat limit. Come back tomorrow, or upgrade your plan for higher usage limits and additional benefits.",
+          "zh-CN": "您今天的对话次数已达上限，可明天继续，或升级订阅计划，获取更多使用权益。"
+        }
+      },
+      "111": {
+        "title": {
+          "en-US": "Quota exhausted",
+          "zh-CN": "可用额度已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account has used its available quota. Check the quota status and add quota or wait for it to become available before retrying.",
+          "zh-CN": "当前账户的可用额度已用尽。请检查额度状态，补充额度或等待额度恢复后重试。"
+        }
+      },
+      "112": {
+        "title": {
+          "en-US": "Credits exhausted",
+          "zh-CN": "配额已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account has insufficient available Credits. Check usage, add credits, or adjust your subscription plan before retrying.",
+          "zh-CN": "当前账户的可用 Credits 不足。请查看用量，补充额度或调整订阅计划后重试。"
+        }
+      },
+      "113": {
+        "title": {
+          "en-US": "Usage limit reached",
+          "zh-CN": "当前请求受到使用限制"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This request is limited by model usage or request rate. Retry later or switch to another model.",
+          "zh-CN": "当前请求受到模型用量或访问频率限制。请稍后重试，或切换其他模型。"
+        }
+      },
+      "114": {
+        "title": {
+          "en-US": "Trial account restricted",
+          "zh-CN": "试用账户使用受限"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Trial account usage on this device is restricted. Review the account restrictions or contact support.",
+          "zh-CN": "当前设备的试用账户使用受到限制。请检查账户限制说明，或联系支持人员处理。"
+        }
+      },
+      "115": {
+        "title": {
+          "en-US": "Monthly Lite model limit reached",
+          "zh-CN": "轻量模型月度额度已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You've reached your monthly Lite model limit. Upgrade your subscription plan to continue, or check the FAQ for details.",
+          "zh-CN": "您已达到轻量模型的每月使用上限。升级订阅计划后可继续使用，也可以查看 FAQ 文档了解详情。"
+        }
+      },
+      "116": {
+        "title": {
+          "en-US": "Credits exhausted",
+          "zh-CN": "配额已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Get more credits",
+              "zh-CN": "增购更多资源"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You have reached your quota limit. It will reset in the next billing cycle. Visit our website for more credits.",
+          "zh-CN": "您已达到配额上限，将在下个订阅周期自动重置。可访问官网增购更多资源。"
+        }
+      },
+      "117": {
+        "title": {
+          "en-US": "Credits exhausted",
+          "zh-CN": "配额已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openUsage",
+            "role": "primary",
+            "label": {
+              "en-US": "View usage",
+              "zh-CN": "查看用量详情"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You have reached your quota limit. It will reset in the next billing cycle. Contact your admin for more credits, or view usage details on our website.",
+          "zh-CN": "您已达到配额上限，将在下个订阅周期自动重置。可联系管理员增购更多资源，或访问官网查看用量详情。"
+        }
+      },
+      "118": {
+        "title": {
+          "en-US": "Credits exhausted",
+          "zh-CN": "配额已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account has insufficient available Credits. Check usage, add credits, or adjust your subscription plan before retrying.",
+          "zh-CN": "当前账户的可用 Credits 不足。请查看用量，补充额度或调整订阅计划后重试。"
+        }
+      },
+      "119": {
+        "title": {
+          "en-US": "Daily free model limit reached",
+          "zh-CN": "今日免费额度已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You have used up today's free quota for this model. Please try again tomorrow.",
+          "zh-CN": "您今天在当前免费模型上的可用额度已用尽，请明天再试。"
+        }
+      },
+      "120": {
+        "title": {
+          "en-US": "Account data migrated",
+          "zh-CN": "账户数据已迁移"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This account’s data has been migrated and is unavailable through the current entry point. Contact support to confirm how to access it.",
+          "zh-CN": "当前账户的数据已迁移，暂时无法通过当前入口继续使用。请联系支持人员确认新的访问方式。"
+        }
+      },
+      "121": {
+        "title": {
+          "en-US": "Organization data migrated",
+          "zh-CN": "组织数据已迁移"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your organization’s data has been migrated and is unavailable through the current entry point. Ask an administrator how to access it.",
+          "zh-CN": "当前组织的数据已迁移，暂时无法通过当前入口继续使用。请联系管理员确认新的访问方式。"
+        }
+      },
+      "122": {
+        "title": {
+          "en-US": "Billing group credits limit reached",
+          "zh-CN": "计费组额度已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your billing group has reached its Credits limit for this billing cycle. Ask an administrator to adjust the limit, or retry after it resets in the next cycle.",
+          "zh-CN": "当前计费组的 Credits 已达到本账期限额。请联系管理员调整额度，或在下个账期重置后重试。"
+        }
+      },
+      "123": {
+        "title": {
+          "en-US": "Organization credits unavailable",
+          "zh-CN": "组织额度暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Plan credits are unavailable during your organization’s plan upgrade, and resource pack credits are insufficient. Ask an administrator to check the upgrade status or add resource pack credits, then retry.",
+          "zh-CN": "组织套餐升级期间暂时无法使用套餐额度，且资源包额度不足。请联系管理员确认升级状态或补充资源包额度后重试。"
+        }
+      },
+      "132": {
+        "title": {
+          "en-US": "Organization network access restricted",
+          "zh-CN": "企业网络访问受限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Model service is temporarily unavailable due to your organization's IP restrictions. Switch networks or contact your administrator.",
+          "zh-CN": "因企业 IP 管控，你暂时无法使用模型服务，请切换网络或联系管理员。"
+        }
+      },
+      "133": {
+        "title": {
+          "en-US": "Organization network access restricted",
+          "zh-CN": "企业网络访问受限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Model service is temporarily unavailable due to your organization's IP restrictions. Switch networks or contact your administrator.",
+          "zh-CN": "因企业 IP 管控，你暂时无法使用模型服务，请切换网络或联系管理员。"
+        }
+      },
+      "140": {
+        "title": {
+          "en-US": "Free usage limit reached for this model",
+          "zh-CN": "模型免费使用次数已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade Plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Continuing will use Credits. Upgrade your plan for more free uses, or wait until your free usage resets at 00:00 (UTC+8).",
+          "zh-CN": "继续使用会消耗积分，升级套餐获得更多免费使用次数，或等待使用次数在 00:00（UTC+8）重置。"
+        }
+      },
+      "141": {
+        "title": {
+          "en-US": "Daily free usage limit reached for this model",
+          "zh-CN": "今日当前模型免费使用次数已用尽"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "You’ve reached today’s free usage limit for this model. Free usage resets tomorrow. You can use Credits to continue with this model or switch to another model.",
+          "zh-CN": "您今日使用当前模型的免费次数已达上限，明天可继续免费使用，您也可使用 Credits 继续使用该模型，或切换其他模型。"
+        }
+      },
+      "142": {
+        "title": {
+          "en-US": "Daily chat limit reached",
+          "zh-CN": "今日对话次数已达上限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "You’ve reached today’s chat limit. Come back tomorrow to keep working with me.",
+          "zh-CN": "您已达到今日对话使用上限，欢迎明天回来继续跟我一起工作。"
+        }
+      },
+      "144": {
+        "title": {
+          "en-US": "Exclusive Pack Running Low",
+          "zh-CN": "专属资源包余量提醒"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Your exclusive pack for this model is running low. You can switch models or use other credits to continue this task.",
+          "zh-CN": "当前模型的专属资源包即将用尽，您可更换模型或使用其它 Credits 以继续当前任务。"
+        }
+      },
+      "145": {
+        "title": {
+          "en-US": "Free usage limit reached for this model",
+          "zh-CN": "模型免费使用次数已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "continueWithCredits",
+            "role": "primary",
+            "label": {
+              "en-US": "Continue",
+              "zh-CN": "继续"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You’ve reached today’s free limit for this model. You can upgrade your plan for more free uses or wait for the reset at midnight (UTC+8). If you’re on the latest version, click “Continue” to keep using this model with Credits.",
+          "zh-CN": "该模型今日免费次数已用完。您可升级套餐获取更多免费次数，或等待 00:00（UTC+8）重置。如您已更新至最新版本，点击“继续”即可消耗 Credits 继续使用。"
+        }
+      },
+      "146": {
+        "title": {
+          "en-US": "Daily free usage limit reached for this model",
+          "zh-CN": "今日当前模型免费使用次数已用尽"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "continueWithCredits",
+            "role": "primary",
+            "label": {
+              "en-US": "Continue",
+              "zh-CN": "继续"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "You’ve reached today’s free limit for this model. You can switch models or wait for the reset at midnight (UTC+8). If you’re on the latest version, click “Continue” to keep using this model with Credits.",
+          "zh-CN": "该模型今日免费次数已用完。您可切换其他模型，或等待 00:00（UTC+8）重置。如您已更新至最新版本，点击“继续”即可消耗 Credits 继续使用该模型。"
+        }
+      },
+      "147": {
+        "title": {
+          "en-US": "Exclusive Pack Running Low",
+          "zh-CN": "专属资源包余量提醒"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "continueWithCredits",
+            "role": "primary",
+            "label": {
+              "en-US": "Continue",
+              "zh-CN": "继续"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your exclusive pack for this model is running low. Continuing may use other credits. If you’ve updated to the latest version, click “Continue” to confirm.",
+          "zh-CN": "当前模型的专属资源包即将用尽，继续使用可能会消耗其他资源包。如您已更新至最新版本，请点击“继续”以确认。"
+        }
+      },
+      "160": {
+        "title": {
+          "en-US": "Daily chat limit reached",
+          "zh-CN": "今日对话次数已达上限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "You’ve reached your daily conversation limit. Switch models or come back tomorrow when your limit resets.",
+          "zh-CN": "今日对话次数已达上限，您今天的对话次数已达上限，您可以切换模型，或等待明天更新限额后继续使用"
+        }
+      },
+      "400": {
+        "title": {
+          "en-US": "Service temporarily unavailable",
+          "zh-CN": "服务暂时出现异常"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "A system or model error interrupted this request. Retry later. If this continues, report the issue.",
+          "zh-CN": "本次请求遇到系统或模型异常。请稍后重试；如持续出现，请提交反馈。"
+        }
+      },
+      "406": {
+        "title": {
+          "en-US": "I can’t continue this topic right now",
+          "zh-CN": "这个话题我暂时聊不了"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "startNewTask",
+            "role": "primary",
+            "label": {
+              "en-US": "New task",
+              "zh-CN": "新建任务"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This conversation contains sensitive content. Switch models or start a new task, then try again with a different topic.",
+          "zh-CN": "当前对话中包含敏感内容，请切换模型或新建任务后换个话题重试"
+        }
+      },
+      "409": {
+        "title": {
+          "en-US": "App update required",
+          "zh-CN": "需要更新客户端"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This app version no longer supports this capability. Update the app and retry.",
+          "zh-CN": "当前版本已不支持此能力。请更新客户端后重试。"
+        }
+      },
+      "413": {
+        "title": {
+          "en-US": "Request too large",
+          "zh-CN": "请求内容过大"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The request is too large. Reduce the input or attachment size, or split the work into smaller requests, then retry.",
+          "zh-CN": "本次请求的内容过大。请减少输入或附件大小，必要时分批处理后重试。"
+        }
+      },
+      "416": {
+        "title": {
+          "en-US": "The current model declined this request",
+          "zh-CN": "当前模型拒绝了本次请求"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Try switching models or starting a new task, then retry.",
+          "zh-CN": "请尝试切换模型，或新建任务后重试。"
+        }
+      },
+      "422": {
+        "title": {
+          "en-US": "Response interrupted",
+          "zh-CN": "回复传输异常"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The response could not be received completely. Retry. If this continues, check your connection or report the issue.",
+          "zh-CN": "本次回复未能完整接收。请重试；如持续出现，请检查网络或提交反馈。"
+        }
+      },
+      "429": {
+        "title": {
+          "en-US": "Rate limit reached",
+          "zh-CN": "请求暂时受限"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Requests to the current model are temporarily limited. Please try again later.",
+          "zh-CN": "当前模型请求暂时受限，请稍后重试。"
+        }
+      },
+      "430": {
+        "title": {
+          "en-US": "App update required",
+          "zh-CN": "版本过低"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This feature is not supported in the current version. Please update to the latest version and try again.",
+          "zh-CN": "当前版本暂不支持此能力，请升级到最新版本后重试。"
+        }
+      },
+      "500": {
+        "title": {
+          "en-US": "Something went wrong",
+          "zh-CN": "系统发生异常"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Please try again. If the issue persists, you can report it via the feedback button in the bottom-right corner.",
+          "zh-CN": "请重试。如问题持续存在，可点击右下角反馈按钮向我们报告。"
+        }
+      },
+      "10404": {
+        "title": {
+          "en-US": "Model unavailable",
+          "zh-CN": "当前模型不可用"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "switchModel",
+            "role": "primary",
+            "label": {
+              "en-US": "Switch model",
+              "zh-CN": "切换模型"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The model used by this task is currently unavailable. Switch to another available model to continue.",
+          "zh-CN": "此任务使用的模型当前不可用。切换到其他可用模型后继续。"
+        }
+      },
+      "10408": {
+        "title": {
+          "en-US": "Request timed out",
+          "zh-CN": "请求超时"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This request timed out, possibly due to network instability or a slow service response. Please try again.",
+          "zh-CN": "本次请求超时，可能是网络波动或服务响应过慢导致。请稍后重试。"
+        }
+      },
+      "10500": {
+        "title": {
+          "en-US": "Internal server error",
+          "zh-CN": "服务内部处理错误"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Please try again later. If the issue persists, you can report it via the feedback button in the bottom-right corner.",
+          "zh-CN": "请稍后重试。如问题持续存在，可点击右下角反馈按钮向我们报告。"
+        }
+      },
+      "10605": {
+        "title": {
+          "en-US": "Model busy",
+          "zh-CN": "模型负载较高"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "switchModel",
+            "role": "secondary",
+            "label": {
+              "en-US": "Switch model tier",
+              "zh-CN": "切换模型分级"
+            }
+          },
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The model is currently under heavy load. Please wait a moment and try again, or switch to a different model.",
+          "zh-CN": "当前模型负载较高，请稍等片刻后重试，或切换到其他模型使用。"
+        }
+      },
+      "47902": {
+        "title": {
+          "en-US": "Turn limit reached",
+          "zh-CN": "轮次已达上限"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This task reached the task turn limit. Please start a new task or narrow the request and try again.",
+          "zh-CN": "当前任务的轮次已达到上限。请新建任务，或缩小问题范围后重试。"
+        }
+      },
+      "47903": {
+        "title": {
+          "en-US": "Response Too Long",
+          "zh-CN": "输出过长"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This response was stopped because it reached the output length limit. Please narrow the request and try again.",
+          "zh-CN": "本次回答因长度限制被中止，请缩小问题范围后重试。"
+        }
+      },
+      "47904": {
+        "title": {
+          "en-US": "Tool Call Limit Reached",
+          "zh-CN": "工具调用次数过多"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This task reached the tool call limit. Please narrow the scope of work and try again.",
+          "zh-CN": "本次任务的工具调用次数已达到上限。请缩小工作范围后重试。"
+        }
+      },
+      "48203": {
+        "title": {
+          "en-US": "Proxy Connection Failed",
+          "zh-CN": "代理连接失败"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The current network proxy configuration could not establish a connection. Please check your local proxy settings and try again.",
+          "zh-CN": "当前网络代理配置无法建立连接，请检查本地代理设置后重试。"
+        }
+      },
+      "48712": {
+        "title": {
+          "en-US": "Model Not Supported",
+          "zh-CN": "当前模型不支持此能力"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The current model does not support this request. Please switch to another model and try again.",
+          "zh-CN": "当前模型不支持执行该请求，请切换到其他模型后重试。"
+        }
+      },
+      "48713": {
+        "title": {
+          "en-US": "No Available Credits",
+          "zh-CN": "暂无可用额度"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "openPricing",
+            "role": "primary",
+            "label": {
+              "en-US": "Upgrade plan",
+              "zh-CN": "升级订阅计划"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your free account currently has no available credits. If you are a new user, please wait 3-5 minutes for trial credits to be issued. To access the service immediately or obtain additional credits, please upgrade your subscription plan.",
+          "zh-CN": "您的免费账户暂无可用额度。如是新用户，请耐心等待试用 Credits 发放，预计耗时 3-5 分钟；如需立即使用或获得更多额度，可升级订阅计划。"
+        }
+      },
+      "48715": {
+        "title": {
+          "en-US": "Repository Policy Restriction",
+          "zh-CN": "当前仓库受策略限制"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This repository is restricted by a security policy, and the current model cannot be used. Please switch models, or contact your administrator to review the policy.",
+          "zh-CN": "当前仓库触发了安全策略，暂不支持使用该模型。请切换到其他模型，或联系管理员确认策略。"
+        }
+      },
+      "48716": {
+        "title": {
+          "en-US": "Blocked by Hook",
+          "zh-CN": "调用被 Hook 阻止"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "To unblock the call, review and adjust the corresponding Hook file, then retry.",
+          "zh-CN": "如需解除阻止，请检查并调整对应的 Hook 文件后重试。"
+        }
+      },
+      "80411": {
+        "title": {
+          "en-US": "Context too long",
+          "zh-CN": "上下文过长"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This task has exceeded the model's context limit. Please start a new task, or narrow the request and try again.",
+          "zh-CN": "当前任务内容已超过模型可处理范围。请新建任务，或缩小问题范围后重试。"
+        }
+      },
+      "80412": {
+        "title": {
+          "en-US": "Too many media files",
+          "zh-CN": "媒体文件数量超出限制"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This request contains too many media files. Reduce the number of images or documents, or process them in smaller batches, then retry.",
+          "zh-CN": "单次请求中的媒体文件过多。请减少图片或文档数量，分批处理后重试。"
+        }
+      },
+      "90000": {
+        "title": {
+          "en-US": "Model Does Not Support Images",
+          "zh-CN": "当前模型不支持图片"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The current model does not support image input. Please switch to another model and try again.",
+          "zh-CN": "当前模型不支持图片输入，请切换到其他模型重试。"
+        }
+      },
+      "100400": {
+        "title": {
+          "en-US": "Custom model service error",
+          "zh-CN": "自定义模型服务异常"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Custom model service error. Please retry later or switch to another model.\n\n${message}",
+          "zh-CN": "自定义模型服务异常，请稍后重试或切换其他模型。\n\n${message}"
+        }
+      },
+      "100401": {
+        "title": {
+          "en-US": "Custom model authentication failed",
+          "zh-CN": "自定义模型认证失败"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Authentication for the custom model failed. Please check whether the API key and related configuration are correct.",
+          "zh-CN": "自定义模型认证失败，请检查 API Key 或相关配置是否正确。"
+        }
+      },
+      "100403": {
+        "title": {
+          "en-US": "Custom model unavailable on this plan",
+          "zh-CN": "当前套餐不支持自定义模型"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Your current plan does not support custom models. Switch to another model or check your plan’s permissions before retrying.",
+          "zh-CN": "当前套餐暂不支持使用自定义模型。请切换其他模型，或检查套餐权限后重试。"
+        }
+      },
+      "100404": {
+        "title": {
+          "en-US": "Custom model removed",
+          "zh-CN": "自定义模型已移除"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The current custom model has been removed. Please switch to another model.",
+          "zh-CN": "当前自定义模型已被移除，请切换其他模型。"
+        }
+      },
+      "100406": {
+        "title": {
+          "en-US": "BYOK is disabled",
+          "zh-CN": "BYOK 功能已禁用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "BYOK is disabled by your enterprise admin. Please contact them for details.",
+          "zh-CN": "BYOK 功能已被企业管理员禁用，请联系管理员了解详情。"
+        }
+      },
+      "101400": {
+        "title": {
+          "en-US": "Enterprise model service error",
+          "zh-CN": "企业模型服务异常"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "${message}",
+          "zh-CN": "${message}"
+        }
+      },
+      "200001": {
+        "title": {
+          "en-US": "Custom model service error",
+          "zh-CN": "自定义模型服务异常"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Custom model service error. Please retry later or switch to another model.\n\n${message}",
+          "zh-CN": "自定义模型服务异常，请稍后重试或切换其他模型。\n\n${message}"
+        }
+      },
+      "forbidden": {
+        "title": {
+          "en-US": "Permission denied",
+          "zh-CN": "没有操作权限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "You do not have permission for this operation. Check your project or discussion membership.",
+          "zh-CN": "你没有执行此操作的权限，请确认项目或讨论的成员身份。"
+        }
+      },
+      "not_found": {
+        "title": {
+          "en-US": "Profile unavailable",
+          "zh-CN": "资料不存在或不可访问"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Refresh the profile and check your current account.",
+          "zh-CN": "请刷新资料并检查当前账号。"
+        }
+      },
+      "not_ready": {
+        "title": {
+          "en-US": "Service not ready",
+          "zh-CN": "服务暂未就绪"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Retry later.",
+          "zh-CN": "请稍后重试。"
+        }
+      },
+      "rate_limited": {
+        "title": {
+          "en-US": "Too many requests",
+          "zh-CN": "请求过于频繁"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Wait a moment and retry.",
+          "zh-CN": "请稍后重试。"
+        }
+      },
+      "unauthorized": {
+        "title": {
+          "en-US": "Sign-in required",
+          "zh-CN": "登录已失效"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Sign in again and retry.",
+          "zh-CN": "请重新登录后重试。"
+        }
+      },
+      "invalid_query": {
+        "title": {
+          "en-US": "Invalid upload request",
+          "zh-CN": "上传请求无效"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Update the app and retry.",
+          "zh-CN": "请更新客户端后重试。"
+        }
+      },
+      "body_too_large": {
+        "title": {
+          "en-US": "Upload is too large",
+          "zh-CN": "上传内容过大"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The upload exceeds the service limit. Check the file size and retry.",
+          "zh-CN": "上传内容超过服务限制，请检查文件大小后重试。"
+        }
+      },
+      "file_not_ready": {
+        "title": {
+          "en-US": "The file is not ready. Try downloading later.",
+          "zh-CN": "文件尚未就绪，请稍后下载"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The file is not ready. Try downloading later.",
+          "zh-CN": "文件尚未就绪，请稍后下载"
+        }
+      },
+      "internal_error": {
+        "title": {
+          "en-US": "Service error",
+          "zh-CN": "服务暂时出错"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Retry later.",
+          "zh-CN": "请稍后重试。"
+        }
+      },
+      "filesystem_busy": {
+        "title": {
+          "en-US": "File or directory in use",
+          "zh-CN": "文件或目录正在使用中"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "A file or directory required for this operation is currently in use. Try again later.",
+          "zh-CN": "本次操作需要的文件或目录正在使用中。请稍后重试。"
+        }
+      },
+      "invalid_request": {
+        "title": {
+          "en-US": "Invalid request",
+          "zh-CN": "请求不符合要求"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The request is invalid. Check your input and retry.",
+          "zh-CN": "请求不符合要求，请检查输入后重试。"
+        }
+      },
+      "speaking_banned": {
+        "title": {
+          "en-US": "Speaking is temporarily restricted",
+          "zh-CN": "暂时无法发言"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Speaking is temporarily restricted. Your content is preserved. Retry after the restriction is lifted.",
+          "zh-CN": "当前发言受到限制，内容已保留。限制解除后可重试。"
+        }
+      },
+      "USER_PHONE_EMPTY": {
+        "title": {
+          "en-US": "Linked phone number unavailable",
+          "zh-CN": "无法获取关联手机号"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The phone number required for this external model could not be retrieved. Check your account's linked phone number and retry, or select another model.",
+          "zh-CN": "暂时无法获取使用外部模型所需的手机号。检查账号绑定信息后重试，或选择其他模型。"
+        }
+      },
+      "content_rejected": {
+        "title": {
+          "en-US": "Message did not pass text moderation",
+          "zh-CN": "消息未通过文本审核"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The text did not pass moderation and the message was not published. Your content is preserved. Copy and edit it before sending again.",
+          "zh-CN": "文本未通过审核，消息未发布。内容已保留，可复制并修改后重新发送。"
+        }
+      },
+      "file_scan_failed": {
+        "title": {
+          "en-US": "The file security check could not be completed. Download is currently unavailable.",
+          "zh-CN": "无法完成文件安全检查，暂时无法下载"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The file security check could not be completed. Download is currently unavailable.",
+          "zh-CN": "无法完成文件安全检查，暂时无法下载"
+        }
+      },
+      "project_archived": {
+        "title": {
+          "en-US": "Project archived",
+          "zh-CN": "项目已归档"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "This project is archived. Restore it before creating an Issue.",
+          "zh-CN": "项目已归档，无法创建 Issue。请恢复项目后重试。"
+        }
+      },
+      "version_conflict": {
+        "title": {
+          "en-US": "Profile changed",
+          "zh-CN": "资料已被更新"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Reopen the editor and check the latest profile before updating it.",
+          "zh-CN": "请重新打开编辑页，核对最新资料后再修改。"
+        }
+      },
+      "file_not_uploaded": {
+        "title": {
+          "en-US": "The file upload is not complete",
+          "zh-CN": "文件上传尚未完成"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The file upload is not complete",
+          "zh-CN": "文件上传尚未完成"
+        }
+      },
+      "max_output_tokens": {
+        "title": {
+          "en-US": "Response incomplete",
+          "zh-CN": "回答未完成"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The model reached its output token limit and the response is incomplete. Please switch models or narrow the request, then retry.",
+          "zh-CN": "模型输出达到长度上限，本次回答未完成。请切换模型或缩小问题范围后重试。"
+        }
+      },
+      "origin_not_allowed": {
+        "title": {
+          "en-US": "Upload unavailable in this environment",
+          "zh-CN": "当前环境无法上传"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Check the service configuration or contact your administrator.",
+          "zh-CN": "请检查服务环境配置或联系管理员。"
+        }
+      },
+      "discussion_archived": {
+        "title": {
+          "en-US": "Discussion archived",
+          "zh-CN": "讨论已归档"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "This discussion is archived. For now, only its history is available.",
+          "zh-CN": "此讨论已归档，暂时仅可查看历史内容。"
+        }
+      },
+      "memory_insufficient": {
+        "title": {
+          "en-US": "Insufficient available memory",
+          "zh-CN": "执行环境可用内存不足"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The execution environment does not have enough available memory to complete this operation. Close unused applications or tasks, then try again.",
+          "zh-CN": "执行环境的可用内存不足，无法完成本次操作。请关闭不再使用的程序或任务后重试。"
+        }
+      },
+      "storage_unavailable": {
+        "title": {
+          "en-US": "Avatar upload unavailable",
+          "zh-CN": "头像上传暂不可用"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Retry later. Your saved avatar has not changed.",
+          "zh-CN": "请稍后重试，原头像未更改。"
+        }
+      },
+      "USER_PHONE_NOT_FOUND": {
+        "title": {
+          "en-US": "Linked phone number unavailable",
+          "zh-CN": "无法获取关联手机号"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The phone number required for this external model could not be retrieved. Check your account's linked phone number and retry, or select another model.",
+          "zh-CN": "暂时无法获取使用外部模型所需的手机号。检查账号绑定信息后重试，或选择其他模型。"
+        }
+      },
+      "filesystem_io_failed": {
+        "title": {
+          "en-US": "File system operation failed",
+          "zh-CN": "执行环境文件系统操作失败"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "A file system read or write operation failed in the execution environment. Check whether the storage location is accessible, then try again.",
+          "zh-CN": "执行环境的文件系统读写失败。请检查相关存储位置是否可访问后重试。"
+        }
+      },
+      "storage_insufficient": {
+        "title": {
+          "en-US": "Insufficient disk space",
+          "zh-CN": "执行环境磁盘空间不足"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The execution environment does not have enough available disk space to complete this operation. Free up disk space, then try again.",
+          "zh-CN": "执行环境的可用磁盘空间不足，无法完成本次操作。请释放磁盘空间后重试。"
+        }
+      },
+      "file_content_rejected": {
+        "title": {
+          "en-US": "The file security policy prevents downloading this file.",
+          "zh-CN": "文件安全检查阻止下载"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The file security policy prevents downloading this file.",
+          "zh-CN": "文件安全检查阻止下载"
+        }
+      },
+      "EXTERNAL_TOKEN_TIMEOUT": {
+        "title": {
+          "en-US": "External model service unavailable",
+          "zh-CN": "外部模型服务暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This provider's model service is temporarily unavailable. Retry later or select another model.",
+          "zh-CN": "暂时无法连接或使用该渠道的模型服务。稍后重试，或选择其他模型。"
+        }
+      },
+      "issue_execution_active": {
+        "title": {
+          "en-US": "Task in progress",
+          "zh-CN": "任务正在执行"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "A task is currently running. Wait for it to finish, then try again.",
+          "zh-CN": "当前有任务正在执行，请等待执行完成后重试。"
+        }
+      },
+      "moderation_unavailable": {
+        "title": {
+          "en-US": "Text moderation temporarily unavailable",
+          "zh-CN": "文本审核暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Text moderation is temporarily unavailable and the message was not published. Your content is preserved. Retry later.",
+          "zh-CN": "文本审核暂不可用，消息未发布。内容已保留，可稍后重试。"
+        }
+      },
+      "project_member_removed": {
+        "title": {
+          "en-US": "Unable to rejoin from this link",
+          "zh-CN": "无法通过链接重新加入项目"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "You were previously removed from this project. Ask a project administrator to invite you again.",
+          "zh-CN": "你此前已被移出此项目，请联系项目管理员重新邀请。"
+        }
+      },
+      "unsupported_media_type": {
+        "title": {
+          "en-US": "Unsupported image format",
+          "zh-CN": "不支持该图片格式"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Choose a static PNG, JPEG, WebP, or a GIF image. APNG and animated WebP are not supported.",
+          "zh-CN": "请选择静态 PNG、JPEG、WebP 或 GIF 图片；不支持 APNG 和动画 WebP。"
+        }
+      },
+      "IMAGE_PROCESSING_FAILED": {
+        "title": {
+          "en-US": "Image processing failed",
+          "zh-CN": "图片处理失败"
+        },
+        "source": "minitokcli",
+        "actions": [],
+        "message": {
+          "en-US": "You can try using a different image and resending your message.",
+          "zh-CN": "您可尝试更换图片后重新发送。"
+        }
+      },
+      "USER_PHONE_QUERY_FAILED": {
+        "title": {
+          "en-US": "Linked phone number unavailable",
+          "zh-CN": "无法获取关联手机号"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The phone number required for this external model could not be retrieved. Check your account's linked phone number and retry, or select another model.",
+          "zh-CN": "暂时无法获取使用外部模型所需的手机号。检查账号绑定信息后重试，或选择其他模型。"
+        }
+      },
+      "client_upgrade_required": {
+        "title": {
+          "en-US": "Update minitok to join",
+          "zh-CN": "请升级 minitok 后加入"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "This invitation requires minitok 0.4.0 or later. Update minitok, then open the invitation link again.",
+          "zh-CN": "此邀请需要使用 minitok 0.4.0 或更高版本。请升级后重新打开邀请链接。"
+        }
+      },
+      "file_type_not_supported": {
+        "title": {
+          "en-US": "File type not supported",
+          "zh-CN": "不支持此文件类型"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "This file type is not supported. Choose a different file type.",
+          "zh-CN": "不支持此文件类型。请选择其他类型的文件。"
+        }
+      },
+      "filesystem_access_denied": {
+        "title": {
+          "en-US": "Execution environment access restricted",
+          "zh-CN": "执行环境访问受限"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Access permissions or read-only restrictions in the execution environment prevent this operation. Check the permissions and directory status, then try again.",
+          "zh-CN": "执行环境的访问权限或只读限制阻止了本次操作。请检查相关位置的访问权限和只读状态后重试。"
+        }
+      },
+      "member_capacity_exceeded": {
+        "title": {
+          "en-US": "Member limit reached",
+          "zh-CN": "成员已达上限"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "This collaboration space has reached its member limit. Contact an administrator and try again.",
+          "zh-CN": "当前协作空间的成员数量已达上限，请联系管理员后重试。"
+        }
+      },
+      "open_files_limit_reached": {
+        "title": {
+          "en-US": "Open file limit reached",
+          "zh-CN": "执行环境打开文件数量达到上限"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The execution environment has reached the limit on open files and cannot complete this operation. Close unused applications or tasks, then try again.",
+          "zh-CN": "执行环境中同时打开的文件数量已达到系统上限，无法完成本次操作。请关闭不再使用的程序或任务后重试。"
+        }
+      },
+      "organization_unavailable": {
+        "title": {
+          "en-US": "Organization information unavailable",
+          "zh-CN": "暂时无法确认组织信息"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Member organization information could not be verified. Try again later.",
+          "zh-CN": "暂时无法确认成员的组织信息，请稍后重试。"
+        }
+      },
+      "EXTERNAL_TOKEN_AUTH_FAILED": {
+        "title": {
+          "en-US": "External model service unavailable",
+          "zh-CN": "外部模型服务暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This provider's model service is temporarily unavailable. Retry later or select another model.",
+          "zh-CN": "暂时无法连接或使用该渠道的模型服务。稍后重试，或选择其他模型。"
+        }
+      },
+      "EXTERNAL_TOKEN_UNAVAILABLE": {
+        "title": {
+          "en-US": "External model service unavailable",
+          "zh-CN": "外部模型服务暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This provider's model service is temporarily unavailable. Retry later or select another model.",
+          "zh-CN": "暂时无法连接或使用该渠道的模型服务。稍后重试，或选择其他模型。"
+        }
+      },
+      "REPEATED_TOOL_CALL_STOPPED": {
+        "title": {
+          "en-US": "Repeated tool calls stopped",
+          "zh-CN": "已停止重复调用工具"
+        },
+        "source": "minitokcli",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "The same tool was requested repeatedly with identical arguments, so execution was stopped. Retry, or adjust your prompt if this continues.",
+          "zh-CN": "检测到同一工具以相同参数连续调用，已停止本次执行。可以重试；如再次出现，请调整提示词后继续。"
+        }
+      },
+      "EXTERNAL_TOKEN_RATE_LIMITED": {
+        "title": {
+          "en-US": "External model service unavailable",
+          "zh-CN": "外部模型服务暂不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "This provider's model service is temporarily unavailable. Retry later or select another model.",
+          "zh-CN": "暂时无法连接或使用该渠道的模型服务。稍后重试，或选择其他模型。"
+        }
+      },
+      "EXTERNAL_MODEL_QUOTA_EXCEEDED": {
+        "title": {
+          "en-US": "Insufficient external model quota",
+          "zh-CN": "外部模型额度不足"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "rechargeProvider",
+            "role": "primary",
+            "label": {
+              "en-US": "Top up",
+              "zh-CN": "前往充值"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Insufficient quota for the external model. Please purchase or top up your quota.",
+          "zh-CN": "外部模型可用额度不足，请购买或补充额度"
+        }
+      },
+      "project_organization_mismatch": {
+        "title": {
+          "en-US": "Unable to join this project",
+          "zh-CN": "无法加入此项目"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "Your signed-in account and the project owner belong to different organizations. Sign in with an account in the project owner’s organization, then reopen this link.",
+          "zh-CN": "当前登录的账号与项目所有者不属于同一组织。请使用与项目所有者属于同一组织的账号登录后，重新打开此链接。"
+        }
+      },
+      "discussion_organization_mismatch": {
+        "title": {
+          "en-US": "Organization mismatch",
+          "zh-CN": "组织不一致"
+        },
+        "source": "service",
+        "actions": [],
+        "message": {
+          "en-US": "The selected members belong to a different organization. Select members from your organization and try again.",
+          "zh-CN": "所选成员与当前账号不属于同一组织。请选择同组织的成员后重试。"
+        }
+      },
+      "EXTERNAL_MODEL_PREPARATION_FAILED": {
+        "title": {
+          "en-US": "External model unavailable",
+          "zh-CN": "当前外部模型不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Check that the provider is enabled and your subscription is active, then retry or select another model.",
+          "zh-CN": "检查对应渠道的启用与订阅状态后重试，或选择其他模型。"
+        }
+      },
+      "EXTERNAL_MODEL_USER_NOT_AVAILABLE": {
+        "title": {
+          "en-US": "External model unavailable",
+          "zh-CN": "当前外部模型不可用"
+        },
+        "source": "service",
+        "actions": [
+          {
+            "id": "retry",
+            "role": "primary",
+            "label": {
+              "en-US": "Retry",
+              "zh-CN": "重试"
+            }
+          }
+        ],
+        "message": {
+          "en-US": "Check that the provider is enabled and your subscription is active, then retry or select another model.",
+          "zh-CN": "检查对应渠道的启用与订阅状态后重试，或选择其他模型。"
+        }
+      }
+    }
+  }
+}

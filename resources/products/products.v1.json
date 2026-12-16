@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "minitok",
+      "channel": "stable",
+      "displayName": "minitok",
+      "electronApplicationName": "minitok",
+      "appId": "com.minitok.desktop",
+      "dataDirectoryName": "com.minitok.desktop.stable",
+      "packageName": "minitok",
+      "protocolScheme": "minitok",
+      "windowsLauncherDirectory": "minitok\\minitok Launcher",
+      "windowsLauncherFileName": "minitok Launcher.exe",
+      "windowsLauncherMutexName": "Local\\MinitokWindowsLauncher",
+      "iconDirectory": "minitok",
+      "dataDirectoryNames": {
+        "stable": "com.minitok.desktop",
+        "canary": "com.minitok.desktop.canary"
+      },
+      "desktopUpdateDownloadBaseUrl": "https://download.minitok.dev/releases"
+    },
+    {
+      "id": "minitok-cn",
+      "channel": "stable",
+      "displayName": "minitok",
+      "electronApplicationName": "minitok",
+      "appId": "com.minitok.desktop",
+      "dataDirectoryName": "com.minitok.desktop.stable",
+      "packageName": "minitok",
+      "protocolScheme": "minitok",
+      "windowsLauncherDirectory": "minitok\\minitok Launcher",
+      "windowsLauncherFileName": "minitok Launcher.exe",
+      "windowsLauncherMutexName": "Local\\MinitokWindowsLauncher",
+      "iconDirectory": "minitok",
+      "dataDirectoryNames": {
+        "stable": "com.minitok.desktop",
+        "canary": "com.minitok.desktop.canary"
+      },
+      "desktopUpdateDownloadBaseUrl": "https://download.minitok.dev/releases"
+    }
+  ]
+}

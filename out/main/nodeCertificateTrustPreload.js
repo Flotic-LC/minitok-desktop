@@ -1,0 +1,2 @@
+import{i as e}from"./chunks/D9tVsNsL.js";import"node:tls";import"node:crypto";import"node:perf_hooks";import"./chunks/DWgaNukM.js";import"node:https";import"node:module";const t=e();process.stderr.write("[node-certificate-trust] "+JSON.stringify({status:t.status,systemCertificateCount:t.systemCertificateCount,retainedSystemCertificateCount:t.retainedSystemCertificateCount,partialTrustChainEnabled:t.partialTrustChainEnabled,...t.failureStage?{failureStage:t.failureStage}:{}})+`
+`);

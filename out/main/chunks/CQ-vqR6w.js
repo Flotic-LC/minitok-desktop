@@ -1,0 +1,1 @@
+import{open as o}from"node:fs/promises";async function a(t,n=process.platform==="win32"?"unsupported":"required"){if(n==="unsupported")return;const r=await o(t,"r");try{await r.sync()}finally{await r.close()}}export{a as s};

@@ -1,0 +1,1 @@
+"use strict";var r=require("electron");var n="crash:capture-binding";process.isMainFrame&&r.ipcRenderer.on(n,(a,e)=>{typeof e=="string"&&/^[a-f0-9]{64}$/u.test(e)?r.crashReporter.addExtraParameter("minitok_capture_binding",e):r.crashReporter.removeExtraParameter("minitok_capture_binding")});

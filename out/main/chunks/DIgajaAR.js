@@ -1,0 +1,1 @@
+import{o as n}from"./Ds4QzeGf.js";const s=(o,c)=>{const r=n(o,c);return{prepare:t=>{const a=r.prepare(t);return{all:(...e)=>a.all(...e),get:(...e)=>a.get(...e),run:(...e)=>{a.run(...e)}}},exec:t=>r.exec(t),close:()=>r.close()}};export{s as d};

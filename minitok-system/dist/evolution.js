@@ -1,0 +1,548 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { app } from 'electron';
+// ============================================================================
+// Constants
+// ============================================================================
+const MAX_OUTCOMES = 100;
+const MAX_PROMPT_CHARS = 4000;
+const LOCK_TIMEOUT_MS = 30000;
+const LOCK_STALE_MS = 120000;
+const LOCK_RETRY_DELAY_MS = 50;
+const TIMEOUT_THRESHOLD = 3;
+const LOW_SUCCESS_RATE = 0.5;
+const MAX_TIMEOUT = 900;
+const MAX_CYCLES = 5;
+const MIN_RETRIES = 0;
+const TIMEOUT_INCREASE_FACTOR = 1.3;
+const HIGH_COMPLEXITY_CATEGORIES = new Set(['type_error', 'syntax', 'import', 'timeout']);
+const FAILURE_CATEGORIES = ['type_error', 'lint', 'test', 'validation', 'syntax', 'import', 'timeout', 'api_error', 'unknown'];
+const CATEGORY_KEYWORDS = {
+    type_error: ['mypy', 'tsc', 'ts23', 'ts24', 'ts25', 'ts27', 'ts28', 'incompatible type', 'incompatible return', 'not assignable', 'no overload', 'does not exist on type', 'argument of type', 'expected type', 'cannot find name'],
+    lint: ['lint', 'eslint', 'style', 'format'],
+    test: ['test', 'assertion', 'expect', 'assert'],
+    validation: ['validation', 'schema', 'type', 'typecheck'],
+    syntax: ['syntax', 'parse', 'unexpected token'],
+    import: ['import', 'require', 'module not found', 'cannot find module'],
+    timeout: ['timeout', 'timed out', 'deadline exceeded'],
+    api_error: ['api', 'rate limit', '429', '500', '503'],
+    unknown: [],
+};
+const REPAIR_STRATEGIES = {
+    type_error: [
+        'Run the static type checker to localize the diagnostic: `tsc --noEmit -p tsconfig.json`.',
+        'Inspect the reported line: reconcile the inferred type with the expected type.',
+        'Add explicit parameter/return types and fix TS error codes (e.g. TS2339, TS2345, TS2322).',
+        'If the mismatch stems from a missing import or wrong generic parameterization, import the correct symbol.',
+    ],
+    lint: [
+        'Re-run the linter (`eslint .` or `prettier --check .`) to reproduce the reported violations.',
+        'Apply the formatter and fix unused variables, missing semicolons, and import order.',
+    ],
+    test: [
+        'Re-run the failing test suite with verbose output to capture the exact assertion.',
+        'Fix the assertion or the implementation logic; add a regression test if needed.',
+    ],
+    validation: [
+        'Validate the changed data against the schema and correct field types or required keys.',
+        'Check for missing properties or coercion mismatches.',
+    ],
+    syntax: [
+        'Run the language parser/compiler to surface the parse error location.',
+        'Fix the offending line (unexpected token, unbalanced bracket, or indentation).',
+    ],
+    import: [
+        'Verify the module path and that the dependency is installed (`npm ls <pkg>`).',
+        'Add the missing import statement or correct the relative path.',
+    ],
+    timeout: [
+        'Reduce the operation scope: chunk large inputs, add pagination, raise the timeout.',
+        'Profile the slow path and cut redundant work.',
+    ],
+    api_error: [
+        'Inspect the provider error code (429/5xx) and honor Retry-After.',
+        'Fall back to an alternative provider/model when available; cap request size.',
+    ],
+    unknown: [
+        'Inspect the raw failure output and the verification command result.',
+        'Narrow the change to a minimal diff and re-verify incrementally.',
+    ],
+};
+// ============================================================================
+// File Lock (simplified for Electron single-process)
+// ============================================================================
+function sleepSync(ms) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+function acquireLock(file, timeoutMs = LOCK_TIMEOUT_MS) {
+    const lock = file + '.lock';
+    const started = Date.now();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    while (Date.now() - started < timeoutMs) {
+        try {
+            const token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+            const fd = fs.openSync(lock, 'wx', 0o600);
+            fs.writeSync(fd, JSON.stringify({ pid: process.pid, token, created_at: Date.now() }), 0, 'utf8');
+            return { fd, lock, token };
+        }
+        catch (error) {
+            if (error.code !== 'EEXIST')
+                throw error;
+            try {
+                const current = JSON.parse(fs.readFileSync(lock, 'utf8'));
+                const stat = fs.statSync(lock);
+                const heartbeatAt = Number(current.created_at || stat.mtimeMs);
+                if (Date.now() - heartbeatAt > LOCK_STALE_MS) {
+                    fs.unlinkSync(lock);
+                }
+            }
+            catch { /* ignore */ }
+            sleepSync(LOCK_RETRY_DELAY_MS);
+        }
+    }
+    throw new Error('KnowledgeStore lock acquisition timed out');
+}
+function releaseLock(lockState) {
+    try {
+        fs.closeSync(lockState.fd);
+    }
+    catch { /* ignore */ }
+    try {
+        const owner = JSON.parse(fs.readFileSync(lockState.lock, 'utf8'));
+        if (owner.token === lockState.token)
+            fs.unlinkSync(lockState.lock);
+    }
+    catch (error) {
+        if (error.code && error.code !== 'ENOENT')
+            throw error;
+    }
+}
+// ============================================================================
+// KnowledgeStore
+// ============================================================================
+function storeFile() {
+    return path.join(app.getPath('userData'), 'evolution', 'outcomes.json');
+}
+let cache = null;
+function loadOutcomes() {
+    if (cache)
+        return cache;
+    try {
+        const raw = fs.readFileSync(storeFile(), 'utf-8');
+        const parsed = JSON.parse(raw);
+        cache = Array.isArray(parsed) ? parsed : [];
+    }
+    catch {
+        cache = [];
+    }
+    return cache;
+}
+function saveOutcomes(outcomes) {
+    cache = outcomes;
+    const file = storeFile();
+    const dir = path.dirname(file);
+    fs.mkdirSync(dir, { recursive: true });
+    if (outcomes.length > MAX_OUTCOMES) {
+        outcomes = outcomes.slice(-MAX_OUTCOMES);
+        cache = outcomes;
+    }
+    const tmp = file + '.tmp.' + process.pid + '.' + Date.now();
+    try {
+        fs.writeFileSync(tmp, JSON.stringify(outcomes, null, 2), { encoding: 'utf-8', mode: 0o600 });
+        fs.renameSync(tmp, file);
+    }
+    catch (e) {
+        try {
+            fs.unlinkSync(tmp);
+        }
+        catch { /* ignore */ }
+        throw e;
+    }
+}
+export function recordOutcome(outcome) {
+    const record = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        timestamp: new Date().toISOString(),
+        ...outcome,
+    };
+    const lockState = acquireLock(storeFile());
+    try {
+        const outcomes = loadOutcomes();
+        outcomes.push(record);
+        saveOutcomes(outcomes);
+    }
+    finally {
+        releaseLock(lockState);
+    }
+    return record;
+}
+export function recordSuccess(goal, cycles, duration_ms, files_changed, total_tokens) {
+    return recordOutcome({
+        goal: goal.slice(0, 500),
+        status: 'success',
+        cycles,
+        duration_ms,
+        files_changed,
+        total_tokens,
+    });
+}
+export function recordFailure(goal, cycles, duration_ms, files_changed, errorMessage, total_tokens) {
+    const category = categorizeFailure(errorMessage);
+    return recordOutcome({
+        goal: goal.slice(0, 500),
+        status: 'failure',
+        cycles,
+        duration_ms,
+        files_changed,
+        total_tokens,
+        failure_category: category,
+        summary: errorMessage.slice(0, 500),
+    });
+}
+export function getAllOutcomes() {
+    return [...loadOutcomes()];
+}
+export function getRecentOutcomes(n = 10) {
+    return loadOutcomes().slice(-n);
+}
+// ============================================================================
+// FailureAnalyzer
+// ============================================================================
+export function categorizeFailure(message) {
+    const lower = (message || '').toLowerCase();
+    for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+        if (keywords.some(kw => lower.includes(kw))) {
+            return category;
+        }
+    }
+    return 'unknown';
+}
+export function suggestRepair(messageOrCategory) {
+    const category = FAILURE_CATEGORIES.includes(messageOrCategory)
+        ? messageOrCategory
+        : categorizeFailure(messageOrCategory);
+    return REPAIR_STRATEGIES[category] || REPAIR_STRATEGIES.unknown;
+}
+export function analyzeFailureMessage(message) {
+    const category = categorizeFailure(message);
+    const repairStrategies = REPAIR_STRATEGIES[category] || REPAIR_STRATEGIES.unknown;
+    return {
+        category,
+        repairStrategies,
+        highComplexity: HIGH_COMPLEXITY_CATEGORIES.has(category),
+        isTypeError: category === 'type_error',
+    };
+}
+// ============================================================================
+// Pattern Analysis
+// ============================================================================
+export function analyzeFailurePatterns(outcomes) {
+    const failures = outcomes.filter(o => o.status !== 'success');
+    if (failures.length === 0) {
+        return { patterns: [], recommendations: [] };
+    }
+    const categoryCounts = {};
+    for (const f of failures) {
+        const cat = f.failure_category || categorizeFailure(f.summary || '');
+        if (!categoryCounts[cat])
+            categoryCounts[cat] = { count: 0, last_occurrence: f.timestamp };
+        categoryCounts[cat].count++;
+        if (f.timestamp > categoryCounts[cat].last_occurrence) {
+            categoryCounts[cat].last_occurrence = f.timestamp;
+        }
+    }
+    const patterns = Object.entries(categoryCounts)
+        .map(([category, data]) => ({ category: category, ...data }))
+        .sort((a, b) => b.count - a.count);
+    const recommendations = [];
+    const totalRuns = outcomes.length;
+    const totalFailures = failures.length;
+    const successRate = 1 - (totalFailures / totalRuns);
+    if (successRate < LOW_SUCCESS_RATE) {
+        recommendations.push(`Low success rate (${(successRate * 100).toFixed(0)}%). Consider increasing max_cycles or breaking tasks into smaller steps.`);
+    }
+    const timeoutFailures = categoryCounts.timeout?.count || 0;
+    if (timeoutFailures >= TIMEOUT_THRESHOLD) {
+        recommendations.push(`${timeoutFailures} timeout failures detected. Consider reducing operation scope or increasing timeouts.`);
+    }
+    const apiErrors = categoryCounts.api_error?.count || 0;
+    if (apiErrors >= 2) {
+        recommendations.push(`${apiErrors} API errors detected. Consider adding provider fallback or reducing request frequency.`);
+    }
+    return { patterns, recommendations };
+}
+export function recommendPolicy(patterns, currentPolicy = {}, successRate = 0) {
+    const reasons = [];
+    const recommended = {
+        timeout_sec: currentPolicy.timeout_sec || 600,
+        max_retries: currentPolicy.max_retries || 3,
+        max_cycles: currentPolicy.max_cycles || 3,
+    };
+    for (const pattern of patterns) {
+        if (pattern.category === 'timeout' && pattern.count >= 3) {
+            const newTimeout = Math.min(Math.round(recommended.timeout_sec * TIMEOUT_INCREASE_FACTOR), MAX_TIMEOUT);
+            if (newTimeout > recommended.timeout_sec) {
+                recommended.timeout_sec = newTimeout;
+                reasons.push(`Timeout increased to ${newTimeout}s (${pattern.count} timeout failures)`);
+            }
+        }
+        if (pattern.category === 'api_error' && pattern.count >= 2) {
+            recommended.max_retries = Math.min(recommended.max_retries + 1, 5);
+            reasons.push(`Retries increased to ${recommended.max_retries} (${pattern.count} API errors)`);
+        }
+        if (pattern.category === 'test' && pattern.count >= 3) {
+            recommended.max_cycles = Math.min(recommended.max_cycles + 1, MAX_CYCLES);
+            reasons.push(`Max cycles increased to ${recommended.max_cycles} (${pattern.count} test failures need more iterations)`);
+        }
+    }
+    if (successRate >= 0.8 && patterns.length > 0) {
+        const newCycles = Math.max(recommended.max_cycles - 1, 1);
+        if (newCycles < recommended.max_cycles) {
+            recommended.max_cycles = newCycles;
+            reasons.push(`Max cycles decreased to ${newCycles} (${Math.round(successRate * 100)}% success rate)`);
+        }
+    }
+    recommended.max_retries = Math.max(recommended.max_retries, MIN_RETRIES);
+    recommended.max_cycles = Math.max(recommended.max_cycles, 1);
+    return { recommended, reasons };
+}
+export class EscalationEngine {
+    failureThreshold;
+    tokenHardLimit;
+    tokenStopRatio;
+    state = new Map();
+    constructor(options = {}) {
+        this.failureThreshold = options.failureThreshold || 2;
+        this.tokenHardLimit = options.tokenHardLimit || 2_000_000;
+        this.tokenStopRatio = options.tokenStopRatio || 0.9;
+    }
+    ctx(goalKey) {
+        if (!this.state.has(goalKey)) {
+            this.state.set(goalKey, {
+                consecutiveFailures: 0,
+                escalated: false,
+                totalTokens: 0,
+                lastCategory: 'unknown',
+            });
+        }
+        return this.state.get(goalKey);
+    }
+    reset(goalKey) {
+        this.state.delete(goalKey);
+    }
+    shouldStop(tokens) {
+        return tokens >= this.tokenHardLimit * this.tokenStopRatio;
+    }
+    recordCycleOutcome(goalKey, outcome) {
+        const ctx = this.ctx(goalKey);
+        ctx.lastCategory = outcome.category || 'unknown';
+        ctx.totalTokens += outcome.tokens || 0;
+        if (this.shouldStop(ctx.totalTokens)) {
+            return {
+                escalate: false,
+                stop: true,
+                humanEscalation: true,
+                reason: 'token_exhausted',
+                stopReason: `Token hard limit approached (${ctx.totalTokens.toLocaleString()} tokens). Stopping and escalating to a human reviewer.`,
+            };
+        }
+        if (outcome.success) {
+            ctx.consecutiveFailures = 0;
+            ctx.escalated = false;
+            return { escalate: false, stop: false, humanEscalation: false };
+        }
+        ctx.consecutiveFailures += 1;
+        const highComplexity = HIGH_COMPLEXITY_CATEGORIES.has(ctx.lastCategory);
+        const thresholdMet = ctx.consecutiveFailures >= this.failureThreshold;
+        if (!ctx.escalated && (thresholdMet || highComplexity)) {
+            ctx.escalated = true;
+            ctx.consecutiveFailures = 0;
+            return {
+                escalate: true,
+                stop: false,
+                humanEscalation: false,
+                reason: highComplexity
+                    ? `High-complexity ${ctx.lastCategory} error — injecting reasoning instructions.`
+                    : `Repeated failures (≥${this.failureThreshold}) — injecting reasoning instructions.`,
+                injectReasoning: true,
+            };
+        }
+        return {
+            escalate: false,
+            stop: false,
+            humanEscalation: false,
+            reason: highComplexity ? `High-complexity ${ctx.lastCategory} flagged, awaiting escalation window.` : undefined,
+        };
+    }
+}
+// ============================================================================
+// Evolution Opt-In (for future upload)
+// ============================================================================
+function optInFile() {
+    return path.join(app.getPath('userData'), 'evolution', 'optin.json');
+}
+export function isOptInEnabled() {
+    try {
+        const data = fs.readFileSync(optInFile(), 'utf-8');
+        const parsed = JSON.parse(data);
+        return parsed.enabled === true;
+    }
+    catch {
+        return false;
+    }
+}
+export function enableOptIn() {
+    const file = optInFile();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ enabled: true, enabled_at: new Date().toISOString() }, null, 2), 'utf-8');
+    fs.renameSync(tmp, file);
+}
+export function disableOptIn() {
+    const file = optInFile();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ enabled: false, disabled_at: new Date().toISOString() }, null, 2), 'utf-8');
+    fs.renameSync(tmp, file);
+}
+export function getOptInStatus() {
+    try {
+        const data = fs.readFileSync(optInFile(), 'utf-8');
+        return JSON.parse(data);
+    }
+    catch {
+        return { enabled: false };
+    }
+}
+// ============================================================================
+// Sanitizer (for future upload)
+// ============================================================================
+const ALLOWED_FIELDS = {
+    status: { type: 'enum', required: true, values: ['success', 'failure', 'partial'] },
+    cycles: { type: 'integer', required: true, min: 0, max: 100 },
+    duration_ms: { type: 'integer', required: true, min: 0, max: 3_600_000 },
+    files_changed: { type: 'integer', required: true, min: 0, max: 1000 },
+    total_tokens: { type: 'integer', required: false, min: 0, max: 10_000_000 },
+    failure_category: { type: 'enum', required: false, values: ['lint', 'test', 'validation', 'type_error', 'timeout', 'api_error', 'unknown'] },
+};
+export function sanitizeEvolutionOutcome(outcome) {
+    if (!outcome || typeof outcome !== 'object' || Array.isArray(outcome)) {
+        return { ok: false, reason: 'Outcome must be a non-null object' };
+    }
+    const allowedKeys = new Set(Object.keys(ALLOWED_FIELDS));
+    for (const key of Object.keys(outcome)) {
+        if (!allowedKeys.has(key)) {
+            return { ok: false, reason: `Forbidden field: ${key}` };
+        }
+    }
+    const result = {};
+    for (const [field, spec] of Object.entries(ALLOWED_FIELDS)) {
+        const value = outcome[field];
+        if (value === undefined || value === null) {
+            if (spec.required) {
+                return { ok: false, reason: `Missing required field: ${field}` };
+            }
+            continue;
+        }
+        if (spec.type === 'enum') {
+            if (typeof value !== 'string' || !spec.values?.includes(value)) {
+                return { ok: false, reason: `Invalid value for ${field}: ${JSON.stringify(value)}` };
+            }
+            result[field] = value;
+        }
+        else if (spec.type === 'integer') {
+            if (typeof value !== 'number' || !Number.isInteger(value)) {
+                return { ok: false, reason: `Field ${field} must be an integer` };
+            }
+            if (spec.min !== undefined && value < spec.min) {
+                return { ok: false, reason: `Field ${field} out of range [${spec.min}, ${spec.max}]: ${value}` };
+            }
+            if (spec.max !== undefined && value > spec.max) {
+                return { ok: false, reason: `Field ${field} out of range [${spec.min}, ${spec.max}]: ${value}` };
+            }
+            result[field] = value;
+        }
+    }
+    return { ok: true, payload: result };
+}
+// ============================================================================
+// Prompt Builder (wired into agent loop)
+// ============================================================================
+export function buildEvolutionPrompt(currentGoal) {
+    const outcomes = loadOutcomes();
+    if (outcomes.length === 0)
+        return '';
+    const relevant = currentGoal
+        ? outcomes.filter(o => o.goal.toLowerCase().includes(currentGoal.toLowerCase())).slice(-10)
+        : outcomes.slice(-10);
+    if (relevant.length === 0)
+        return '';
+    const failures = relevant.filter(o => o.status === 'failure');
+    const successes = relevant.filter(o => o.status === 'success');
+    const parts = ['## Evolution Knowledge (past agent experiences)'];
+    if (failures.length > 0) {
+        parts.push('\n### Past failures to avoid:');
+        for (const f of failures.slice(-5)) {
+            let line = `- ${f.goal.slice(0, 100)}`;
+            if (f.failure_category)
+                line += ` [${f.failure_category}]`;
+            if (f.summary)
+                line += ` → ${f.summary.slice(0, 100)}`;
+            const repair = f.failure_category ? REPAIR_STRATEGIES[f.failure_category] : null;
+            if (repair && repair.length > 0) {
+                line += ` → Fix: ${repair[0]}`;
+            }
+            parts.push(line);
+        }
+    }
+    if (successes.length > 0) {
+        parts.push('\n### Past successes to follow:');
+        for (const s of successes.slice(-5)) {
+            parts.push(`- ${s.goal.slice(0, 100)} (${s.cycles} cycles, ${s.files_changed} files)`);
+        }
+    }
+    const result = parts.join('\n');
+    return result.length > MAX_PROMPT_CHARS ? result.slice(0, MAX_PROMPT_CHARS) + '\n...(truncated)' : result;
+}
+// ============================================================================
+// Stats
+// ============================================================================
+export function getEvolutionStats() {
+    const outcomes = loadOutcomes();
+    const total = outcomes.length;
+    if (total === 0) {
+        return {
+            total: 0,
+            success_rate: 0,
+            avg_cycles: 0,
+            avg_duration_ms: 0,
+            avg_tokens: 0,
+            patterns: [],
+            recommendations: [],
+        };
+    }
+    const successes = outcomes.filter(o => o.status === 'success').length;
+    const avgCycles = outcomes.reduce((s, o) => s + o.cycles, 0) / total;
+    const avgDuration = outcomes.reduce((s, o) => s + o.duration_ms, 0) / total;
+    const avgTokens = outcomes.reduce((s, o) => s + (o.total_tokens || 0), 0) / total;
+    const { patterns, recommendations } = analyzeFailurePatterns(outcomes);
+    return {
+        total,
+        success_rate: successes / total,
+        avg_cycles: Math.round(avgCycles * 100) / 100,
+        avg_duration_ms: Math.round(avgDuration),
+        avg_tokens: Math.round(avgTokens),
+        patterns,
+        recommendations,
+    };
+}
+export function clearEvolutionStore() {
+    const lockState = acquireLock(storeFile());
+    try {
+        saveOutcomes([]);
+    }
+    finally {
+        releaseLock(lockState);
+    }
+}
+//# sourceMappingURL=evolution.js.map

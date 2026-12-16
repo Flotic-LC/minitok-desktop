@@ -1,0 +1,1 @@
+const O="MINITOK_DESKTOP_HOOK_MOCK_RULES";export{O as Q};
