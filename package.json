@@ -77,7 +77,10 @@
       ]
     },
     "npmRebuild": false,
-    "afterPack": "./scripts/strip-asar-brand.mjs"
+    "afterPack": [
+      "./scripts/strip-asar-brand.mjs",
+      "./scripts/inject-linux-natives.mjs"
+    ]
   },
   "dependencies": {
     "@minitok-ai/minitok-agent-sdk": "1.0.62-alpha.30",
