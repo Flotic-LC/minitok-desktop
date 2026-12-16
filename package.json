@@ -38,6 +38,12 @@
       "minitok-system/dist/**/*",
       "resources/**/*"
     ],
+    "extraResources": [
+      {
+        "from": "resources/application-icons",
+        "to": "application-icons"
+      }
+    ],
     "asarUnpack": [
       "**/*.node",
       "**/node-pty/**",
