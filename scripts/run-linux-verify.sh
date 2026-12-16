@@ -4,7 +4,7 @@
 set -euo pipefail
 
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="$PROJ/release-linux/linux-unpacked/minitok-desktop"
+BIN="$PROJ/${OUT_DIR:-release-linux}/linux-unpacked/minitok-desktop"
 LOG="${LOG:-/mnt/c/Users/J1/AppData/Local/Temp/mtk-linux-boot.log}"
 PORT="${PORT:-9562}"
 
