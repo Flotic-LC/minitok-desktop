@@ -635,7 +635,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   width: min(680px, 90vw);
   background: var(--bg-elev-1);
   border: 1px solid var(--separator);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-lg);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
@@ -645,10 +645,10 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   border: none;
   border-bottom: 1px solid var(--separator-strong);
   border-radius: 0;
-  padding: 12px 14px;
+  padding: 0 14px;
   font-size: 13px;
   background: var(--bg-elev-1);
-  height: auto;
+  height: var(--ctl-h);
   outline: none;
 }
 
@@ -4306,7 +4306,7 @@ input:focus, textarea:focus, select:focus {
   text-align: center;
   background: var(--bg-material-thick);
   border: 1px solid var(--separator-strong);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-4);
   animation: about-in var(--t-slow) var(--ease-spring);
 }
@@ -4429,7 +4429,7 @@ input:focus, textarea:focus, select:focus {
   display: flex; flex-direction: column;
   background: var(--bg-material-thick);
   border: 1px solid var(--separator-strong);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-4);
   animation: about-in var(--t-slow) var(--ease-spring);
   overflow: hidden;
