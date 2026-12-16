@@ -18,28 +18,77 @@
   "scripts": {
     "start": "electron .",
     "strip": "node scripts/strip-qoder-brand.mjs",
-    "verify:brand": "node scripts/verify-qoder-brand.mjs"
+    "verify:brand": "node scripts/verify-qoder-brand.mjs",
+    "prepare:sdk": "node scripts/prepare-agent-sdk.mjs",
+    "verify:asar": "node scripts/verify-asar-brand.mjs",
+    "dist:win": "node ../minitok-desktop/node_modules/electron-builder/cli.js --win nsis --x64",
+    "dist:mac": "node ../minitok-desktop/node_modules/electron-builder/cli.js --mac dmg",
+    "dist:linux": "node ../minitok-desktop/node_modules/electron-builder/cli.js --linux AppImage"
   },
   "build": {
     "appId": "com.minitok.desktop",
     "productName": "minitok",
+    "icon": "build/icon.png",
     "directories": {
       "output": "release",
       "buildResources": "build"
     },
     "files": [
       "out/**/*",
-      "node_modules/**/*"
+      "minitok-system/dist/**/*",
+      "resources/**/*"
     ],
-    "npmRebuild": false
+    "asarUnpack": [
+      "**/*.node",
+      "**/node-pty/**",
+      "**/@img/**",
+      "**/sharp/**",
+      "**/keytar/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": true,
+      "verifyUpdateCodeSignature": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    },
+    "npmRebuild": false,
+    "afterPack": "./scripts/strip-asar-brand.mjs"
   },
   "dependencies": {
+    "@minitok-ai/minitok-agent-sdk": "1.0.62-alpha.30",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "croner": "^11.1.0",
+    "electron-updater": "^6.8.9",
+    "eventsource-parser": "^3.1.0",
     "keytar": "^7.9.0",
+    "mammoth": "^1.11.0",
+    "node-pty": "^1.1.0",
+    "pdfjs-dist": "^5.4.624",
     "proper-lockfile": "^4.1.2",
+    "sharp": "^0.34.5",
     "undici": "^8.14.1",
     "ws": "^8.23.2",
+    "xlsx": "npm:@e965/xlsx@0.20.3",
     "yaml": "^2.9.1",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "43.9.2"
   }
 }
