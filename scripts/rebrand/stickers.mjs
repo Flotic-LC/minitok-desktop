@@ -6,7 +6,8 @@ const SVG = (w, h, vb, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" w
 export function stickerSvg(w, h, name, opts = {}) {
   const seed = hashSeed(name);
   const rand = rng(seed);
-  const vname = VARIANT_NAMES[seed % VARIANT_NAMES.length];
+  const names = VARIANT_NAMES.filter((n) => n !== 'amber' && n !== 'coral');
+  const vname = names[seed % names.length];
   const v = VARIANTS[vname];
   const idp = 'st' + (seed % 9973) + 'x';
   const rx = opts.rx != null ? opts.rx : Math.min(w, h) * 0.16;

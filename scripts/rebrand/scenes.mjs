@@ -25,7 +25,7 @@ export function figureSvg(w, h, name) {
     return SVG(w, h, `0 0 ${w} ${h}`, defs, b);
   }
   // team: 5 agents connected
-  const names = ['indigo', 'aqua', 'rose', 'violet', 'amber'];
+  const names = ['indigo', 'aqua', 'rose', 'violet', 'sky'];
   const pts = [[0.2, 0.36], [0.5, 0.22], [0.8, 0.36], [0.32, 0.7], [0.68, 0.7]];
   for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
     b += `<path d="M${pts[i][0] * w} ${pts[i][1] * h}L${pts[j][0] * w} ${pts[j][1] * h}" stroke="${T.i400}" stroke-opacity=".35" stroke-width="${w * 0.003}" stroke-dasharray="${w * 0.012} ${w * 0.01}"/>`;
