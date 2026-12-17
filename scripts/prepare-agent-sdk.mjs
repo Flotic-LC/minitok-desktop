@@ -42,7 +42,7 @@ const copies = [
   ['dist/index.js', 'dist/index.js', true],
   ['dist/protocol/index.js', 'dist/protocol/index.js', true],
   ['dist/runtime-manifest.json', 'dist/runtime-manifest.json', true],
-  ['LICENSE', 'LICENSE', false],
+  ['LICENSE', 'LICENSE', true],
 ];
 for (const [from, to, doStrip] of copies) {
   const src = fs.readFileSync(path.join(SRC, from), 'utf8');
