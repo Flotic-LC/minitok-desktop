@@ -65,7 +65,7 @@ export default async function afterPack(context) {
   let reverted = 0;
   for (const raw of list) {
     const rel = raw.replace(/\\/g, '/').replace(/^\//, '');
-    if (!/\.(js|mjs|cjs|css|html|json)$/.test(rel)) continue;
+    if (!/\.(js|mjs|cjs|css|html|json|svg)$/.test(rel)) continue;
     if (SKIP.test(rel)) continue;
     const abs = path.join(tmp, rel);
     if (!fs.existsSync(abs)) continue;
@@ -75,14 +75,12 @@ export default async function afterPack(context) {
       if (rel.startsWith('node_modules/')) {
         qoderDepHits++;
         if (depSamples.length < 8) depSamples.push(rel);
-        continue;
+      } else {
+        qoderAppHits++;
       }
-      qoderAppHits++;
     }
     let after = text;
-    if (!rel.startsWith('node_modules/')) {
-      for (const [re, to] of brandReplacements) after = after.replace(re, to);
-    }
+    for (const [re, to] of brandReplacements) after = after.replace(re, to);
     for (const [re, to] of fontReplacements) after = after.replace(re, to);
     if (after === text) continue;
     const isJs = /\.(js|mjs|cjs)$/i.test(rel);

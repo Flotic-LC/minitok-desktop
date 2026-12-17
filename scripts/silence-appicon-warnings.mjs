@@ -13,6 +13,7 @@ let text = fs.readFileSync(file, 'utf8');
 const patches = [
   ['p=()=>console.warn("[ApplicationIcon] Windows shortcut projection failed")', 'p=()=>{}'],
   ['o||console.warn("[ApplicationIcon] Public shortcut update declined or failed")', 'o||void 0'],
+  ['console.warn("[ApplicationIcon] Windows tray projection failed")', 'void 0'],
 ];
 
 let applied = 0;
