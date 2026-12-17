@@ -1,4 +1,4 @@
-import { T, VARIANTS, VARIANT_NAMES, hashSeed, rng, linGrad, radGrad, star4, esc as esce } from './core.mjs';
+import { T, VARIANTS, VARIANT_NAMES, hashSeed, rng, linGrad, radGrad, star4, markShape, esc as esce } from './core.mjs';
 import { toki, placeToki, tokiSvg } from './toki.mjs';
 
 const SVG = (w, h, vb, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}" fill="none">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
@@ -47,7 +47,7 @@ export function stickerSvg(w, h, name, opts = {}) {
 }
 
 function markM(color) {
-  return `<path d="M27 68V37c0-2.6 3.1-4 5-2.1L50 53l18-18.1c1.9-1.9 5-.5 5 2.1v31" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="25" r="5.2" fill="${T.a500}"/>`;
+  return markShape('none', color, 8.2);
 }
 
 export function illustrationSvg(w, h, name) {
@@ -82,11 +82,11 @@ export function illustrationSvg(w, h, name) {
 export function posterSvg(w, h) {
   const idp = 'po';
   const defs =
-    linGrad(idp + 'bg', 0, 0, w, h, [[0, '#1E1B4B'], [0.45, '#3730A3'], [0.8, '#5B5BD6'], [1, '#22B8CF']]) +
-    radGrad(idp + 'b1', w * 0.78, h * 0.16, w * 0.62, [[0, '#A5B4FC', 0.55], [1, '#A5B4FC', 0]]) +
-    radGrad(idp + 'b2', w * 0.1, h * 0.82, w * 0.7, [[0, '#22D3EE', 0.45], [1, '#22D3EE', 0]]) +
-    radGrad(idp + 'b3', w * 0.2, h * 0.25, w * 0.45, [[0, '#C084FC', 0.35], [1, '#C084FC', 0]]) +
-    linGrad(idp + 'm', 0, 0, 100, 100, [[0, '#FFFFFF'], [1, '#E0E7FF']]);
+    linGrad(idp + 'bg', 0, 0, w, h, [[0, '#000000'], [0.45, '#0059C7'], [0.8, '#0A84FF'], [1, '#BF5AF2']]) +
+    radGrad(idp + 'b1', w * 0.78, h * 0.16, w * 0.62, [[0, '#A5A0FF', 0.55], [1, '#A5A0FF', 0]]) +
+    radGrad(idp + 'b2', w * 0.1, h * 0.82, w * 0.7, [[0, '#5AC8FA', 0.45], [1, '#5AC8FA', 0]]) +
+    radGrad(idp + 'b3', w * 0.2, h * 0.25, w * 0.45, [[0, '#DA8FFF', 0.35], [1, '#DA8FFF', 0]]) +
+    linGrad(idp + 'm', 0, 0, 100, 100, [[0, '#FFFFFF'], [1, '#ECEBFF']]);
   let b = `<rect width="${w}" height="${h}" fill="url(#${idp}bg)"/>`;
   b += `<rect width="${w}" height="${h}" fill="url(#${idp}b1)"/><rect width="${w}" height="${h}" fill="url(#${idp}b2)"/><rect width="${w}" height="${h}" fill="url(#${idp}b3)"/>`;
   // dot grid
@@ -102,12 +102,12 @@ export function posterSvg(w, h) {
   b += `<g transform="translate(${tx + ts * 0.16} ${ty + ts * 0.16}) scale(${ts * 0.68 / 100})">${markM('#fff')}</g>`;
   // wordmark
   b += `<text x="${w / 2}" y="${h * 0.7}" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="${w * 0.17}" font-weight="700" letter-spacing="${-w * 0.006}" fill="#fff">minitok</text>`;
-  b += `<text x="${w / 2}" y="${h * 0.755}" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="${w * 0.036}" font-weight="600" letter-spacing="${w * 0.012}" fill="#C7D2FE">YOUR AI WORKSPACE</text>`;
+  b += `<text x="${w / 2}" y="${h * 0.755}" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="${w * 0.036}" font-weight="600" letter-spacing="${w * 0.012}" fill="#D6D5FF">YOUR AI WORKSPACE</text>`;
   // Toki
   const sc = w / 210;
   b += toki({ variant: 'indigo', idp: idp + 't', scale: sc, x: w / 2 - 70 * sc, y: h * 0.79 - 70 * sc, arms: 'wave', wave: 8, shadow: false, antennaPulse: 0.2 });
   // sparkles
-  b += star4(w * 0.22, h * 0.2, w * 0.035, '#fff', 0.9) + star4(w * 0.8, h * 0.6, w * 0.026, '#67E8F9', 0.9) + star4(w * 0.16, h * 0.5, w * 0.018, '#FDE68A', 0.9);
+  b += star4(w * 0.22, h * 0.2, w * 0.035, '#fff', 0.9) + star4(w * 0.8, h * 0.6, w * 0.026, '#5AC8FA', 0.9) + star4(w * 0.16, h * 0.5, w * 0.018, '#FFD60A', 0.9);
   return SVG(w, h, `0 0 ${w} ${h}`, defs, b);
 }
 
@@ -145,10 +145,10 @@ export function wallpaperSvg(w, h, name) {
   const seed = hashSeed(name);
   const rand = rng(seed);
   const idp = 'wp' + (seed % 4999);
-  const defs = linGrad(idp + 'bg', 0, 0, w, h, [[0, '#12102B'], [0.5, '#1E1B4B'], [1, '#312E81']]) +
-    radGrad(idp + 'a', w * 0.75, h * 0.2, w * 0.5, [[0, '#5B5BD6', 0.7], [1, '#5B5BD6', 0]]) +
-    radGrad(idp + 'b', w * 0.15, h * 0.85, w * 0.55, [[0, '#22D3EE', 0.4], [1, '#22D3EE', 0]]) +
-    radGrad(idp + 'c', w * 0.45, h * 0.55, w * 0.4, [[0, '#C084FC', 0.32], [1, '#C084FC', 0]]);
+  const defs = linGrad(idp + 'bg', 0, 0, w, h, [[0, '#000000'], [0.5, '#000000'], [1, '#0059C7']]) +
+    radGrad(idp + 'a', w * 0.75, h * 0.2, w * 0.5, [[0, '#0A84FF', 0.7], [1, '#0A84FF', 0]]) +
+    radGrad(idp + 'b', w * 0.15, h * 0.85, w * 0.55, [[0, '#5AC8FA', 0.4], [1, '#5AC8FA', 0]]) +
+    radGrad(idp + 'c', w * 0.45, h * 0.55, w * 0.4, [[0, '#BF5AF2', 0.32], [1, '#BF5AF2', 0]]);
   let b = `<rect width="${w}" height="${h}" fill="url(#${idp}bg)"/><rect width="${w}" height="${h}" fill="url(#${idp}a)"/><rect width="${w}" height="${h}" fill="url(#${idp}b)"/><rect width="${w}" height="${h}" fill="url(#${idp}c)"/>`;
   for (let i = 0; i < 5; i++) {
     const y0 = h * rand(), amp = h * (0.04 + rand() * 0.08);

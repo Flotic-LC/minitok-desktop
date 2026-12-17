@@ -7,7 +7,7 @@ import { figureSvg, updateCardSvg, deviceSvg, uiCardSvg, watercolorSvg } from '.
 import { avatarSvg, avatarAtlasSvg, voiceFrameSvg, petFrameSvg, discussionFrameSvg, miniTokSvg } from './agents.mjs';
 
 const SVG = (w, h, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
-const MARK = markShape('none', '#fff', 9) + `<circle cx="76" cy="25" r="5.2" fill="${T.a400}"/>`;
+const MARK = markShape('none', '#fff', 8.2);
 
 function stemOf(file) {
   return file.replace(/\.(webp|png)$/i, '').replace(/^(.*)-[A-Za-z0-9_-]{8,}$/, '$1');

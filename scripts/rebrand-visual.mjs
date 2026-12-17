@@ -5,7 +5,7 @@ import { T, hashSeed, linGrad, radGrad, star4, markTile, markShape } from './reb
 import { toki, placeToki } from './rebrand/toki.mjs';
 import { stickerSvg, illustrationSvg, smallTileSvg } from './rebrand/stickers.mjs';
 import { miniTokSvg } from './rebrand/agents.mjs';
-import { transformCss, transformJsColors, transformI18n, transformBundleExtras, shiftHex } from './rebrand/apply-text.mjs';
+import { transformCss, transformJsColors, transformI18n, transformBundleExtras, shiftHex, remapBrandPalette } from './rebrand/apply-text.mjs';
 import { applyRasters } from './rebrand/raster.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -17,7 +17,7 @@ const only = onlyArg ? new Set(onlyArg.split(',')) : null;
 const want = (phase) => !only || only.has(phase);
 const log = (...a) => console.log(...a);
 const SVG = (w, h, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
-const MARK = markShape('none', '#fff', 9) + `<circle cx="76" cy="25" r="5.2" fill="${T.a400}"/>`;
+const MARK = markShape('none', '#fff', 8.2);
 
 function svgDims(text, name) {
   const vb = /viewBox="([\d.\-+\s]+)"/.exec(text);
@@ -29,7 +29,7 @@ function svgDims(text, name) {
 
 function lockupSvg(w, h, fs, align = 'left') {
   const ms = fs * 1.12, gap = fs * 0.24, tx = ms + gap;
-  const defs = linGrad('lk1', 8, 4, 92, 96, [[0, T.i500], [0.52, T.i600], [1, T.i800]]) + linGrad('lk2', 0, 0, w, h, [[0, T.i500], [0.55, T.i600], [1, '#0EA5C6']]);
+  const defs = linGrad('lk1', 8, 4, 92, 96, [[0, T.b400], [0.52, T.p500], [1, T.m500]]) + linGrad('lk2', 0, 0, w, h, [[0, T.b400], [0.55, T.p500], [1, T.m500]]);
   const x0 = align === 'center' ? Math.max(0, (w - (tx + fs * 3.8)) / 2) : 0;
   const y = (h - ms) / 2;
   return SVG(w, h, defs,
@@ -221,6 +221,12 @@ async function phaseText() {
   transformJsColors(path.join(assets, 'BtyWvVtu.js'), log);
   transformI18n(path.join(assets, 'Y_RAtMJ4.js'), log);
   transformBundleExtras(root, log);
+  // Second pass: 0.1.0 blue primary (#007aff/#0a84ff + glyph gradient)
+  remapBrandPalette(path.join(assets, 'styles-DpMRqQsq.css'), log, 'css');
+  for (const f of ['BtyWvVtu.js', 'CDIe3jFc.js', 'Y_RAtMJ4.js', 'AYrTu9b2.js']) {
+    const p = path.join(assets, f);
+    if (fs.existsSync(p)) remapBrandPalette(p, log, 'js');
+  }
 }
 
 if (want('text')) await phaseText();

@@ -1,10 +1,10 @@
-import { T, VARIANTS, VARIANT_NAMES, hashSeed, rng, linGrad, radGrad, star4, esc } from './core.mjs';
+import { T, VARIANTS, VARIANT_NAMES, hashSeed, rng, linGrad, radGrad, star4, markShape, esc } from './core.mjs';
 import { toki, placeToki, tokiProp } from './toki.mjs';
 
 const SVG = (w, h, vb, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}" fill="none">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
 
-function mPath(color, sw = 9) {
-  return `<path d="M27 68V37c0-2.6 3.1-4 5-2.1L50 53l18-18.1c1.9-1.9 5-.5 5 2.1v31" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="25" r="5.2" fill="${T.a400}"/>`;
+function mPath(color, sw = 8.2) {
+  return markShape('none', color, sw);
 }
 
 export function figureSvg(w, h, name) {
@@ -12,7 +12,7 @@ export function figureSvg(w, h, name) {
   const rand = rng(seed);
   const team = name.includes('team');
   const idp = 'fg' + (seed % 4093);
-  const defs = linGrad(idp + 'bg', 0, 0, w, h, [[0, '#EEF0FF'], [0.5, '#E0E7FF'], [1, '#C7D2FE']]) +
+  const defs = linGrad(idp + 'bg', 0, 0, w, h, [[0, '#F5F4FF'], [0.5, '#ECEBFF'], [1, '#D6D5FF']]) +
     radGrad(idp + 'gl', w * 0.5, h * 0.42, w * 0.55, [[0, '#fff', 0.9], [1, '#fff', 0]]);
   let b = `<rect width="${w}" height="${h}" rx="${Math.min(w, h) * 0.08}" fill="url(#${idp}bg)"/><rect width="${w}" height="${h}" rx="${Math.min(w, h) * 0.08}" fill="url(#${idp}gl)"/>`;
   if (!team) {
@@ -45,7 +45,7 @@ export function figureSvg(w, h, name) {
 
 export function updateCardSvg(w, h) {
   const idp = 'uc';
-  const defs = linGrad(idp + 'h', 0, 0, w, h * 0.5, [[0, '#4338CA'], [0.6, '#5B5BD6'], [1, '#22B8CF']]) +
+  const defs = linGrad(idp + 'h', 0, 0, w, h * 0.5, [[0, '#0059C7'], [0.6, '#0A84FF'], [1, '#BF5AF2']]) +
     linGrad(idp + 's', 0, 0, w, 0, [[0, '#FFFFFF'], [1, '#EEF0FF']]);
   let b = `<rect width="${w}" height="${h}" rx="${w * 0.05}" fill="url(#${idp}s)"/>`;
   b += `<path d="M0 ${w * 0.05}Q0 0 ${w * 0.05} 0H${w - w * 0.05}Q${w} 0 ${w} ${w * 0.05}V${h * 0.34}H0Z" fill="url(#${idp}h)"/>`;
@@ -61,7 +61,7 @@ export function updateCardSvg(w, h) {
 
 export function deviceSvg(kind, w, h) {
   const idp = 'dv';
-  const defs = linGrad(idp + 'a', 0, 0, w, h, [[0, '#818CF8'], [1, '#4338CA']]) + linGrad(idp + 'b', 0, 0, w, h, [[0, '#EEF0FF'], [1, '#C7D2FE']]);
+  const defs = linGrad(idp + 'a', 0, 0, w, h, [[0, '#7D7AFF'], [1, '#0059C7']]) + linGrad(idp + 'b', 0, 0, w, h, [[0, '#F5F4FF'], [1, '#D6D5FF']]);
   const scr = (x, y, ww, hh, rx) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx}" fill="url(#${idp}b)" stroke="${T.i600}" stroke-width="${Math.max(2, w * 0.012)}"/><g transform="translate(${x + ww / 2 - hh * 0.24} ${y + hh / 2 - hh * 0.24}) scale(${hh * 0.48 / 100})">${mPath(T.i600)}</g>`;
   let b = '';
   const sw = Math.max(3, w * 0.016);
@@ -124,7 +124,7 @@ export function uiCardSvg(kind, w, h) {
 export function watercolorSvg(w, h, kind) {
   const idp = 'wc' + kind.length;
   const defs = radGrad(idp + 'a', w * 0.35, h * 0.4, w * 0.5, [[0, kind === 'ground' ? '#A5B4FC' : '#818CF8', 0.85], [0.6, '#C4B5FD', 0.4], [1, '#C4B5FD', 0]]) +
-    radGrad(idp + 'b', w * 0.68, h * 0.62, w * 0.42, [[0, '#22D3EE', 0.6], [1, '#22D3EE', 0]]) +
+    radGrad(idp + 'b', w * 0.68, h * 0.62, w * 0.42, [[0, '#5AC8FA', 0.6], [1, '#5AC8FA', 0]]) +
     radGrad(idp + 'c', w * 0.55, h * 0.25, w * 0.32, [[0, '#FB7185', 0.4], [1, '#FB7185', 0]]);
   return SVG(w, h, `0 0 ${w} ${h}`, defs, `<rect width="${w}" height="${h}" fill="url(#${idp}a)"/><rect width="${w}" height="${h}" fill="url(#${idp}b)"/><rect width="${w}" height="${h}" fill="url(#${idp}c)"/>`);
 }

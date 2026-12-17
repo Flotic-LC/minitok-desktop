@@ -111,13 +111,60 @@ export function checkJs(src, label) {
 }
 
 const JS_COLORS = [
-  [/%23316e50/gi, '%235B5BD6'],
-  [/%23a8c9b9/gi, '%2322D3EE'],
-  [/%23255a41/gi, '%234338CA'],
-  [/#316e50/gi, '#5B5BD6'],
-  [/#a8c9b9/gi, '#22D3EE'],
-  [/#255a41/gi, '#4338CA'],
+  [/%23316e50/gi, '%230A84FF'],
+  [/%23a8c9b9/gi, '%236E5CE6'],
+  [/%23255a41/gi, '%230059C7'],
+  [/#316e50/gi, '#0A84FF'],
+  [/#a8c9b9/gi, '#6E5CE6'],
+  [/#255a41/gi, '#0059C7'],
 ];
+
+// 0.1.0 primary: Apple-blue #007aff/#0a84ff + glyph #0a84ff→#6e5ce6→#bf5af2
+const BRAND_REMAP = [
+  ['#5B5BD6', '#0A84FF'], ['#5b5bd6', '#0a84ff'],
+  ['#6366F1', '#007AFF'], ['#6366f1', '#007aff'],
+  ['#4F46E5', '#0059C7'], ['#4f46e5', '#0059c7'],
+  ['#4338CA', '#5856D6'], ['#4338ca', '#5856d6'],
+  ['#3730A3', '#3634A3'], ['#3730a3', '#3634a3'],
+  ['#818CF8', '#7D7AFF'], ['#818cf8', '#7d7aff'],
+  ['#A5B4FC', '#A5A0FF'], ['#a5b4fc', '#a5a0ff'],
+  ['#C7D2FE', '#D6D5FF'], ['#c7d2fe', '#d6d5ff'],
+  ['#E0E7FF', '#ECEBFF'], ['#e0e7ff', '#ecebff'],
+  ['#EEF0FF', '#F5F4FF'], ['#eef0ff', '#f5f4ff'],
+  ['#22D3EE', '#5AC8FA'], ['#22d3ee', '#5ac8fa'],
+  ['#06B6D4', '#0A84FF'], ['#06b6d4', '#0a84ff'],
+  ['#0891B2', '#007AFF'], ['#0891b2', '#007aff'],
+  ['#CFFAFE', '#E5F1FF'], ['#cffafe', '#e5f1ff'],
+  ['#7C3AED', '#BF5AF2'], ['#7c3aed', '#bf5af2'],
+  ['#8B5CF6', '#A5A0FF'], ['#8b5cf6', '#a5a0ff'],
+  ['#A78BFA', '#DA8FFF'], ['#a78bfa', '#da8fff'],
+  ['#EDE9FE', '#F8E8FF'], ['#ede9fe', '#f8e8ff'],
+  ['#FBBF24', '#FFD60A'], ['#fbbf24', '#ffd60a'],
+  ['#F59E0B', '#FF9F0A'], ['#f59e0b', '#ff9f0a'],
+  ['#17172B', '#141418'], ['#17172b', '#141418'],
+  ['#6B6B85', '#6E6E73'], ['#6b6b85', '#6e6e73'],
+  ['#0F0F1E', '#000000'], ['#0f0f1e', '#000000'],
+  ['#15152B', '#141418'], ['#15152b', '#141418'],
+  ['#F6F6FB', '#F5F5F7'], ['#f6f6fb', '#f5f5f7'],
+  ['#1E1B4B', '#000000'], ['#1e1b4b', '#000000'],
+  ['#22B8CF', '#BF5AF2'], ['#22b8cf', '#bf5af2'],
+  ['#0EA5C6', '#BF5AF2'], ['#0ea5c6', '#bf5af2'],
+];
+
+export function remapBrandPalette(file, log = console.log, kind = 'css') {
+  let src = fs.readFileSync(file, 'utf8');
+  const before = src;
+  const counts = {};
+  for (const [from, to] of BRAND_REMAP) {
+    const re = new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    src = src.replace(re, () => { counts[from] = (counts[from] || 0) + 1; return to; });
+  }
+  if (src === before) { log(`[remap] ${path.basename(file)} no-op`); return 0; }
+  if (kind === 'js') checkJs(src, path.basename(file));
+  fs.writeFileSync(file, src);
+  log(`[remap] ${path.basename(file)}`, JSON.stringify(counts));
+  return Object.values(counts).reduce((a, b) => a + b, 0);
+}
 
 export function transformJsColors(file, log = console.log) {
   let src = fs.readFileSync(file, 'utf8');
