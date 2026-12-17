@@ -119,11 +119,19 @@ const canvas=ref.current;
 if(!canvas)return;
 const ctx=canvas.getContext('2d');
 if(!ctx)return;
-let target=canvas.closest('[data-chat-region]');
+let target=canvas.closest('[data-chat-region]')||canvas.closest('[data-new-chat-b1-content]')||canvas.closest('[data-chat-session-region]');
 if(!target){
 let el=canvas.parentElement;
 while(el){
-if(el.hasAttribute&&el.hasAttribute('data-chat-region')){target=el;break;}
+if(el.nodeType===1&&(el.hasAttribute('data-chat-region')||el.classList.contains('data-chat-region'))){target=el;break;}
+el=el.parentElement;
+}
+}
+if(!target){
+let el=canvas.parentElement;
+while(el){
+const r=el.getBoundingClientRect();
+if(r.width>400&&r.height>240){target=el;break;}
 el=el.parentElement;
 }
 }
@@ -145,7 +153,6 @@ const VCH='@%#8&o*+=-:.'.split('');
 const NEBULA='206,216,232';
 let W=174,H=100;
 let artCX=W/2,artCY=H*0.42;
-let PARTICLE_COUNT=180;
 let ABSORB_DIST=13;
 let COLOR_BOUNDARY_R=80;
 const GRAVITY_STRENGTH=95;
