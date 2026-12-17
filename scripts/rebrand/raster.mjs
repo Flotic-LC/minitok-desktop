@@ -62,8 +62,8 @@ export async function applyRasters({ assets, sharp, log }) {
     return sharp(bufs, { join: { animated: true } }).webp({ quality: q, delay: svgs.map(() => delay), loop: 0 }).toBuffer();
   };
   const write = (name, buf) => fs.writeFileSync(path.join(assets, name), buf);
-  const meanRgb = async (p) => {
-    try { const st = await sharp(p, { page: 0 }).stats(); return st.channels.slice(0, 3).map(c => c.mean); } catch { return [128, 128, 128]; }
+  const meanRgb = async (buf) => {
+    try { const st = await sharp(buf, { page: 0 }).stats(); return st.channels.slice(0, 3).map(c => c.mean); } catch { return [128, 128, 128]; }
   };
   const voiceCache = new Map();
   let done = 0, bytes = 0;
@@ -75,7 +75,11 @@ export async function applyRasters({ assets, sharp, log }) {
     const full = path.join(assets, f);
     const stem = stemOf(f);
     let meta;
-    try { meta = await sharp(full, { animated: true }).metadata(); } catch { skipped.add(stem); continue; }
+    let srcBuf;
+    try {
+      srcBuf = fs.readFileSync(full);
+      meta = await sharp(srcBuf, { animated: true }).metadata();
+    } catch { skipped.add(stem); continue; }
     const W = meta.width, H = meta.height, pages = meta.pages || 1;
     const fh = pages > 1 ? Math.round(H / pages) : H;
     const isPng = /\.png$/i.test(f);
@@ -109,7 +113,7 @@ export async function applyRasters({ assets, sharp, log }) {
     } else if (/^(idle-eye|idleEye|idle|failed|jumping|review|running|waiting|waving|look)(-|$)/.test(stem)) {
       const still = stem.endsWith('-still');
       const pose = still ? stem.slice(0, -6) : stem;
-      const m = await meanRgb(full);
+      const m = await meanRgb(srcBuf);
       const variant = (m[0] - m[2] > 20) ? 'indigo' : 'rose';
       if (still || pages <= 1) {
         const fr = pose.startsWith('jumping') ? 2 : 0, tot = pose.startsWith('jumping') ? 8 : 1;

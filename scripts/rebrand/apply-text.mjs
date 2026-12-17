@@ -114,9 +114,9 @@ const JS_COLORS = [
   [/%23316e50/gi, '%235B5BD6'],
   [/%23a8c9b9/gi, '%2322D3EE'],
   [/%23255a41/gi, '%234338CA'],
-  [/#316e50/g, '#5B5BD6'],
-  [/#a8c9b9/g, '#22D3EE'],
-  [/#255a41/g, '#4338CA'],
+  [/#316e50/gi, '#5B5BD6'],
+  [/#a8c9b9/gi, '#22D3EE'],
+  [/#255a41/gi, '#4338CA'],
 ];
 
 export function transformJsColors(file, log = console.log) {
@@ -150,6 +150,8 @@ export function transformI18n(file, log = console.log) {
   rep(/\bthemeMintTooltip:"[^"]*"/g, 'themeMintTooltip:"Aqua: cool, clear, and refreshing. ✦"');
   rep(/\bthemeBeeTooltip:"[^"]*"/g, 'themeBeeTooltip:"Orchid: bright and playful accents. ✦"');
   rep(/\bthemeParchmentTooltip:"[^"]*"/g, 'themeParchmentTooltip:"Ember: warm, paper-like tones. ✦"');
+  src = src.replace(/([^A-Za-z0-9_])Qoduck/g, (m, a) => { counts['Qoduck-word'] = (counts['Qoduck-word'] || 0) + 1; return a + 'Toki'; });
+  src = src.replace(/Q 达鸭|Q 達鴨/g, () => { counts['Q-duck-cn'] = (counts['Q-duck-cn'] || 0) + 1; return 'Toki'; });
   checkJs(src, path.basename(file));
   fs.writeFileSync(file, src);
   log(`[i18n] ${path.basename(file)}`, JSON.stringify(counts));

@@ -1,4 +1,4 @@
-import { VARIANTS, linGrad, esc } from './core.mjs';
+import { T, VARIANTS, linGrad, esc } from './core.mjs';
 
 // Toki mascot, drawn in a 140x140 design space.
 export function toki(opts = {}) {
