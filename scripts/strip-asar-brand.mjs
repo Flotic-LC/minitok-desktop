@@ -101,8 +101,23 @@ export default async function afterPack(context) {
   }
 
   if (touched > 0) {
-    fs.rmSync(asarPath, { force: true });
-    await asar.createPackage(tmp, asarPath);
+    const staged = asarPath + '.stripped';
+    fs.rmSync(staged, { force: true });
+    await asar.createPackage(tmp, staged);
+    try {
+      fs.renameSync(asarPath, asarPath + '.old');
+      fs.renameSync(staged, asarPath);
+      fs.rmSync(asarPath + '.old', { force: true });
+    } catch (renameErr) {
+      // Windows lock: overwrite in place if rename swap fails
+      try {
+        await asar.createPackage(tmp, asarPath);
+        fs.rmSync(staged, { force: true });
+      } catch (overwriteErr) {
+        console.error('[strip-asar-brand] replace failed:', overwriteErr.message || overwriteErr);
+        throw overwriteErr;
+      }
+    }
   }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`[strip-asar-brand] files rewritten=${touched} appQoderHits=${qoderAppHits} depQoderHits=${qoderDepHits} reverted=${reverted}`);
