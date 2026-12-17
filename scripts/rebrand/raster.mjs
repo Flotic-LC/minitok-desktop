@@ -101,16 +101,16 @@ export async function applyRasters({ assets, sharp, log }) {
       const i = parseInt(/^avatar(\d\d)/.exec(stem)[1], 10) - 1;
       if (stem.includes('HoverAtlas')) { buf = await render(avatarAtlasSvg(i, W, fh), W, fh, 'webp', 84); tag = 'avatar-atlas'; }
       else if (/Poster/.test(stem)) { buf = await render(avatarSvg(i, 'poster', W, fh), W, fh); tag = 'avatar-poster'; }
-      else if (/Idle-/.test(stem)) {
+      else if (/Idle$/.test(stem)) {
         if (pages > 1) { const n = 8, svgs = []; for (let k = 0; k < n; k++) svgs.push(avatarSvg(i, 'idle', 144, 144, { frame: k, frames: n })); buf = await anim(svgs, 144, 144, 110, 82); }
         else buf = await render(avatarSvg(i, 'idle', W, fh), W, fh);
         tag = 'avatar-idle';
-      } else if (/Working-/.test(stem)) {
+      } else if (/Working$/.test(stem)) {
         if (pages > 1) { const n = 10, svgs = []; for (let k = 0; k < n; k++) svgs.push(avatarSvg(i, 'working', 144, 144, { frame: k, frames: n })); buf = await anim(svgs, 144, 144, 100, 82); }
         else buf = await render(avatarSvg(i, 'working', W, fh), W, fh);
         tag = 'avatar-working';
       } else { buf = await render(avatarSvg(i, 'base', W, fh), W, fh); tag = 'avatar'; }
-    } else if (/^(idle-eye|idleEye|idle|failed|jumping|review|running|waiting|waving|look)(-|$)/.test(stem)) {
+    } else if (/^(idle-eye|idleEye|idle|failed|jumping|review|running|waiting|waving|look)(-|$)|^look\d+$/.test(stem)) {
       const still = stem.endsWith('-still');
       const pose = still ? stem.slice(0, -6) : stem;
       const m = await meanRgb(srcBuf);

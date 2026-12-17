@@ -132,6 +132,49 @@ export function transformJsColors(file, log = console.log) {
   log(`[js-colors] ${path.basename(file)}`, JSON.stringify(counts), `fonts=${fontCount}`);
 }
 
+export function transformBundleExtras(root, log = console.log) {
+  const assets = path.join(root, 'out', 'renderer', 'assets');
+  const displayOnly = [
+    ['AYrTu9b2.js', [[/"Qoduck"/g, '"Toki"']]],
+    ['BtyWvVtu.js', [[/"Qoduck"/g, '"Toki"']]],
+  ];
+  for (const [name, reps] of displayOnly) {
+    const file = path.join(assets, name);
+    if (!fs.existsSync(file)) continue;
+    let src = fs.readFileSync(file, 'utf8');
+    const counts = {};
+    for (const [re, val] of reps) {
+      src = src.replace(re, () => { counts[String(re)] = (counts[String(re)] || 0) + 1; return val; });
+    }
+    if (Object.keys(counts).length) {
+      checkJs(src, name);
+      fs.writeFileSync(file, src);
+    }
+    log(`[extras] ${name}`, JSON.stringify(counts));
+  }
+  // Login video fallback: re-use branded poster instead of the original mascot film.
+  const main = path.join(assets, 'BtyWvVtu.js');
+  if (fs.existsSync(main)) {
+    let src = fs.readFileSync(main, 'utf8');
+    const from = 'new URL("Login_video_0810-DZgVZdsL.mp4",import.meta.url).href';
+    const to = 'new URL("Login_poster_0810-Cp9ti7I7.webp",import.meta.url).href';
+    let videoPatched = 0;
+    if (src.includes(from)) {
+      src = src.replace(from, to);
+      videoPatched = 1;
+      checkJs(src, 'BtyWvVtu.js');
+      fs.writeFileSync(main, src);
+    }
+    log('[extras] login-video', videoPatched ? 'src->poster' : 'already');
+  }
+  for (const f of fs.readdirSync(assets)) {
+    if (/^Login_video_/.test(f)) {
+      fs.unlinkSync(path.join(assets, f));
+      log('[extras] removed', f);
+    }
+  }
+}
+
 export function transformI18n(file, log = console.log) {
   let src = fs.readFileSync(file, 'utf8');
   const counts = {};

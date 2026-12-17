@@ -14,7 +14,7 @@ export function avatarCell(i, opts = {}) {
   const defs = linGrad(p + 'h', 40, 26, 104, 92, [[0, v.body[0]], [0.55, v.body[1]], [1, v.body[2]]]) + linGrad(p + 'b', 34, 90, 110, 140, [[0, v.body[2]], [1, v.limb]]);
   let bob = 0, tilt = 0, eyeX = 0, eyeY = 0, blink = false, armL = 0, armR = 0;
   let leftEyeH = 12, rightEyeH = 12;
-  if (mode === 'idle') { bob = Math.sin(t * Math.PI * 2) * 2; blink = frame === 6 || frame === 7; }
+  if (mode === 'idle') { bob = Math.sin(t * Math.PI * 2) * 2; blink = frame === (frames >= 8 ? 6 : frames - 2) || frame === (frames >= 8 ? 7 : frames - 1); }
   if (mode === 'hover') {
     const up = Math.max(0, Math.sin(t * Math.PI)); // raise then lower
     armR = -up * 70; armL = -Math.max(0, Math.sin((t - 0.15) * Math.PI)) * 40;

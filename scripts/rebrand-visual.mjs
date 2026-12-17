@@ -5,7 +5,7 @@ import { T, hashSeed, linGrad, radGrad, star4, markTile, markShape } from './reb
 import { toki, placeToki } from './rebrand/toki.mjs';
 import { stickerSvg, illustrationSvg, smallTileSvg } from './rebrand/stickers.mjs';
 import { miniTokSvg } from './rebrand/agents.mjs';
-import { transformCss, transformJsColors, transformI18n, shiftHex } from './rebrand/apply-text.mjs';
+import { transformCss, transformJsColors, transformI18n, transformBundleExtras, shiftHex } from './rebrand/apply-text.mjs';
 import { applyRasters } from './rebrand/raster.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -220,6 +220,7 @@ async function phaseText() {
   transformCss(path.join(assets, 'styles-DpMRqQsq.css'), log);
   transformJsColors(path.join(assets, 'BtyWvVtu.js'), log);
   transformI18n(path.join(assets, 'Y_RAtMJ4.js'), log);
+  transformBundleExtras(root, log);
 }
 
 if (want('text')) await phaseText();
