@@ -51,6 +51,10 @@
       {
         "from": "resources/minitok-cli",
         "to": "minitok-cli"
+      },
+      {
+        "from": "resources/bundled-resources",
+        "to": "bundled-resources"
       }
     ],
     "asarUnpack": [

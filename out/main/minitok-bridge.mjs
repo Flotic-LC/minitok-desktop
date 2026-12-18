@@ -44,10 +44,91 @@ const FALLBACK_CHANNELS = [
   'chat-model-preference:save',
 ];
 
+// Shell mcp:servers-list waits on the CLI daemon (account/hydration). Offline
+// that never settles, so the renderer McpAppCatalog loops unavailable. Race the
+// real handler and return an empty list on timeout so settings stay usable.
+const MCP_LIST_CHANNEL = 'mcp:servers-list';
+const MCP_LIST_TIMEOUT_MS = 4000;
+
+// discoverDaemonAppCatalog rejects offline (daemon never hydrates) and the shell
+// then publishes unavailableServerCount=1 with empty entries, which the renderer
+// treats as phase=failed. Empty offline catalog should read as ready/0.
+const MCP_APP_CATALOG_CHANNEL = 'mcp-app:mcpAppCatalog';
+const MCP_APP_CATALOG_CHANGED_CHANNEL = 'mcp-app:mcpAppCatalogChanged';
+
 const nativeHandle = ipcMain.handle.bind(ipcMain);
 const nativeRemoveHandler = ipcMain.removeHandler.bind(ipcMain);
 let fallbacksInstalled = false;
 let fallbackInstallScheduled = false;
+
+function withMcpListTimeout(listener) {
+  return function mcpListWithTimeout(...args) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error('MCP_LIST_TIMEOUT'), { code: 'MCP_LIST_TIMEOUT' })), MCP_LIST_TIMEOUT_MS);
+    });
+    return Promise.race([
+      Promise.resolve().then(() => listener.apply(this, args)),
+      timeout,
+    ]).catch((err) => {
+      if (err && err.code === 'MCP_LIST_TIMEOUT') {
+        console.warn('[minitok-bridge] mcp:servers-list timed out; returning empty list');
+        return [];
+      }
+      throw err;
+    }).finally(() => clearTimeout(timer));
+  };
+}
+
+function sanitizeMcpAppCatalog(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return snapshot;
+  const entries = Array.isArray(snapshot.entries) ? snapshot.entries : [];
+  if (entries.length === 0 && snapshot.unavailableServerCount) {
+    console.log('[minitok-bridge] mcp-app:mcpAppCatalog empty offline; clearing unavailableServerCount=' + snapshot.unavailableServerCount);
+    return {
+      ...snapshot,
+      loading: false,
+      unavailableServerCount: 0,
+      truncated: false,
+      entries: [],
+    };
+  }
+  return snapshot;
+}
+
+function withMcpAppCatalogSanitize(listener) {
+  return function mcpAppCatalogSanitized(...args) {
+    return Promise.resolve()
+      .then(() => listener.apply(this, args))
+      .then((result) => sanitizeMcpAppCatalog(result));
+  };
+}
+
+// Push path: shell calls w.sender.send(C.mcpAppCatalogChanged, snapshot) which
+// bypasses ipcMain.handle. Patch every WebContents.send so the payload is
+// sanitized before it reaches the renderer subscription.
+let webContentsSendPatched = false;
+function patchWebContentsSend() {
+  if (webContentsSendPatched) return;
+  webContentsSendPatched = true;
+  app.on('web-contents-created', (_event, wc) => {
+    if (!wc || typeof wc.send !== 'function' || wc.__minitokSendPatched) return;
+    const origSend = wc.send.bind(wc);
+    wc.send = function patchedSend(channel, ...args) {
+      if (channel === MCP_APP_CATALOG_CHANGED_CHANNEL && args[0] && typeof args[0] === 'object') {
+        const sanitized = sanitizeMcpAppCatalog(args[0]);
+        if (sanitized !== args[0]) {
+          console.log('[minitok-bridge] sanitized mcp-app:mcpAppCatalogChanged push (unavailableServerCount ' + (args[0].unavailableServerCount || 0) + ' -> ' + (sanitized.unavailableServerCount || 0) + ')');
+          return origSend(channel, sanitized);
+        }
+      }
+      return origSend(channel, ...args);
+    };
+    wc.__minitokSendPatched = true;
+  });
+  console.log('[minitok-bridge] web-contents-created send-patch armed');
+}
+patchWebContentsSend();
 
 function scheduleFallbackInstall(reason) {
   if (fallbacksInstalled || fallbackInstallScheduled) return;
@@ -66,6 +147,14 @@ function scheduleFallbackInstall(reason) {
 }
 
 ipcMain.handle = function (channel, listener, ...rest) {
+  if (typeof channel === 'string' && channel === MCP_LIST_CHANNEL) {
+    console.log('[minitok-bridge] wrapping ' + channel + ' with ' + MCP_LIST_TIMEOUT_MS + 'ms timeout');
+    return nativeHandle(channel, withMcpListTimeout(listener), ...rest);
+  }
+  if (typeof channel === 'string' && channel === MCP_APP_CATALOG_CHANNEL) {
+    console.log('[minitok-bridge] wrapping ' + channel + ' with offline catalog sanitize');
+    return nativeHandle(channel, withMcpAppCatalogSanitize(listener), ...rest);
+  }
   if (typeof channel === 'string' && FALLBACK_CHANNELS.includes(channel)) {
     if (fallbacksInstalled) {
       try { nativeRemoveHandler(channel); } catch { /* not ours */ }

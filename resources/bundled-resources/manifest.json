@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "definitionSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "target": {
+    "platform": "win32",
+    "architecture": "x64"
+  },
+  "resources": []
+}
