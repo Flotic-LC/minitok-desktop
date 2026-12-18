@@ -120,9 +120,9 @@ function writeByokConfigs(list) {
 function syncProvidersIntoSettings(configs) {
   try {
     const current = readJson('settings.json', null);
-    if (!current || typeof current !== 'object') return;
-    const inference = current.inference && typeof current.inference === 'object'
-      ? current.inference
+    const base = current && typeof current === 'object' ? current : {};
+    const inference = base.inference && typeof base.inference === 'object'
+      ? base.inference
       : { activeProviderId: '', providers: {} };
     const providers = inference.providers && typeof inference.providers === 'object'
       ? { ...inference.providers }
@@ -154,7 +154,7 @@ function syncProvidersIntoSettings(configs) {
     try {
       updateSettings(patch);
     } catch {
-      writeJson('settings.json', { ...current, ...patch });
+      writeJson('settings.json', { ...base, ...patch });
     }
   } catch { /* ignore */ }
 }
@@ -185,62 +185,114 @@ function normalizePreference(item) {
 }
 
 // Shell model IPC hangs forever without the CLI daemon; electronMain races it and
-// falls back to this local catalog derived from minitok-system provider settings.
+// falls back to this local catalog. Sources: active minitok-system provider,
+// byok-configs.json, then legacy userData settings from older app-name installs.
+function providerModelNames(provider) {
+  if (!provider || typeof provider !== 'object') return [];
+  const names = [];
+  if (Array.isArray(provider.models)) {
+    for (const m of provider.models) {
+      const name = typeof m === 'string' ? m : (m && (m.model || m.id)) || '';
+      if (name) names.push(String(name));
+    }
+  }
+  if (provider.defaultModel) names.push(String(provider.defaultModel));
+  return [...new Set(names.filter((n) => n.length > 0))];
+}
+
+function makeLocalModel(providerId, providerLabel, name) {
+  const selectionKey = 'byok:' + encodeURIComponent(providerId) + '/' + encodeURIComponent(name);
+  return {
+    id: selectionKey,
+    selectionKey,
+    key: selectionKey,
+    providerKey: providerId,
+    providerDisplayName: providerLabel,
+    modelKey: name,
+    modelDisplayName: name,
+    displayName: name,
+    description: '',
+    typeKey: null,
+    typeDisplayName: '',
+    source: 'user',
+    status: 'ready',
+    enabled: true,
+    isDefault: false,
+    isNew: false,
+    isVision: false,
+    isReasoning: false,
+    efforts: [],
+    supportsDisabled: false,
+    tags: [],
+    priceFactor: null,
+    originalPriceFactor: null,
+    maxInputTokens: 128000,
+    maxOutputTokens: null,
+    availableContextWindows: [128000],
+    defaultContextWindow: 128000,
+    updatedAt: 0,
+    authType: null,
+    byok: {
+      profileId: providerId,
+      modelKey: name,
+      providerKey: providerId,
+      providerDisplayName: providerLabel,
+      executionScope: 'local-builtin-minitok',
+      status: 'ready',
+      isVision: false,
+      isReasoning: false,
+    },
+  };
+}
+
+function readLegacyInference() {
+  try {
+    const legacyPath = path.join(app.getPath('appData'), 'minitok-desktop', 'settings.json');
+    const parsed = JSON.parse(fs.readFileSync(legacyPath, 'utf8'));
+    return parsed?.inference && typeof parsed.inference === 'object' ? parsed.inference : null;
+  } catch {
+    return null;
+  }
+}
+
 function buildLocalModels() {
   try {
-    const provider = getActiveProvider();
-    if (!provider) return [];
-    const names = Array.isArray(provider.models) && provider.models.length > 0
-      ? provider.models
-      : provider.defaultModel
-        ? [provider.defaultModel]
-        : [];
-    const providerId = provider.id || 'minitok';
-    const providerLabel = provider.label || providerId;
-    return [...new Set(names.filter((name) => typeof name === 'string' && name.length > 0))].map((name) => {
-      const selectionKey = 'byok:' + encodeURIComponent(providerId) + '/' + encodeURIComponent(name);
-      return {
-        id: selectionKey,
-        selectionKey,
-        key: selectionKey,
-        providerKey: providerId,
-        providerDisplayName: providerLabel,
-        modelKey: name,
-        modelDisplayName: name,
-        displayName: name,
-        description: '',
-        typeKey: null,
-        typeDisplayName: '',
-        source: 'user',
-        status: 'ready',
-        enabled: true,
-        isDefault: false,
-        isNew: false,
-        isVision: false,
-        isReasoning: false,
-        efforts: [],
-        supportsDisabled: false,
-        tags: [],
-        priceFactor: null,
-        originalPriceFactor: null,
-        maxInputTokens: 128000,
-        maxOutputTokens: null,
-        availableContextWindows: [128000],
-        defaultContextWindow: 128000,
-        updatedAt: 0,
-        authType: null,
-        byok: {
-          profileId: providerId,
-          modelKey: name,
-          providerKey: providerId,
-          providerDisplayName: providerLabel,
-          executionScope: 'local-builtin-minitok',
-          status: 'ready',
-          isVision: false,
-          isReasoning: false,
-        },
-      };
-    });
+    const seen = new Set();
+    const out = [];
+    const addFromProvider = (providerId, providerLabel, provider) => {
+      const id = String(providerId || provider?.id || 'minitok');
+      const label = String(providerLabel || provider?.label || id);
+      for (const name of providerModelNames(provider)) {
+        const key = id + '/' + name;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(makeLocalModel(id, label, name));
+      }
+    };
+
+    try {
+      const active = getActiveProvider();
+      const settings = readJson('settings.json', null);
+      const activeId = settings?.inference?.activeProviderId || active?.id;
+      if (active) addFromProvider(activeId, active.label, active);
+    } catch { /* ignore */ }
+
+    for (const cfg of readByokConfigs()) {
+      if (!cfg || typeof cfg !== 'object') continue;
+      addFromProvider(cfg.providerId || cfg.id, cfg.label, {
+        models: cfg.models,
+        defaultModel: cfg.model,
+      });
+    }
+
+    const legacy = readLegacyInference();
+    if (legacy?.providers && typeof legacy.providers === 'object') {
+      const provider = (legacy.activeProviderId && legacy.providers[legacy.activeProviderId])
+        || Object.values(legacy.providers)[0];
+      if (provider) addFromProvider(legacy.activeProviderId || provider.id, provider.label, provider);
+    }
+
+    return out;
   } catch {
     return [];
   }
