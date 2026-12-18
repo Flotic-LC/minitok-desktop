@@ -5,10 +5,78 @@ import { registerSettingsIpc, registerKeychainIpc, getActiveProvider, updateSett
 import { registerChatIpc } from '../../minitok-system/dist/ipc-chat.js';
 import { registerAgentIpc } from '../../minitok-system/dist/ipc-agent.js';
 
-// byok:* channels are already owned by the desktop shell (electronMain C.byok*).
-// Re-registering them makes ipcMain.handle throw and kills startup (ZKn -> app.exit(1)).
-// After the shell registers on ready we removeHandler and install local fallbacks so
-// model settings work without the CLI daemon.
+// Exit diagnostics: capture why the main process dies ~3-4s after launch.
+process.on('exit', (code) => {
+  console.log('[minitok-bridge] process exit code=' + code);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[minitok-bridge] uncaughtException', (err && err.stack) || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[minitok-bridge] unhandledRejection', (reason && reason.stack) || reason);
+});
+app.on('quit', (_e, code) => {
+  console.log('[minitok-bridge] app quit code=' + code);
+});
+app.on('window-all-closed', () => {
+  console.log('[minitok-bridge] window-all-closed');
+});
+app.on('render-process-gone', (_e, details) => {
+  console.error('[minitok-bridge] render-process-gone ' + JSON.stringify(details));
+});
+app.on('child-process-gone', (_e, details) => {
+  console.error('[minitok-bridge] child-process-gone ' + JSON.stringify(details));
+});
+
+// byok:* and chat-model-preference:* are first registered by the desktop shell
+// (electronMain DYn / byok block). Registering too early makes the shell's
+// handle() throw ("second handler") and startup exits 1. We wrap handle so we
+// replace those channels only AFTER the shell has registered them.
+
+const FALLBACK_CHANNELS = [
+  'byok:providers-list',
+  'byok:configs-list',
+  'byok:config-create',
+  'byok:config-update',
+  'byok:config-delete',
+  'byok:catalog-update-resolve',
+  'chat-model-preference:get',
+  'chat-model-preference:save',
+];
+
+const nativeHandle = ipcMain.handle.bind(ipcMain);
+const nativeRemoveHandler = ipcMain.removeHandler.bind(ipcMain);
+let fallbacksInstalled = false;
+let fallbackInstallScheduled = false;
+
+function scheduleFallbackInstall(reason) {
+  if (fallbacksInstalled || fallbackInstallScheduled) return;
+  fallbackInstallScheduled = true;
+  setTimeout(() => {
+    fallbackInstallScheduled = false;
+    if (fallbacksInstalled) return;
+    try {
+      installLocalByokFallbacks();
+      fallbacksInstalled = true;
+      console.log('[minitok-bridge] fallbacks swapped in after shell (' + reason + ')');
+    } catch (err) {
+      console.error('[minitok-bridge] fallback install failed after ' + reason + ':', err);
+    }
+  }, 0);
+}
+
+ipcMain.handle = function (channel, listener, ...rest) {
+  if (typeof channel === 'string' && FALLBACK_CHANNELS.includes(channel)) {
+    if (fallbacksInstalled) {
+      try { nativeRemoveHandler(channel); } catch { /* not ours */ }
+      fallbacksInstalled = false;
+    }
+    const result = nativeHandle(channel, listener, ...rest);
+    scheduleFallbackInstall('shell registered ' + channel);
+    return result;
+  }
+  return nativeHandle(channel, listener, ...rest);
+};
 
 let workspaceState = { active: null, roots: [] };
 
@@ -181,21 +249,11 @@ function buildLocalModels() {
 globalThis.__minitokLocalModels = buildLocalModels;
 
 function installLocalByokFallbacks() {
-  const channels = [
-    'byok:providers-list',
-    'byok:configs-list',
-    'byok:config-create',
-    'byok:config-update',
-    'byok:config-delete',
-    'byok:catalog-update-resolve',
-    'chat-model-preference:get',
-    'chat-model-preference:save',
-  ];
-  for (const ch of channels) {
-    try { ipcMain.removeHandler(ch); } catch { /* not registered */ }
+  for (const ch of FALLBACK_CHANNELS) {
+    try { nativeRemoveHandler(ch); } catch { /* not registered */ }
   }
 
-  ipcMain.handle('byok:providers-list', () => {
+  nativeHandle('byok:providers-list', () => {
     const fromSettings = [];
     try {
       const s = readJson('settings.json', null);
@@ -218,9 +276,9 @@ function installLocalByokFallbacks() {
     return merged;
   });
 
-  ipcMain.handle('byok:configs-list', () => readByokConfigs());
+  nativeHandle('byok:configs-list', () => readByokConfigs());
 
-  ipcMain.handle('byok:config-create', (_e, input) => {
+  nativeHandle('byok:config-create', (_e, input) => {
     const list = readByokConfigs();
     const now = Date.now();
     const rawModels = Array.isArray(input?.models) ? input.models : [];
@@ -254,7 +312,7 @@ function installLocalByokFallbacks() {
     return cfg;
   });
 
-  ipcMain.handle('byok:config-update', (_e, a, b) => {
+  nativeHandle('byok:config-update', (_e, a, b) => {
     const list = readByokConfigs();
     let id, patch;
     if (a && typeof a === 'object' && !Array.isArray(a)) {
@@ -279,7 +337,7 @@ function installLocalByokFallbacks() {
     return cfg;
   });
 
-  ipcMain.handle('byok:config-delete', (_e, id) => {
+  nativeHandle('byok:config-delete', (_e, id) => {
     const list = readByokConfigs();
     const idx = list.findIndex((c) => c.id === String(id));
     if (idx < 0) return false;
@@ -289,11 +347,11 @@ function installLocalByokFallbacks() {
     return true;
   });
 
-  ipcMain.handle('byok:catalog-update-resolve', () => ({ providers: BYOK_PROVIDERS, at: Date.now() }));
+  nativeHandle('byok:catalog-update-resolve', () => ({ providers: BYOK_PROVIDERS, at: Date.now() }));
 
-  ipcMain.handle('chat-model-preference:get', () => readModelPreferences());
+  nativeHandle('chat-model-preference:get', () => readModelPreferences());
 
-  ipcMain.handle('chat-model-preference:save', (_e, payload) => {
+  nativeHandle('chat-model-preference:save', (_e, payload) => {
     const items = payload && Array.isArray(payload.preferences)
       ? payload.preferences
       : (payload && Array.isArray(payload) ? payload : []);
@@ -332,12 +390,16 @@ export function updateWorkspaceState(state) {
 
 app.whenReady().then(() => {
   registerMinitokSystems();
-  // Shell registers BYOK handlers during its own ready chain; wait one turn then replace.
+  // Fallbacks are installed only after the shell registers its own handlers
+  // (see ipcMain.handle wrapper above). Safety net if shell never does:
   setTimeout(() => {
+    if (fallbacksInstalled) return;
     try {
       installLocalByokFallbacks();
+      fallbacksInstalled = true;
+      console.log('[minitok-bridge] fallbacks installed via safety timeout');
     } catch (err) {
       console.error('[minitok-bridge] BYOK fallback install failed:', err);
     }
-  }, 0);
+  }, 5000);
 });
