@@ -47,6 +47,10 @@
       {
         "from": "resources/app-icon.ico",
         "to": "app-icon.ico"
+      },
+      {
+        "from": "resources/minitok-cli",
+        "to": "minitok-cli"
       }
     ],
     "asarUnpack": [

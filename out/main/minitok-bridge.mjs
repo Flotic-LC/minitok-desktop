@@ -440,7 +440,56 @@ export function updateWorkspaceState(state) {
   workspaceState = state;
 }
 
+// Bundled minitok CLI (resources/minitok-cli). Shell resolves provider "minitok"
+// via MINITOKCLI_PATH first (Lyn), then PATH commandName "minitokcli".
+function bundledCliJs() {
+  const roots = [];
+  if (app.isPackaged) {
+    roots.push(path.join(process.resourcesPath, 'minitok-cli'));
+    roots.push(path.join(process.resourcesPath, 'app.asar', 'resources', 'minitok-cli'));
+    roots.push(path.join(app.getAppPath(), 'resources', 'minitok-cli'));
+  } else {
+    roots.push(path.join(app.getAppPath(), 'resources', 'minitok-cli'));
+    roots.push(path.join(app.getAppPath(), '..', 'resources', 'minitok-cli'));
+  }
+  for (const root of roots) {
+    const bin = path.join(root, 'bin', 'minitok.js');
+    try {
+      if (fs.existsSync(bin)) return bin;
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function installBundledCliEnv() {
+  try {
+    const bin = bundledCliJs();
+    if (!bin) {
+      console.log('[minitok-bridge] bundled minitok-cli not found');
+      return;
+    }
+    process.env.MINITOKCLI_PATH = bin;
+    const dir = path.dirname(bin);
+    const pathKey = process.platform === 'win32' ? 'Path' : 'PATH';
+    const parts = (process.env[pathKey] || process.env.PATH || '').split(path.delimiter).filter(Boolean);
+    if (!parts.includes(dir)) {
+      process.env[pathKey] = [dir, ...parts].join(path.delimiter);
+      if (pathKey !== 'PATH') process.env.PATH = process.env[pathKey];
+    }
+    if (process.platform === 'win32') {
+      const cmd = path.join(dir, 'minitokcli.cmd');
+      if (!fs.existsSync(cmd)) {
+        fs.writeFileSync(cmd, '@echo off\r\nnode "%~dp0minitok.js" %*\r\n', 'utf8');
+      }
+    }
+    console.log('[minitok-bridge] MINITOKCLI_PATH=' + bin);
+  } catch (err) {
+    console.error('[minitok-bridge] bundled CLI env failed:', err);
+  }
+}
+
 app.whenReady().then(() => {
+  installBundledCliEnv();
   registerMinitokSystems();
   // Fallbacks are installed only after the shell registers its own handlers
   // (see ipcMain.handle wrapper above). Safety net if shell never does:
