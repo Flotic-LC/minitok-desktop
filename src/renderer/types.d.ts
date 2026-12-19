@@ -553,6 +553,7 @@ declare global {
       activeProviderId: string;
       providers: Record<string, ProviderConfig>;
       roleProviders?: Record<EvolutionRole, string>;
+      roleModels?: Partial<Record<EvolutionRole, string>>;
     };
     sttUrl: string;
     sttModel: string;

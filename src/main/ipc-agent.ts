@@ -2,7 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getProviderForRole, type EvolutionRole } from './settings.js';
+import { getProviderForRole, resolveModelForRole, type EvolutionRole } from './settings.js';
 import { streamChatCompletions, extractInlineToolCalls, type ChatCompletionChunk } from './inference/provider.js';
 import { searchWorkspace } from './ipc-search.js';
 import { discoverSkills, readSkillDetail, readSkillReference, skillDirs } from './skills.js';
@@ -691,7 +691,7 @@ async function streamAgentChat(
   const idToIndex = new Map<string, number>();
 
   for await (const chunk of streamChatCompletions(provider, {
-    model: provider.defaultModel || model,
+    model: resolveModelForRole(role, model),
     messages,
     tools: TOOL_DEFS,
     stream: true,

@@ -438,17 +438,29 @@ export function SettingsPanel() {
   const removeProvider = async (id: string) => {
     if (!settings) return;
     if (!window.confirm(`Delete provider "${settings.inference.providers[id]?.label || id}"?`)) return;
-    const { [id]: _removed, ...rest } = settings.inference.providers;
+    const { [id]: removed, ...rest } = settings.inference.providers;
     const roleProviders = { ...(settings.inference.roleProviders ?? { plan: '', review: '', work: '', intel: '' }) };
     for (const role of Object.keys(roleProviders) as EvolutionRole[]) {
       if (roleProviders[role] === id) roleProviders[role] = '';
+    }
+    const removedModels = new Set(removed?.models ?? []);
+    if (removed?.defaultModel) removedModels.add(removed.defaultModel);
+    const survivingModels = new Set<string>();
+    for (const p of Object.values(rest)) {
+      for (const m of p.models ?? []) survivingModels.add(m);
+      if (p.defaultModel) survivingModels.add(p.defaultModel);
+    }
+    const roleModels = { ...(settings.inference.roleModels ?? {}) };
+    for (const role of Object.keys(roleModels) as EvolutionRole[]) {
+      const cur = roleModels[role];
+      if (cur && removedModels.has(cur) && !survivingModels.has(cur)) delete roleModels[role];
     }
     let activeProviderId = settings.inference.activeProviderId;
     if (activeProviderId === id) {
       activeProviderId = Object.keys(rest)[0] ?? '';
     }
     const saved = await window.minitok.settings.set({
-      inference: { ...settings.inference, providers: rest, activeProviderId, roleProviders },
+      inference: { ...settings.inference, providers: rest, activeProviderId, roleProviders, roleModels },
     });
     setSettings(saved);
     window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
@@ -471,6 +483,7 @@ export function SettingsPanel() {
     work: '',
     intel: '',
   };
+  const roleModels = settings?.inference.roleModels ?? {};
 
   const ROLE_LABELS: Record<EvolutionRole, string> = {
     plan: 'Plan',
@@ -500,6 +513,33 @@ export function SettingsPanel() {
     });
     setSettings(saved);
     window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+  };
+
+  const setRoleModel = async (role: EvolutionRole, model: string) => {
+    if (!settings) return;
+    const next = { ...roleModels };
+    if (model) next[role] = model;
+    else delete next[role];
+    const saved = await window.minitok.settings.set({
+      inference: { ...settings.inference, roleModels: next },
+    });
+    setSettings(saved);
+    window.dispatchEvent(new CustomEvent('minitok:settings-changed', { detail: saved }));
+  };
+
+  const modelsForRole = (role: EvolutionRole): string[] => {
+    if (!settings) return [];
+    const providerId = roleProviders[role] || settings.inference.activeProviderId;
+    const prov = providerId ? settings.inference.providers[providerId] : null;
+    const fromRole = prov?.models ?? [];
+    const all = new Set<string>();
+    for (const p of Object.values(settings.inference.providers)) {
+      for (const m of p.models ?? []) all.add(m);
+      if (p.defaultModel) all.add(p.defaultModel);
+    }
+    const merged = [...fromRole];
+    for (const m of all) if (!merged.includes(m)) merged.push(m);
+    return merged;
   };
 
   return (
@@ -788,25 +828,41 @@ export function SettingsPanel() {
         </div>
         {settings && providerList.length > 0 ? (
           <div className="settings-role-grid">
-            {(['plan', 'review', 'work', 'intel'] as EvolutionRole[]).map((role) => (
-              <div key={role} className="settings-role-row">
-                <div className="settings-role-label">
-                  <strong>{ROLE_LABELS[role]}</strong>
-                  <span className="settings-hint">{ROLE_HINTS[role]}</span>
+            {(['plan', 'review', 'work', 'intel'] as EvolutionRole[]).map((role) => {
+              const resolvedProviderId = roleProviders[role] || settings.inference.activeProviderId;
+              const resolvedProvider = resolvedProviderId ? settings.inference.providers[resolvedProviderId] : null;
+              const modelOptions = modelsForRole(role).map((m) => ({ value: m, label: m }));
+              return (
+                <div key={role} className="settings-role-row">
+                  <div className="settings-role-label">
+                    <strong>{ROLE_LABELS[role]}</strong>
+                    <span className="settings-hint">{ROLE_HINTS[role]}</span>
+                  </div>
+                  <Select
+                    className="search-scope"
+                    value={roleProviders[role] || ''}
+                    onChange={(v) => void setRoleProvider(role, v)}
+                    title={`${ROLE_LABELS[role]} provider`}
+                    aria-label={`${ROLE_LABELS[role]} provider`}
+                    options={[
+                      { value: '', label: `Active (${activeProvider?.label || 'none'})` },
+                      ...providerList.map((p) => ({ value: p.id, label: p.label })),
+                    ]}
+                  />
+                  <Select
+                    className="search-scope"
+                    value={roleModels[role] || ''}
+                    onChange={(v) => void setRoleModel(role, v)}
+                    title={`${ROLE_LABELS[role]} model`}
+                    aria-label={`${ROLE_LABELS[role]} model`}
+                    options={[
+                      { value: '', label: `Default (${resolvedProvider?.defaultModel || 'provider default'})` },
+                      ...modelOptions,
+                    ]}
+                  />
                 </div>
-                <Select
-                  className="search-scope"
-                  value={roleProviders[role] || ''}
-                  onChange={(v) => void setRoleProvider(role, v)}
-                  title={`${ROLE_LABELS[role]} provider`}
-                  aria-label={`${ROLE_LABELS[role]} provider`}
-                  options={[
-                    { value: '', label: `Active (${activeProvider?.label || 'none'})` },
-                    ...providerList.map((p) => ({ value: p.id, label: p.label })),
-                  ]}
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="settings-hint">Add at least one provider to assign roles.</div>

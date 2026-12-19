@@ -24,6 +24,7 @@ export interface AppSettings {
     activeProviderId: string;
     providers: Record<string, ProviderConfig>;
     roleProviders?: Record<EvolutionRole, string>;
+    roleModels?: Partial<Record<EvolutionRole, string>>;
   };
   sttUrl: string;
   sttModel: string;
@@ -71,6 +72,9 @@ function migrateLegacy(parsed: Partial<AppSettings>): AppSettings {
   }
   if (!base.inference.providers) {
     base.inference.providers = {};
+  }
+  if (!base.inference.roleModels) {
+    base.inference.roleModels = undefined;
   }
   if (!base.inference.activeProviderId) {
     const first = Object.keys(base.inference.providers)[0];
@@ -139,6 +143,12 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     if (patch.inference.providers) {
       next.inference.providers = { ...patch.inference.providers };
     }
+    if (patch.inference.roleProviders) {
+      next.inference.roleProviders = { ...patch.inference.roleProviders };
+    }
+    if (patch.inference.roleModels) {
+      next.inference.roleModels = { ...patch.inference.roleModels };
+    }
   }
   next.ollamaUrl = next.ollamaUrl.trim().replace(/\/+$/, '');
   if (!/^https?:\/\/[^\s]+$/i.test(next.ollamaUrl)) {
@@ -192,6 +202,19 @@ export function getProviderForRole(role: EvolutionRole): ProviderConfig | null {
     return s.inference.providers[roleProviderId];
   }
   return getActiveProvider();
+}
+
+export function getModelForRole(role: EvolutionRole): string {
+  const s = getSettings();
+  return (s.inference.roleModels?.[role] ?? '').trim();
+}
+
+export function resolveModelForRole(role: EvolutionRole, fallback: string): string {
+  const roleModel = getModelForRole(role);
+  if (roleModel) return roleModel;
+  const provider = getProviderForRole(role);
+  if (provider?.defaultModel) return provider.defaultModel;
+  return fallback;
 }
 
 export function registerSettingsIpc(): void {
