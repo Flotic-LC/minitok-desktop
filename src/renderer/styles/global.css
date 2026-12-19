@@ -34,7 +34,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
   line-height: 1;
 }
 button:hover:not(:disabled) { background: var(--bg-elev-2); border-color: var(--separator-strong); }
@@ -580,7 +580,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .mcp-tool {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   font-size: 11px;
   padding: 4px 10px;
   border-radius: var(--r-md);
@@ -1242,7 +1242,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: color-mix(in srgb, var(--tint-orange) 35%, transparent);
   color: var(--text-1);
   padding: 1px 3px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-weight: 500;
 }
 
@@ -1356,7 +1356,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
 }
 .agent-tool.ok { border-color: color-mix(in srgb, var(--tint-green) 40%, transparent); }
 .agent-tool.fail { border-color: color-mix(in srgb, var(--tint-red) 45%, transparent); }
@@ -2125,7 +2125,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   background: var(--bg-elev-2);
 }
 .pdf-page {
@@ -2595,7 +2595,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
   background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-elev-2) 100%);
   color: var(--text-2);
   padding: 40px 20px;
@@ -2719,7 +2719,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .mobile-actions button {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   background: var(--bg-elev-1);
   border: 1px solid var(--separator);
   color: var(--text-1);
@@ -2782,7 +2782,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .mobile-urls-title {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   color: color-mix(in srgb, var(--tint-blue) 55%, white);
   font-size: 11px;
   font-weight: 600;
@@ -3088,7 +3088,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   background: color-mix(in srgb, var(--tint-blue) 32%, var(--bg-elev-1));
   border: 1px solid color-mix(in srgb, var(--tint-blue) 45%, transparent);
   color: color-mix(in srgb, var(--tint-blue) 22%, white);
@@ -3388,7 +3388,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .mobile-actions button {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   border-radius: var(--r-sm);
   font-size: 11.5px;
   padding: 6px 12px;
@@ -3489,7 +3489,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   align-self: flex-start;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   background: color-mix(in srgb, var(--tint-blue) 32%, var(--bg-elev-1));
   border: 1px solid color-mix(in srgb, var(--tint-blue) 45%, transparent);
   color: color-mix(in srgb, var(--tint-blue) 22%, white);
@@ -3851,7 +3851,7 @@ button:focus-visible {
 .mobile-actions button {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   border-radius: var(--r-xs);
   font-size: 11px;
   padding: 5px 12px;
@@ -4465,7 +4465,7 @@ input:focus, textarea:focus, select:focus {
   margin: 0 2px;
   font-family: var(--font-mono); font-size: 11px;
   background: var(--bg-elev-2); border: 1px solid var(--separator-strong);
-  border-radius: 3px; color: var(--text-2);
+  border-radius: 4px; color: var(--text-2);
 }
 
 /* Keyboard shortcuts overlay */
