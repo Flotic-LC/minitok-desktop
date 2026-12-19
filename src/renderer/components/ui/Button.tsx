@@ -16,23 +16,26 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={cn(
-          'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-all duration-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-          'disabled:pointer-events-none disabled:opacity-50',
+          'inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium select-none',
+          'transition-[background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+          'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[rgba(0,122,255,0.45)]',
+          'disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]',
           {
-            'bg-bg-elevated text-text-primary border border-separator hover:bg-accent/10':
+            /* Secondary: soft fill, no hard border — Apple implicit chrome */
+            'bg-bg-elev-1 text-text-primary border border-transparent hover:bg-bg-elev-2':
               variant === 'default',
-            'bg-accent text-white border border-accent hover:opacity-90':
+            'bg-accent text-white border border-transparent hover:opacity-90':
               variant === 'primary',
-            'bg-transparent text-text-primary border border-transparent hover:bg-bg-elevated':
+            'bg-transparent text-text-secondary border border-transparent hover:bg-bg-elev-1 hover:text-text-primary':
               variant === 'ghost',
-            'bg-red-600 text-white border border-red-600 hover:opacity-90':
+            'bg-red-500 text-white border border-transparent hover:opacity-90':
               variant === 'destructive',
           },
           {
-            'h-7 px-3 text-xs rounded-sm': size === 'sm',
-            'h-9 px-4 text-sm rounded-md': size === 'md',
-            'h-11 px-6 text-base rounded-lg': size === 'lg',
+            /* Uniform rhythm: 28 / 32 / 36 — never mixed mid-screen */
+            'h-7 px-2.5 text-xs rounded-sm': size === 'sm',
+            'h-8 px-3.5 text-sm rounded-sm': size === 'md',
+            'h-9 px-4 text-sm rounded-md': size === 'lg',
           },
           className,
         )}

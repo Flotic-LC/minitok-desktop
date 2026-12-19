@@ -8,12 +8,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({ className, ...props },
     <input
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-md border border-separator bg-bg-elevated px-3 py-1 text-sm text-text-primary',
-        'transition-colors duration-200',
+        /* Match --ctl-h: 32px so inputs align with buttons/selects on the same row */
+        'flex h-8 w-full rounded-sm border border-separator bg-bg-surface px-3 text-sm text-text-primary',
+        'transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
         'placeholder:text-text-tertiary',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1',
-        'aria-invalid:border-red-500 aria-invalid:focus-visible:ring-red-500/40',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25',
+        'aria-invalid:border-red-500 aria-invalid:focus-visible:ring-red-500/30',
+        'disabled:cursor-not-allowed disabled:opacity-40',
         className,
       )}
       {...props}

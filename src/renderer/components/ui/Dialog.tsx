@@ -56,7 +56,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="fixed inset-0 bg-black/50 animate-fade-in"
+        className="fixed inset-0 bg-black/40 backdrop-blur-[2px] animate-fade-in"
         onClick={() => onOpenChange(false)}
         aria-hidden="true"
       />
@@ -78,7 +78,8 @@ const DialogContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2',
-        'rounded-lg border border-separator bg-bg-surface p-6 shadow-modal',
+        /* Soft elevation, larger radius, no drawn border */
+        'rounded-xl border border-transparent bg-bg-surface p-5 shadow-modal',
         'duration-200 animate-fade-in',
         className,
       )}
@@ -90,21 +91,25 @@ DialogContent.displayName = 'DialogContent';
 
 const DialogHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)} {...props} />
+    <div ref={ref} className={cn('flex flex-col space-y-1 text-left', className)} {...props} />
   ),
 );
 DialogHeader.displayName = 'DialogHeader';
 
 const DialogFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2', className)} {...props} />
+    <div
+      ref={ref}
+      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
+      {...props}
+    />
   ),
 );
 DialogFooter.displayName = 'DialogFooter';
 
 const DialogTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h2 ref={ref} className={cn('text-lg font-semibold leading-none tracking-tight text-text-primary', className)} {...props} />
+    <h2 ref={ref} className={cn('text-base font-semibold leading-snug tracking-tight text-text-primary', className)} {...props} />
   ),
 );
 DialogTitle.displayName = 'DialogTitle';
