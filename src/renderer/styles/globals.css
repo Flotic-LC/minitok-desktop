@@ -24,20 +24,25 @@
   --color-text-secondary: var(--mt-color-text-secondary);
   --color-text-tertiary: var(--mt-color-text-tertiary);
 
-  /* Apple system palette for Tailwind default color utilities */
-  --color-red-400: #ff6961;
-  --color-red-500: #ff453a;
-  --color-red-600: #ff3b30;
-  --color-blue-400: #409cff;
-  --color-blue-500: #0a84ff;
-  --color-green-400: #32d74b;
-  --color-green-500: #30d158;
-  --color-orange-400: #ff9f0a;
-  --color-orange-500: #ff9f0a;
-  --color-orange-600: #ff9500;
-  --color-gray-300: #d1d1d6;
-  --color-gray-400: #aeaeb2;
-  --color-gray-500: #8e8e93;
+  /* Apple system palette — follow light/dark via CSS vars */
+  --color-red-400: var(--mt-color-red-400);
+  --color-red-500: var(--mt-color-red-500);
+  --color-red-600: var(--mt-color-red-600);
+  --color-blue-400: var(--mt-color-blue-400);
+  --color-blue-500: var(--mt-color-blue-500);
+  --color-green-400: var(--mt-color-green-400);
+  --color-green-500: var(--mt-color-green-500);
+  --color-orange-400: var(--mt-color-orange-400);
+  --color-orange-500: var(--mt-color-orange-500);
+  --color-orange-600: var(--mt-color-orange-600);
+  --color-gray-300: var(--mt-color-gray-300);
+  --color-gray-400: var(--mt-color-gray-400);
+  --color-gray-500: var(--mt-color-gray-500);
+
+  /* Remap stock purple → Apple system cyan (matches --tint-purple in global.css) */
+  --color-purple-400: #64d2ff;
+  --color-purple-500: #64d2ff;
+  --color-purple-600: #5ac8fa;
 
   --animate-fade-in: fadeIn var(--mt-animation-duration) ease-out;
   --animate-slide-up: slideUp var(--mt-animation-duration) ease-out;
@@ -67,6 +72,20 @@
   --mt-color-text-primary: #1d1d1f;
   --mt-color-text-secondary: #6e6e73;
   --mt-color-text-tertiary: #aeaeb2;
+
+  --mt-color-red-400: #ff6961;
+  --mt-color-red-500: #ff453a;
+  --mt-color-red-600: #ff3b30;
+  --mt-color-blue-400: #5ac8fa;
+  --mt-color-blue-500: #007aff;
+  --mt-color-green-400: #32d74b;
+  --mt-color-green-500: #34c759;
+  --mt-color-orange-400: #ff9500;
+  --mt-color-orange-500: #ff9500;
+  --mt-color-orange-600: #ff8c00;
+  --mt-color-gray-300: #d1d1d6;
+  --mt-color-gray-400: #aeaeb2;
+  --mt-color-gray-500: #8e8e93;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,6 +101,20 @@
     --mt-color-text-primary: #f5f5f7;
     --mt-color-text-secondary: #98989d;
     --mt-color-text-tertiary: #636366;
+
+    --mt-color-red-400: #ff6961;
+    --mt-color-red-500: #ff453a;
+    --mt-color-red-600: #ff3b30;
+    --mt-color-blue-400: #409cff;
+    --mt-color-blue-500: #0a84ff;
+    --mt-color-green-400: #32d74b;
+    --mt-color-green-500: #30d158;
+    --mt-color-orange-400: #ff9f0a;
+    --mt-color-orange-500: #ff9f0a;
+    --mt-color-orange-600: #ff9500;
+    --mt-color-gray-300: #d1d1d6;
+    --mt-color-gray-400: #aeaeb2;
+    --mt-color-gray-500: #8e8e93;
   }
 }
 
