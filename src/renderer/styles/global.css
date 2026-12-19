@@ -1036,14 +1036,14 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .settings-recent-clear:hover { color: var(--tint-red); }
 
 .search-hit {
-  background: rgba(245, 158, 11, 0.28);
+  background: color-mix(in srgb, var(--tint-orange) 28%, transparent);
   color: inherit;
   border-radius: var(--r-xs);
   padding: 0 1px;
 }
 
 .line-highlight {
-  background: rgba(245, 158, 11, 0.12);
+  background: color-mix(in srgb, var(--tint-orange) 12%, transparent);
 }
 
 .view { height: 100%; }
@@ -1358,9 +1358,9 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   flex-direction: column;
   gap: 5px;
 }
-.agent-tool.ok { border-color: rgba(16, 185, 129, 0.4); }
-.agent-tool.fail { border-color: rgba(239, 68, 68, 0.45); }
-.agent-tool.running { border-color: rgba(245, 158, 11, 0.45); }
+.agent-tool.ok { border-color: color-mix(in srgb, var(--tint-green) 40%, transparent); }
+.agent-tool.fail { border-color: color-mix(in srgb, var(--tint-red) 45%, transparent); }
+.agent-tool.running { border-color: color-mix(in srgb, var(--tint-orange) 45%, transparent); }
 
 .agent-tool-head { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
 .agent-tool-name { font-weight: 600; }
@@ -1413,8 +1413,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: color-mix(in srgb, var(--tint-green) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint-green) 40%, transparent);
   color: var(--tint-green);
   border-radius: var(--r-md);
   font-size: 11px;
@@ -1554,7 +1554,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   padding: 4px 10px;
   border-radius: var(--r-xs);
 }
-.memory-clear:hover { color: var(--tint-red); border-color: rgba(239, 68, 68, 0.4); }
+.memory-clear:hover { color: var(--tint-red); border-color: color-mix(in srgb, var(--tint-red) 40%, transparent); }
 
 .git-panel {
   display: flex;
@@ -1816,7 +1816,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   border-color: rgba(239, 68, 68, 0.35);
   color: color-mix(in srgb, var(--tint-red) 70%, white);
 }
-.diff-toolbar .diff-revert:hover { background: rgba(239, 68, 68, 0.12); color: var(--tint-red); }
+.diff-toolbar .diff-revert:hover { background: color-mix(in srgb, var(--tint-red) 12%, transparent); color: var(--tint-red); }
 
 .diff-editor { flex: 1; overflow: hidden; }
 .diff-btn { color: color-mix(in srgb, var(--tint-blue) 55%, white); }
@@ -2265,7 +2265,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .goal-status.active { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
 .goal-status.done { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
-.goal-status.paused { color: var(--tint-orange); background: rgba(245, 158, 11, 0.12); }
+.goal-status.paused { color: var(--tint-orange); background: color-mix(in srgb, var(--tint-orange) 12%, transparent); }
 
 .issues-panel {
   display: flex;
@@ -2430,7 +2430,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .plugin-source.workspace { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
 .plugin-source.registered { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
-.plugin-source.user { color: var(--tint-orange); background: rgba(245, 158, 11, 0.12); }
+.plugin-source.user { color: var(--tint-orange); background: color-mix(in srgb, var(--tint-orange) 12%, transparent); }
 
 .plugin-chips {
   display: flex;
