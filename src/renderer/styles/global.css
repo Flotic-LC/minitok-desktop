@@ -7,7 +7,7 @@ html, body, #root {
   margin: 0;
   background: var(--bg-base);
   color: var(--text-1);
-  font-family: system-ui, 'Segoe UI', 'Inter', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
 }
@@ -114,7 +114,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .event:hover { background: var(--bg-elev-1); }
 .event .ts { color: var(--text-3); }
-.event .type { color: color-mix(in srgb, var(--tint-purple) 60%, white); }
+.event .type { color: color-mix(in srgb, var(--tint-blue) 70%, var(--text-2)); }
 
 .footer {
   padding: 6px 16px;
@@ -1362,7 +1362,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .agent-tool.fail { border-color: rgba(239, 68, 68, 0.45); }
 .agent-tool.running { border-color: rgba(245, 158, 11, 0.45); }
 
-.agent-tool-head { display: flex; align-items: center; gap: 6px; color: color-mix(in srgb, var(--tint-purple) 60%, white); }
+.agent-tool-head { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
 .agent-tool-name { font-weight: 600; }
 .agent-tool-status {
   margin-left: auto;
@@ -1501,7 +1501,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
 }
 .skill-scope.workspace { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
-.skill-scope.user { color: color-mix(in srgb, var(--tint-purple) 60%, white); background: rgba(139, 92, 246, 0.15); }
+.skill-scope.user { color: var(--tint-blue); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .skill-picker-empty { padding: 24px 16px; font-size: 13px; line-height: 1.5; color: var(--text-3); text-align: center; }
 
 .settings-count {
@@ -1534,7 +1534,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
 }
 .memory-scope.project { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
-.memory-scope.global { color: color-mix(in srgb, var(--tint-purple) 60%, white); background: rgba(139, 92, 246, 0.15); }
+.memory-scope.global { color: var(--text-2); background: var(--bg-elev-2); }
 .memory-content { flex: 1; color: var(--text-2); word-break: break-word; }
 .memory-remove {
   background: transparent;
@@ -2413,7 +2413,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   cursor: pointer;
 }
 .plugin-head:hover { background: var(--bg-elev-2); }
-.plugin-icon { color: #c084fc; flex-shrink: 0; }
+.plugin-icon { color: var(--tint-blue); flex-shrink: 0; }
 .plugin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plugin-name { font-size: 12px; color: var(--text-1); font-weight: 600; }
 .plugin-version { font-size: 11px; color: var(--text-3); font-weight: 400; margin-left: 4px; }
@@ -3918,10 +3918,10 @@ button:focus-visible {
   --tint-green: #30d158;
   --tint-orange: #ff9f0a;
   --tint-red: #ff453a;
-  --tint-purple: #bf5af2;
+  --tint-purple: #64d2ff;
   --tint-teal: #64d2ff;
   --tint-pink: #ff375f;
-  --tint-indigo: #5e5ce6;
+  --tint-indigo: #0a84ff;
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 14px;
@@ -4285,7 +4285,7 @@ input:focus, textarea:focus, select:focus {
 .event { border-bottom-color: var(--separator); }
 .event:hover { background: var(--bg-elev-1); }
 .event .ts { color: var(--text-3); }
-.event .type { color: var(--tint-purple); }
+.event .type { color: var(--text-2); }
 .editor-empty, .chat-empty, .sidebar-empty { color: var(--text-3); }
 .save-btn { color: var(--tint-green); }
 .new-term-btn:hover { color: var(--tint-blue); }
@@ -4315,8 +4315,8 @@ input:focus, textarea:focus, select:focus {
   margin: 0 auto 14px;
   border-radius: var(--r-lg);
   display: grid; place-items: center;
-  background: linear-gradient(135deg, #0a84ff 0%, #bf5af2 100%);
-  box-shadow: 0 12px 28px rgba(10, 132, 255, 0.3);
+  background: var(--tint-blue);
+  box-shadow: 0 12px 28px rgba(10, 132, 255, 0.28);
 }
 .about-icon svg { width: 32px; height: 32px; stroke: #fff; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .about-name { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.018em; color: var(--text-1); }
