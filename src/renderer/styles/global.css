@@ -1899,7 +1899,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   gap: 12px;
   padding: 6px 12px;
   background: var(--bg-elev-1);
-  border-bottom: 1px solid var(--separator);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -1912,13 +1913,14 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   align-items: center;
   gap: 4px;
   background: var(--bg-elev-1);
-  border: 1px solid var(--separator);
+  border: 1px solid transparent;
   color: var(--text-3);
   font-size: 11px;
   padding: 3px 8px;
   border-radius: var(--r-xs);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
-.diff-toolbar button:hover { color: var(--text-1); background: var(--separator); }
+.diff-toolbar button:hover { color: var(--text-1); background: var(--bg-elev-2); border-color: transparent; }
 .diff-toolbar .diff-revert {
   margin-left: auto;
   border-color: color-mix(in srgb, var(--tint-red) 35%, transparent);
@@ -1932,7 +1934,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .diff-hunks {
   max-height: 240px;
   overflow: auto;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
   background: var(--bg-elev-1);
   padding: 6px 10px;
   display: flex;
@@ -3614,7 +3617,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--tint-blue);
   border: 1px solid transparent;
   color: #fff;
-  border-radius: 9999px;
+  border-radius: var(--r-md);
   font-size: 11px;
   font-weight: 500;
   padding: 6px 14px;
@@ -3626,8 +3629,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(240px, 32%) 1fr;
-  gap: 1px;
-  background: var(--separator);
+  gap: 0;
+  background: transparent;
 }
 .disc-list {
   background: var(--bg-base);
@@ -3649,8 +3652,9 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .disc-item:hover { background: var(--bg-elev-1); }
 .disc-item.active {
-  background: var(--bg-elev-2);
-  border-color: color-mix(in srgb, var(--tint-blue) 35%, transparent);
+  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--tint-blue);
 }
 .disc-item.closed { opacity: 0.55; }
 .disc-title {
@@ -3689,7 +3693,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
 }
 .disc-detail-title { flex: 1; min-width: 0; font-weight: 600; color: var(--text-1); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .disc-empty {
@@ -3711,9 +3716,10 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .disc-message {
   background: var(--bg-elev-1);
-  border: 1px solid var(--separator);
+  border: 1px solid transparent;
   border-radius: var(--r-sm);
   padding: 8px 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 .disc-message-head {
   display: flex;
@@ -3728,18 +3734,20 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   gap: 8px;
   padding: 8px 12px;
-  border-top: 1px solid var(--separator);
+  border-top: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
 }
 .disc-reply textarea {
   flex: 1;
   background: var(--bg-elev-1);
-  border: 1px solid var(--separator);
+  border: 1px solid transparent;
   color: var(--text-1);
   border-radius: var(--r-sm);
   font-size: 12px;
   padding: 6px 10px;
   font-family: inherit;
   resize: vertical;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .disc-reply button {
   background: color-mix(in srgb, var(--tint-blue) 32%, var(--bg-elev-1));
