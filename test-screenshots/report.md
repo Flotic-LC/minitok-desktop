@@ -5,10 +5,10 @@
 ## Sector Sizes
 | Sector | Width | Height | X | Y |
 |--------|-------|--------|---|---|
-| Activity Bar | 48 | 816 | 0 | 0 |
+| Activity Bar | 48 | 780 | 0 | 36 |
 | Sidebar | hidden | N/A | N/A | N/A |
-| Main | 1352 | 816 | 48 | 0 |
-| TitleBar | N/A | N/A | N/A | N/A |
+| Main | 1352 | 780 | 48 | 36 |
+| TitleBar | 1400 | 36 | 0 | 0 |
 
 ## Activity Button Sizes
 [
