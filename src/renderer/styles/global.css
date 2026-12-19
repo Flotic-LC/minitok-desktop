@@ -1500,7 +1500,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.skill-scope.workspace { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
+.skill-scope.workspace { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .skill-scope.user { color: var(--tint-blue); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .skill-picker-empty { padding: 24px 16px; font-size: 13px; line-height: 1.5; color: var(--text-3); text-align: center; }
 
@@ -1533,7 +1533,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.memory-scope.project { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
+.memory-scope.project { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .memory-scope.global { color: var(--text-2); background: var(--bg-elev-2); }
 .memory-content { flex: 1; color: var(--text-2); word-break: break-word; }
 .memory-remove {
@@ -2264,7 +2264,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
 }
 .goal-status.active { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
-.goal-status.done { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
+.goal-status.done { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .goal-status.paused { color: var(--tint-orange); background: rgba(245, 158, 11, 0.12); }
 
 .issues-panel {
@@ -2429,7 +2429,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   flex-shrink: 0;
 }
 .plugin-source.workspace { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
-.plugin-source.registered { color: color-mix(in srgb, var(--tint-blue) 55%, white); background: rgba(37, 99, 235, 0.15); }
+.plugin-source.registered { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .plugin-source.user { color: var(--tint-orange); background: rgba(245, 158, 11, 0.12); }
 
 .plugin-chips {
