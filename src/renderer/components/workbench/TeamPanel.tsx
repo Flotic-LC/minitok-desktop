@@ -94,7 +94,7 @@ export function TeamPanel() {
         </label>
         <button onClick={send}><Send size={12} /> Run team</button>
       </div>
-      {error && <div className="git-log" style={{ margin: '0 12px 8px', color: '#f87171' }}>{error}</div>}
+      {error && <div className="git-log" style={{ margin: '0 12px 8px', color: 'var(--tint-red)' }}>{error}</div>}
       {sent && !error && (
         <div className="git-log" style={{ margin: '0 12px 8px' }}>
           Sent to the agent. Watch the chat for <code>sub:</code> tool events and the aggregated report.

@@ -159,7 +159,7 @@ export function IssuesPanel() {
         />
       </div>
 
-      {status && <div className="git-log" style={{ margin: '0 12px 8px', color: '#f87171' }}>{status}</div>}
+      {status && <div className="git-log" style={{ margin: '0 12px 8px', color: 'var(--tint-red)' }}>{status}</div>}
 
       <div className="issue-list">
         {issues.map((issue) => (

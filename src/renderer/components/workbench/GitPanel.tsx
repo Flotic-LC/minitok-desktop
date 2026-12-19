@@ -235,7 +235,7 @@ export function GitPanel() {
             </div>
           </div>
           {log && <div className="git-log">{log}</div>}
-          {error && <div className="git-log" style={{ color: '#ef4444' }}>{error}</div>}
+          {error && <div className="git-log" style={{ color: 'var(--tint-red)' }}>{error}</div>}
         </>
       )}
 

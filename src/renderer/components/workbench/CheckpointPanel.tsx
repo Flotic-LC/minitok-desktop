@@ -112,7 +112,7 @@ export function CheckpointPanel() {
         )}
       </div>
       {log && <div className="git-log">{log}</div>}
-      {error && <div className="git-log" style={{ color: '#ef4444' }}>{error}</div>}
+      {error && <div className="git-log" style={{ color: 'var(--tint-red)' }}>{error}</div>}
 
       {diff && (
         <div className="git-diff-overlay" onClick={() => setDiff(null)}>

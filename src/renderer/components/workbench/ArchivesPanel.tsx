@@ -87,7 +87,7 @@ export function ArchivesPanel() {
       </div>
 
       {log && <div className="git-log" style={{ margin: '0 12px 6px' }}>{log}</div>}
-      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: '#f87171' }}>{error}</div>}
+      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: 'var(--tint-red)' }}>{error}</div>}
 
       <div className="archive-list">
         {archives.map((entry) => (

@@ -101,7 +101,7 @@ export function PluginsPanel() {
       </div>
 
       {log && <div className="git-log" style={{ margin: '0 12px 6px' }}>{log}</div>}
-      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: '#f87171' }}>{error}</div>}
+      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: 'var(--tint-red)' }}>{error}</div>}
 
       <div className="plugin-list">
         {plugins.map((plugin) => (

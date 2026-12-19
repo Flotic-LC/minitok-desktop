@@ -74,7 +74,7 @@ export function MobilePanel() {
         )}
       </div>
 
-      {error && <div className="git-log" style={{ margin: '0 12px 8px', color: '#f87171' }}>{error}</div>}
+      {error && <div className="git-log" style={{ margin: '0 12px 8px', color: 'var(--tint-red)' }}>{error}</div>}
 
       {status && running && (
         <div className="mobile-card">

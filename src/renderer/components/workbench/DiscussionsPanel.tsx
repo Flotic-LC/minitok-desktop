@@ -104,7 +104,7 @@ export function DiscussionsPanel() {
         </button>
       </div>
 
-      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: '#f87171' }}>{error}</div>}
+      {error && <div className="git-log" style={{ margin: '0 12px 6px', color: 'var(--tint-red)' }}>{error}</div>}
 
       <div className="disc-split">
         <div className="disc-list">

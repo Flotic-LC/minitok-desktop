@@ -96,7 +96,7 @@ export function WorktreePanel() {
         {items.length === 0 && <div className="git-empty">No worktrees. Create one to work on a branch in an isolated directory.</div>}
       </div>
       {log && <div className="git-log">{log}</div>}
-      {error && <div className="git-log" style={{ color: '#ef4444' }}>{error}</div>}
+      {error && <div className="git-log" style={{ color: 'var(--tint-red)' }}>{error}</div>}
     </div>
   );
 }

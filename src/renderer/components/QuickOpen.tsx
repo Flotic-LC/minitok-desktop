@@ -131,7 +131,7 @@ export function QuickOpen({ open, onClose, onOpened }: Props) {
           ))}
         </div>
         <div className="quick-open-hint">
-          {notice ? <span style={{ color: '#ef4444' }}>{notice}</span> : 'Enter to open · Esc to close · ↑↓ to navigate'}
+          {notice ? <span style={{ color: 'var(--tint-red)' }}>{notice}</span> : 'Enter to open · Esc to close · ↑↓ to navigate'}
         </div>
       </div>
     </div>
