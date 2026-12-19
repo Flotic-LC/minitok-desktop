@@ -46,12 +46,18 @@ function fileMeta(filePath: string): { name: string; language: string } {
   return { name, language: LANGUAGE_MAP[ext] || 'plaintext' };
 }
 
+const monacoTheme = () =>
+  (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches)
+    ? 'minitok-light'
+    : 'minitok-dark';
+
 export function EditorPanel() {
   const [openFiles, setOpenFiles] = useState<OpenFile[]>([]);
   const [activeFile, setActiveFile] = useState<string | null>(null);
   const [saveError, setSaveError] = useState('');
   const [hydrated, setHydrated] = useState(false);
   const [mountTick, setMountTick] = useState(0);
+  const [editorTheme, setEditorTheme] = useState(monacoTheme);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const decoRef = useRef<ReturnType<Parameters<OnMount>[0]['createDecorationsCollection']> | null>(null);
   const [diffTabs, setDiffTabs] = useState<DiffTab[]>([]);
@@ -228,6 +234,14 @@ export function EditorPanel() {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [activeFile, activeDiff, activeDoc]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const sync = () => setEditorTheme(mq.matches ? 'minitok-light' : 'minitok-dark');
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const handleMount: OnMount = (editor) => {
     editorRef.current = editor;
@@ -423,7 +437,7 @@ export function EditorPanel() {
             <div className="diff-editor">
               <DiffEditor
                 height="100%"
-                theme="minitok-dark"
+                theme={editorTheme}
                 language={currentDiff.language}
                 original={currentDiff.original}
                 modified={currentDiff.modified}
@@ -447,7 +461,7 @@ export function EditorPanel() {
             value={currentFile.content}
             onChange={handleEditorChange}
             onMount={handleMount}
-            theme="minitok-dark"
+            theme={editorTheme}
             options={{
               minimap: { enabled: true },
               fontSize: 13,

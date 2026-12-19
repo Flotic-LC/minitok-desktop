@@ -35,7 +35,7 @@ export function BrowserPanel() {
     webview.style.width = '100%';
     webview.style.height = '100%';
     webview.style.border = '0';
-    webview.style.background = '#0a0a0a';
+    webview.style.background = window.matchMedia?.('(prefers-color-scheme: light)').matches ? '#ffffff' : '#0a0a0a';
 
     webview.addEventListener('did-start-loading', () => setLoading(true));
     webview.addEventListener('did-stop-loading', () => setLoading(false));

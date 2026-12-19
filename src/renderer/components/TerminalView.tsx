@@ -38,14 +38,22 @@ export function TerminalView() {
     [activeTab],
   );
 
+  const isLight = () => window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false;
+
   useEffect(() => {
     if (!termRef.current || !activeTab) return;
 
+    const light = isLight();
     const term = new Terminal({
       cursorBlink: true,
       fontSize: 13,
       fontFamily: '"Cascadia Code", "Consolas", ui-monospace, monospace',
-      theme: {
+      theme: light ? {
+        background: '#ffffff',
+        foreground: '#1c1c1e',
+        cursor: '#007aff',
+        selectionBackground: '#007aff40',
+      } : {
         background: '#1c1c1e',
         foreground: '#f5f5f7',
         cursor: '#0a84ff',
@@ -100,7 +108,7 @@ export function TerminalView() {
   }, []);
 
   return (
-    <div className="flex h-full flex-col bg-[#1c1c1e]">
+    <div className={`flex h-full flex-col ${isLight() ? "bg-white" : "bg-[#1c1c1e]"}`}>
       <div className="flex items-center gap-1 border-b border-separator px-2 py-1">
         {tabs.map((tab) => (
           <div

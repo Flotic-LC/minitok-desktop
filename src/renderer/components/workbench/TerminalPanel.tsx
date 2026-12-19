@@ -35,11 +35,34 @@ export function TerminalPanel() {
       const termDiv = document.getElementById(containerId);
       if (!termDiv) return;
 
+      const light = window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false;
       const term = new Terminal({
         cursorBlink: true,
         fontSize: 13,
         fontFamily: "ui-monospace, 'Cascadia Code', 'Consolas', monospace",
-        theme: {
+        theme: light ? {
+          background: '#ffffff',
+          foreground: '#1c1c1e',
+          cursor: '#007aff',
+          cursorAccent: '#ffffff',
+          selectionBackground: 'rgba(0, 122, 255, 0.32)',
+          black: '#1c1c1e',
+          red: '#ff3b30',
+          green: '#34c759',
+          yellow: '#ff9500',
+          blue: '#007aff',
+          magenta: '#af52de',
+          cyan: '#5ac8fa',
+          white: '#f5f5f7',
+          brightBlack: '#8e8e93',
+          brightRed: '#ff6961',
+          brightGreen: '#32d74b',
+          brightYellow: '#ffd60a',
+          brightBlue: '#409cff',
+          brightMagenta: '#bf5af2',
+          brightCyan: '#70d7ff',
+          brightWhite: '#ffffff',
+        } : {
           background: '#000000',
           foreground: '#f5f5f7',
           cursor: '#0a84ff',
