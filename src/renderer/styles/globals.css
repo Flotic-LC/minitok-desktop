@@ -35,6 +35,9 @@
   --color-orange-400: #ff9f0a;
   --color-orange-500: #ff9f0a;
   --color-orange-600: #ff9500;
+  --color-gray-300: #d1d1d6;
+  --color-gray-400: #aeaeb2;
+  --color-gray-500: #8e8e93;
 
   --animate-fade-in: fadeIn var(--mt-animation-duration) ease-out;
   --animate-slide-up: slideUp var(--mt-animation-duration) ease-out;
