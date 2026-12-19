@@ -2017,8 +2017,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: color-mix(in srgb, var(--tint-blue) 55%, white);
-  background: rgba(37, 99, 235, 0.15);
+  color: color-mix(in srgb, var(--tint-blue) 70%, white);
+  background: color-mix(in srgb, var(--tint-blue) 14%, transparent);
   border-radius: var(--r-sm);
   padding: 0 6px;
   margin-left: 4px;
@@ -2347,8 +2347,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  background: rgba(99, 102, 241, 0.15);
-  color: color-mix(in srgb, var(--tint-indigo) 55%, white);
+  background: color-mix(in srgb, var(--tint-blue) 14%, transparent);
+  color: color-mix(in srgb, var(--tint-blue) 70%, white);
   border-radius: var(--r-sm);
   padding: 1px 6px;
 }
@@ -2456,8 +2456,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .plugin-token {
   font-size: 11px;
   font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
-  color: color-mix(in srgb, var(--tint-indigo) 55%, white);
-  background: rgba(99, 102, 241, 0.12);
+  color: color-mix(in srgb, var(--tint-blue) 70%, white);
+  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
   border-radius: var(--r-xs);
   padding: 1px 6px;
 }
@@ -3632,11 +3632,11 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 
 :root {
   /* System colors */
-  --sys-blue: #007AFF;
-  --sys-green: #34C759;
-  --sys-orange: #FF9500;
-  --sys-red: #FF3B30;
-  --sys-purple: #AF52DE;
+  --sys-blue: #0a84ff;
+  --sys-green: #30d158;
+  --sys-orange: #ff9f0a;
+  --sys-red: #ff453a;
+  --sys-purple: #64d2ff;
   
   /* Grays (dark mode) */
   --sys-bg: #000000;
