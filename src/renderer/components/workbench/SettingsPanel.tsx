@@ -496,7 +496,7 @@ export function SettingsPanel() {
     plan: 'Designs goals, breaks down tasks, picks the next step.',
     review: 'Audits diffs, catches regressions, enforces conventions.',
     work: 'Writes code, edits files, runs the main agent loop.',
-    intel: 'Reads docs, searches the web, gathers context.',
+    intel: 'Reads docs, searches the web, gathers context (web_search + fetch_url).',
   };
 
   const setRoleProvider = async (role: EvolutionRole, providerId: string) => {

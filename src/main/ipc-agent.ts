@@ -11,6 +11,7 @@ import { createCheckpoint } from './checkpoint.js';
 import { hookStore, runHooks } from './hooks.js';
 import { pluginSkillDirs } from './plugins.js';
 import { normalizeBrowserUrl } from './browser.js';
+import { fetchUrlText, webSearch } from './web-absorb.js';
 import { classifyTool, requiresApproval } from './policy.js';
 import { analyzeFailure } from './failure-analysis.js';
 import {
@@ -305,6 +306,34 @@ const TOOL_DEFS = [
           focus: { type: 'string', description: 'Optional focus area, e.g. "security" or "performance".' },
         },
         required: [],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'web_search',
+      description: 'Search the public web for a query and return ranked titles, URLs, and snippets. Use when the task needs current or external knowledge not in the workspace. Follow up with fetch_url on the best hit.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Search query (max 400 chars).' },
+        },
+        required: ['query'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'fetch_url',
+      description: 'Fetch a public http/https URL and return readable text (HTML stripped) for context injection. Use after web_search, or for known docs/API pages. Private/localhost URLs are blocked.',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'Public http/https URL to fetch.' },
+        },
+        required: ['url'],
       },
     },
   },
@@ -629,6 +658,16 @@ async function toolOpenBrowser(args: Record<string, unknown>, ctx: ToolContext):
   return { ok: true, output: `opened ${url} in the in-app browser` };
 }
 
+async function toolWebSearch(args: Record<string, unknown>, ctx: ToolContext): Promise<AgentToolResult> {
+  const query = typeof args.query === 'string' ? args.query : '';
+  return webSearch(query, ctx.signal);
+}
+
+async function toolFetchUrl(args: Record<string, unknown>, ctx: ToolContext): Promise<AgentToolResult> {
+  const url = typeof args.url === 'string' ? args.url : '';
+  return fetchUrlText(url, ctx.signal);
+}
+
 export async function executeAgentTool(
   name: string,
   rawArgs: Record<string, unknown>,
@@ -650,6 +689,8 @@ export async function executeAgentTool(
       case 'delegate_team': return await toolDelegateTeam(rawArgs, ctx);
       case 'review_changes': return await toolReviewChanges(rawArgs, ctx);
       case 'open_browser': return await toolOpenBrowser(rawArgs, ctx);
+      case 'web_search': return await toolWebSearch(rawArgs, ctx);
+      case 'fetch_url': return await toolFetchUrl(rawArgs, ctx);
       default: return { ok: false, output: `Error: unknown tool "${name}"` };
     }
   } catch (err) {
@@ -780,6 +821,7 @@ function systemPrompt(roots: string[], active: string | null, skills: SkillSumma
     '- All paths must stay inside workspace roots. Relative paths resolve against the active root.',
     '- write_file and run_command require the user to enable write permission; if disabled, explain and stop.',
     '- Never run destructive commands. git push and system-destructive commands are blocked by policy.',
+    '- For current or external knowledge, call web_search then fetch_url on the best hit; cite the source URL in your answer.',
     '- Save durable preferences or project facts with save_memory when the user states them.',
     '- After finishing, summarize what you inspected or changed.',
     '- Reply in the same language the user uses.',
