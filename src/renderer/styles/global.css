@@ -275,25 +275,31 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   align-items: center;
   background: var(--bg-elev-1);
-  border-bottom: 1px solid var(--separator);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
   min-height: 32px;
   overflow-x: auto;
+  gap: 2px;
+  padding: 0 6px;
 }
 
 .editor-tab, .terminal-tab {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   font-size: 12px;
   color: var(--text-2);
   cursor: pointer;
-  border-right: 1px solid var(--separator);
+  border-right: none;
+  border-radius: 6px;
+  margin: 4px 0;
   white-space: nowrap;
+  transition: background var(--duration-short) var(--ease-decel), color var(--duration-short) var(--ease-decel);
 }
 .editor-tab:hover, .terminal-tab:hover { background: var(--bg-elev-2); color: var(--text-1); }
 .editor-tab.active, .terminal-tab.active {
-  background: var(--bg-base);
+  background: var(--bg-elev-2);
   color: var(--text-1);
   /* Selected state: subtle accent underline, not a filled bar */
   box-shadow: inset 0 -2px 0 var(--tint-blue);
@@ -1980,7 +1986,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   gap: 2px;
   padding: 6px 8px;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent);
   flex-shrink: 0;
 }
 .sc-tabs button {
@@ -1992,10 +1999,15 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
   font-size: 11px;
   padding: 4px 8px;
-  border-radius: var(--r-xs);
+  border-radius: 6px;
+  transition: background var(--duration-short) var(--ease-decel), color var(--duration-short) var(--ease-decel);
 }
 .sc-tabs button:hover { color: var(--text-1); background: var(--bg-elev-2); }
-.sc-tabs button.active { color: #fff; background: color-mix(in srgb, var(--tint-blue) 32%, var(--bg-elev-1)); }
+.sc-tabs button.active {
+  color: var(--tint-blue);
+  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--tint-blue);
+}
 
 .sc-body { flex: 1; min-height: 0; overflow: auto; }
 
@@ -4254,7 +4266,7 @@ button:focus-visible { outline: none; box-shadow: var(--ring); }
 .git-head { border-bottom: none; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent); }
 .git-commit { border-top: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--separator) 55%, transparent); }
 .git-commit-input { background: var(--bg-elev-1); border: 1px solid transparent; border-radius: 10px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03); }
-.git-log { background: var(--bg-elev-1); border: 1px solid var(--separator); border-radius: var(--r-sm); font-family: var(--font-mono); }
+.git-log { background: var(--bg-elev-1); border: 1px solid transparent; border-radius: 10px; font-family: var(--font-mono); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
 .git-file:hover { background: var(--bg-elev-2); }
 .sc-tabs button.active { background: var(--tint-blue); color: #fff; }
 
