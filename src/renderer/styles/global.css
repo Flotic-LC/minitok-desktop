@@ -1813,7 +1813,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .diff-toolbar button:hover { color: var(--text-1); background: var(--separator); }
 .diff-toolbar .diff-revert {
   margin-left: auto;
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: color-mix(in srgb, var(--tint-red) 35%, transparent);
   color: color-mix(in srgb, var(--tint-red) 70%, white);
 }
 .diff-toolbar .diff-revert:hover { background: color-mix(in srgb, var(--tint-red) 12%, transparent); color: var(--tint-red); }
@@ -1860,7 +1860,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   border-radius: var(--r-xs);
 }
 .hunk-head button:hover:not(:disabled) { color: var(--tint-green); }
-.hunk-head .hunk-revert { color: color-mix(in srgb, var(--tint-red) 70%, white); border-color: rgba(239, 68, 68, 0.3); }
+.hunk-head .hunk-revert { color: color-mix(in srgb, var(--tint-red) 70%, white); border-color: color-mix(in srgb, var(--tint-red) 30%, transparent); }
 .hunk-lines {
   margin: 0;
   padding: 4px 8px 6px;
@@ -1984,7 +1984,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   text-transform: uppercase;
   letter-spacing: 0.4px;
   color: var(--tint-green);
-  background: rgba(16, 185, 129, 0.12);
+  background: color-mix(in srgb, var(--tint-green) 12%, transparent);
   border-radius: var(--r-sm);
   padding: 0 6px;
   margin-left: 4px;
@@ -2188,13 +2188,13 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .chat-mic:hover:not(:disabled) { color: var(--text-1); background: var(--separator); }
 .chat-mic.recording {
   color: var(--tint-red);
-  border-color: rgba(239, 68, 68, 0.5);
-  background: rgba(239, 68, 68, 0.1);
+  border-color: color-mix(in srgb, var(--tint-red) 50%, transparent);
+  background: color-mix(in srgb, var(--tint-red) 10%, transparent);
   animation: mic-pulse 1.2s infinite;
 }
 @keyframes mic-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
-  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tint-red) 35%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint-red) 0%, transparent); }
 }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2263,7 +2263,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.goal-status.active { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
+.goal-status.active { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .goal-status.done { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .goal-status.paused { color: var(--tint-orange); background: color-mix(in srgb, var(--tint-orange) 12%, transparent); }
 
@@ -2428,7 +2428,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
   flex-shrink: 0;
 }
-.plugin-source.workspace { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
+.plugin-source.workspace { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .plugin-source.registered { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .plugin-source.user { color: var(--tint-orange); background: color-mix(in srgb, var(--tint-orange) 12%, transparent); }
 
@@ -2569,10 +2569,10 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .browser-loading { color: var(--tint-orange); font-size: 11px; font-weight: 500; }
 .browser-error {
   padding: 4px 12px;
-  background: rgba(239, 68, 68, 0.08);
+  background: color-mix(in srgb, var(--tint-red) 8%, transparent);
   color: color-mix(in srgb, var(--tint-red) 70%, white);
   font-size: 11px;
-  border-bottom: 1px solid rgba(239, 68, 68, 0.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--tint-red) 25%, transparent);
   flex-shrink: 0;
 }
 .browser-view {
@@ -2913,7 +2913,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.disc-status-pill.open { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
+.disc-status-pill.open { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .disc-status-pill.closed { color: var(--text-3); background: rgba(107, 114, 128, 0.18); }
 
 .disc-back {
@@ -3552,7 +3552,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.disc-status-pill.open { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
+.disc-status-pill.open { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .disc-status-pill.closed { color: var(--text-3); background: rgba(107, 114, 128, 0.15); }
 .disc-detail {
   background: var(--bg-base);
@@ -3854,7 +3854,7 @@ button:focus-visible {
   background: var(--bg-elev-2);
   color: var(--text-3);
 }
-.mobile-pill.ok { color: var(--tint-green); background: rgba(16, 185, 129, 0.12); }
+.mobile-pill.ok { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .mobile-pill.off { color: var(--text-3); }
 .mobile-card {
   margin: 0 12px 12px;
