@@ -406,8 +406,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 
 .chat-msg--user {
   align-self: flex-end;
-  background: #1a3a5c;
-  color: #d0e8ff;
+  background: color-mix(in srgb, var(--tint-blue) 28%, var(--bg-elev-2));
+  color: #fff;
 }
 
 .chat-msg--assistant {
@@ -530,9 +530,9 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   white-space: nowrap;
 }
 
-.chat-btn--send { background: #2563eb; color: #fff; }
+.chat-btn--send { background: var(--tint-blue); color: #fff; }
 .chat-btn--send:disabled { opacity: 0.4; cursor: default; }
-.chat-btn--stop { background: #dc2626; color: #fff; }
+.chat-btn--stop { background: var(--tint-red); color: #fff; }
 
 .mcp-panel {
   display: flex;
@@ -2629,7 +2629,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   padding: 5px 12px;
 }
-.browser-home-samples button:hover { background: var(--separator); color: #bfdbfe; }
+.browser-home-samples button:hover { background: var(--separator); color: var(--text-1); }
 
 .archives-panel {
   display: flex;
