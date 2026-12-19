@@ -28,6 +28,7 @@ import { ApprovalGateDialog } from './ApprovalGateDialog';
 import { FilePreview } from './FilePreview';
 import { earnSticker } from '../lib/stickers';
 import { onUiCommand, UiCommand } from '../lib/uiBus';
+import { cn } from '../lib/utils';
 import { emitStatus } from '../lib/statusBus';
 import { WindowControls } from './WindowControls';
 import { PanelLeft, Terminal, Files, MessageSquare, Search, Puzzle, Settings, GitBranch, Target, AlertCircle, Package, Globe, Archive, Users, Smartphone, MessageCircle, Bell } from 'lucide-react';
@@ -245,9 +246,10 @@ export function Workbench() {
 
   const btn = (id: ViewId, icon: React.ReactNode, title: string) => (
     <button
-      className={`activity-btn ${view === id ? 'active' : ''}`}
+      className={cn('activity-btn', view === id && 'active')}
       onClick={() => go(id)}
       title={title}
+      aria-current={view === id ? 'page' : undefined}
     >
       {icon}
     </button>

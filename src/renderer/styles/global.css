@@ -162,7 +162,6 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   transition: background var(--duration-short) var(--ease-decel),
               color var(--duration-short) var(--ease-decel),
               transform var(--duration-micro) var(--ease-spring);
-  border-left: 2px solid transparent;
   border-radius: var(--radius-md);
   margin: 2px 4px;
   padding: 0;
@@ -171,9 +170,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 /* (0,3,0): must outrank generic button:active:not(:disabled) (0,2,1) */
 .workbench-activity-bar .activity-btn:active { transform: scale(0.92); }
 .activity-btn.active {
-  background: transparent;
+  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
   color: var(--tint-blue);
-  border-left-color: transparent;
 }
 .activity-btn.active svg {
   width: 22px;
@@ -466,11 +464,12 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid var(--separator);
-  border-radius: var(--r-xs);
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--text-2);
   cursor: pointer;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .chat-attach-btn:hover { color: var(--text-1); background: var(--bg-elev-1); }
 .attention-badge-btn { position: relative; }
@@ -499,9 +498,10 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   position: relative;
   width: 48px;
   height: 48px;
-  border-radius: var(--r-xs);
+  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--separator);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 .chat-attachment-thumb img {
   width: 100%;
@@ -4383,8 +4383,7 @@ input:focus, textarea:focus, select:focus {
 .activity-btn:hover { background: var(--bg-elev-2); color: var(--text-1); }
 .activity-btn.active {
   color: var(--tint-blue);
-  background: transparent;
-  border-left: none;
+  background: color-mix(in srgb, var(--tint-blue) 12%, transparent);
 }
 .activity-btn.active svg {
   width: 22px;
