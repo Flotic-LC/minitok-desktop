@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, dialog, session } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, dialog, session, nativeTheme } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -231,7 +231,9 @@ function createWindow(): void {
   const iconFile = appIconPath();
   mainWindow = new BrowserWindow({
     width: 1400, height: 900, minWidth: 480, minHeight: 640,
-    title: 'minitok', backgroundColor: '#0a0a0a', autoHideMenuBar: true,
+    title: 'minitok',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#ffffff',
+    autoHideMenuBar: true,
     frame: false,
     icon: fs.existsSync(iconFile) ? iconFile : undefined,
     webPreferences: {

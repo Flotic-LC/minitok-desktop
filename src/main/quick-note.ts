@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, ipcMain, clipboard } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, clipboard, nativeTheme } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,7 +94,7 @@ function toggle() {
   win = new BrowserWindow({
     width: 360, height: 420, minWidth: 280, minHeight: 240,
     frame: false, alwaysOnTop: true, skipTaskbar: true, show: false,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#ffffff',
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'index.js'),
       contextIsolation: true,
