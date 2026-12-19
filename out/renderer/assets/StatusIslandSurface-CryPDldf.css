@@ -2,7 +2,7 @@ html[data-surface=status-island],html[data-surface=status-island] body,html[data
 
 /* Minitok Status Island feel */
 html[data-surface=status-island]{
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 html[data-surface=status-island] .minitok-island-mark{
