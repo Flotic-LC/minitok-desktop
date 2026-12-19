@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Minitok</title>
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body>
+    <main>
+      <section class="connector-shell" aria-label="Browser connector controls">
+        <button id="connector-summary" class="connector-summary" type="button" aria-expanded="false" aria-controls="connector-controls">
+          <span class="connector-mark" aria-hidden="true"></span>
+          <span class="connector-copy">
+            <strong id="connector-title">Minitok Browser Connector</strong>
+            <span id="connector-status">Checking connection status…</span>
+          </span>
+          <span class="connector-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div id="connector-controls" class="connector-controls" hidden>
+          <section id="cloud-sharing-management" class="cloud-sharing-management" hidden>
+            <div class="cloud-sharing-management-copy">
+              <strong id="cloud-sharing-management-title">Cloud browser sharing</strong>
+              <span id="cloud-sharing-management-status"></span>
+            </div>
+            <button id="cloud-sharing-management-action" class="btn btn-inline" type="button"></button>
+          </section>
+          <div class="status-card">
+            <div class="card-body">
+              <div class="sidepanel-section">
+                <div class="status-row tab-status-row">
+                  <div class="status-icon" id="tab-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z"></path>
+                    </svg>
+                  </div>
+                  <div class="tab-label-wrap">
+                    <div class="status-title" id="tab-label"></div>
+                    <button type="button" class="tab-help" id="tab-help">?</button>
+                  </div>
+                  <div class="status-value" id="tab-status">-</div>
+                  <button type="button" class="btn btn-secondary btn-inline" id="toggle-btn" disabled></button>
+                </div>
+              </div>
+
+              <div class="sidepanel-section">
+                <div class="status-row identity-row">
+                  <div class="status-icon connected" id="instance-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z"></path>
+                    </svg>
+                  </div>
+                  <div class="status-title" id="instance-label"></div>
+                  <div class="status-value" id="instance-status">-</div>
+                </div>
+              </div>
+
+              <div class="sidepanel-section" id="relay-client-section">
+                <div class="tab-list" id="relay-client-list"></div>
+              </div>
+
+              <div id="connected-section" style="display:none">
+                <div class="connected-label" id="connected-tabs-label"></div>
+                <div class="tab-list" id="tab-list"></div>
+              </div>
+            </div>
+          </div>
+          <div class="error-msg" id="error-msg"></div>
+        </div>
+      </section>
+      <section class="web-shell">
+        <section id="sidepanel-state" class="state" role="status" aria-live="polite"></section>
+        <section id="environment-choice" class="environment-choice" aria-labelledby="environment-choice-title" hidden>
+          <h2 id="environment-choice-title">Choose a Qoder version</h2>
+          <p id="environment-choice-copy"></p>
+          <div id="environment-options" class="environment-options"></div>
+        </section>
+        <section id="cloud-sharing-consent" class="cloud-sharing-consent" aria-labelledby="cloud-sharing-consent-title" hidden>
+          <div class="cloud-sharing-privacy-mark" aria-hidden="true">●</div>
+          <p id="cloud-sharing-consent-eyebrow" class="cloud-sharing-consent-eyebrow">Privacy control</p>
+          <h2 id="cloud-sharing-consent-title">Share this browser with Qoder Cloud?</h2>
+          <p id="cloud-sharing-consent-description"></p>
+          <ul>
+            <li id="cloud-sharing-consent-scope"></li>
+            <li id="cloud-sharing-consent-control"></li>
+          </ul>
+          <button id="cloud-sharing-allow" class="cloud-sharing-primary" type="button"></button>
+          <button id="cloud-sharing-not-now" class="cloud-sharing-secondary" type="button"></button>
+          <p id="cloud-sharing-consent-error" class="cloud-sharing-consent-error" role="alert" hidden></p>
+        </section>
+        <button id="retry-button" class="retry" type="button" hidden>Check again</button>
+        <iframe
+          id="qoder-web-frame"
+          title="Minitok cloud conversation"
+          allow="clipboard-read; clipboard-write; microphone; storage-access"
+          referrerpolicy="no-referrer"
+          hidden
+        ></iframe>
+      </section>
+    </main>
+    <script type="module" src="sidepanel.js"></script>
+    <script type="module" src="sidepanel-controls.js"></script>
+  </body>
+</html>

@@ -1,0 +1,587 @@
+import { app, ipcMain, BrowserWindow } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import { registerSettingsIpc, registerKeychainIpc, getActiveProvider, updateSettings } from '../../minitok-system/dist/settings.js';
+import { registerChatIpc } from '../../minitok-system/dist/ipc-chat.js';
+import { registerAgentIpc } from '../../minitok-system/dist/ipc-agent.js';
+
+// Exit diagnostics: capture why the main process dies ~3-4s after launch.
+process.on('exit', (code) => {
+  console.log('[minitok-bridge] process exit code=' + code);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[minitok-bridge] uncaughtException', (err && err.stack) || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[minitok-bridge] unhandledRejection', (reason && reason.stack) || reason);
+});
+app.on('quit', (_e, code) => {
+  console.log('[minitok-bridge] app quit code=' + code);
+});
+app.on('window-all-closed', () => {
+  console.log('[minitok-bridge] window-all-closed');
+});
+app.on('render-process-gone', (_e, details) => {
+  console.error('[minitok-bridge] render-process-gone ' + JSON.stringify(details));
+});
+app.on('child-process-gone', (_e, details) => {
+  console.error('[minitok-bridge] child-process-gone ' + JSON.stringify(details));
+});
+
+// byok:* and chat-model-preference:* are first registered by the desktop shell
+// (electronMain DYn / byok block). Registering too early makes the shell's
+// handle() throw ("second handler") and startup exits 1. We wrap handle so we
+// replace those channels only AFTER the shell has registered them.
+
+const FALLBACK_CHANNELS = [
+  'byok:providers-list',
+  'byok:configs-list',
+  'byok:config-create',
+  'byok:config-update',
+  'byok:config-delete',
+  'byok:catalog-update-resolve',
+  'chat-model-preference:get',
+  'chat-model-preference:save',
+];
+
+// Shell mcp:servers-list waits on the CLI daemon (account/hydration). Offline
+// that never settles, so the renderer McpAppCatalog loops unavailable. Race the
+// real handler and return an empty list on timeout so settings stay usable.
+const MCP_LIST_CHANNEL = 'mcp:servers-list';
+const MCP_LIST_TIMEOUT_MS = 4000;
+
+const nativeHandle = ipcMain.handle.bind(ipcMain);
+const nativeRemoveHandler = ipcMain.removeHandler.bind(ipcMain);
+let fallbacksInstalled = false;
+let fallbackInstallScheduled = false;
+
+function withMcpListTimeout(listener) {
+  return function mcpListWithTimeout(...args) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error('MCP_LIST_TIMEOUT'), { code: 'MCP_LIST_TIMEOUT' })), MCP_LIST_TIMEOUT_MS);
+    });
+    return Promise.race([
+      Promise.resolve().then(() => listener.apply(this, args)),
+      timeout,
+    ]).catch((err) => {
+      if (err && err.code === 'MCP_LIST_TIMEOUT') {
+        console.warn('[minitok-bridge] mcp:servers-list timed out; returning empty list');
+        return [];
+      }
+      throw err;
+    }).finally(() => clearTimeout(timer));
+  };
+}
+
+function scheduleFallbackInstall(reason) {
+  if (fallbacksInstalled || fallbackInstallScheduled) return;
+  fallbackInstallScheduled = true;
+  setTimeout(() => {
+    fallbackInstallScheduled = false;
+    if (fallbacksInstalled) return;
+    try {
+      installLocalByokFallbacks();
+      fallbacksInstalled = true;
+      console.log('[minitok-bridge] fallbacks swapped in after shell (' + reason + ')');
+    } catch (err) {
+      console.error('[minitok-bridge] fallback install failed after ' + reason + ':', err);
+    }
+  }, 0);
+}
+
+ipcMain.handle = function (channel, listener, ...rest) {
+  if (typeof channel === 'string' && channel === MCP_LIST_CHANNEL) {
+    console.log('[minitok-bridge] wrapping ' + channel + ' with ' + MCP_LIST_TIMEOUT_MS + 'ms timeout');
+    return nativeHandle(channel, withMcpListTimeout(listener), ...rest);
+  }
+  if (typeof channel === 'string' && FALLBACK_CHANNELS.includes(channel)) {
+    if (fallbacksInstalled) {
+      try { nativeRemoveHandler(channel); } catch { /* not ours */ }
+      fallbacksInstalled = false;
+    }
+    const result = nativeHandle(channel, listener, ...rest);
+    scheduleFallbackInstall('shell registered ' + channel);
+    return result;
+  }
+  return nativeHandle(channel, listener, ...rest);
+};
+
+let workspaceState = { active: null, roots: [] };
+
+function userDataFile(name) {
+  return path.join(app.getPath('userData'), name);
+}
+
+function readJson(name, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(userDataFile(name), 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(name, value) {
+  try {
+    fs.mkdirSync(path.dirname(userDataFile(name)), { recursive: true });
+    fs.writeFileSync(userDataFile(name), JSON.stringify(value, null, 2), 'utf8');
+  } catch { /* ignore */ }
+}
+
+const BYOK_PROVIDERS = [
+  { id: 'openai-compatible', label: 'OpenAI-compatible', keyless: false },
+  { id: 'anthropic-compatible', label: 'Anthropic-compatible', keyless: false },
+  { id: 'ollama', label: 'Ollama (local)', keyless: true },
+  { id: 'custom', label: 'Custom endpoint', keyless: false },
+];
+
+function readByokConfigs() {
+  const list = readJson('byok-configs.json', []);
+  if (!Array.isArray(list)) return [];
+  return list.map(normalizeByokConfig).filter(Boolean);
+}
+
+// H8i needs models as [{id, displayName, maxInputTokens, ...}]; legacy files use string arrays.
+function normalizeByokConfig(cfg) {
+  if (!cfg || typeof cfg !== 'object') return null;
+  const providerId = String(cfg.providerId || cfg.provider || cfg.id || 'custom');
+  const models = [];
+  const seen = new Set();
+  const pushModel = (name, src) => {
+    if (!name) return;
+    const id = String(name);
+    if (seen.has(id)) return;
+    seen.add(id);
+    models.push({
+      id,
+      displayName: (src && (src.displayName || src.name)) || id,
+      maxInputTokens: Number((src && src.maxInputTokens) || 128000),
+      maxOutputTokens: Number((src && src.maxOutputTokens) || 8192),
+      vision: !!(src && (src.vision || src.isVision)),
+      reasoning: !!(src && (src.reasoning || src.isReasoning)),
+      reasoningEfforts: (src && (src.reasoningEfforts || src.efforts)) || [],
+    });
+  };
+  if (cfg.model) pushModel(cfg.model);
+  if (Array.isArray(cfg.models)) {
+    for (const m of cfg.models) {
+      if (typeof m === 'string') pushModel(m);
+      else if (m && typeof m === 'object') pushModel(m.id || m.model || m.name, m);
+    }
+  }
+  const protocolMap = {
+    'openai-compatible': 'openai',
+    'openai-responses': 'openai-responses',
+    'anthropic-compatible': 'anthropic',
+    ollama: 'openai',
+    custom: 'openai',
+  };
+  return {
+    ...cfg,
+    providerId,
+    displayName: cfg.displayName || cfg.label || providerId,
+    label: cfg.label || cfg.displayName || providerId,
+    protocol: cfg.protocol || protocolMap[providerId] || 'openai',
+    authType: cfg.authType || (providerId === 'ollama' ? 'none' : 'api_key'),
+    model: models[0] ? models[0].id : cfg.model,
+    models,
+    createdAt: typeof cfg.createdAt === 'number' ? cfg.createdAt : Date.now(),
+    updatedAt: typeof cfg.updatedAt === 'number' ? cfg.updatedAt : Date.now(),
+    hasApiKey: cfg.hasApiKey === true,
+    typeKey: cfg.typeKey ? String(cfg.typeKey) : undefined,
+  };
+}
+
+function writeByokConfigs(list) {
+  writeJson('byok-configs.json', list);
+  const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+  win?.webContents.send('byok:configs-changed', list);
+}
+
+function syncProvidersIntoSettings(configs) {
+  try {
+    const current = readJson('settings.json', null);
+    const base = current && typeof current === 'object' ? current : {};
+    const inference = base.inference && typeof base.inference === 'object'
+      ? base.inference
+      : { activeProviderId: '', providers: {} };
+    const providers = inference.providers && typeof inference.providers === 'object'
+      ? { ...inference.providers }
+      : {};
+    for (const cfg of configs) {
+      if (!cfg || typeof cfg !== 'object') continue;
+      const id = String(cfg.providerId || cfg.id || 'custom');
+      const models = [];
+      if (cfg.model) models.push(String(cfg.model));
+      if (Array.isArray(cfg.models)) {
+        for (const m of cfg.models) {
+          const name = typeof m === 'string' ? m : (m && m.model) || (m && m.id);
+          if (name) models.push(String(name));
+        }
+      }
+      providers[id] = {
+        id,
+        label: String(cfg.label || id),
+        mode: cfg.providerId === 'ollama' || id === 'ollama' ? 'local' : 'byo',
+        baseUrl: String(cfg.baseUrl || ''),
+        defaultModel: models[0] || '',
+        models,
+      };
+    }
+    const activeProviderId = inference.activeProviderId && providers[inference.activeProviderId]
+      ? inference.activeProviderId
+      : (Object.keys(providers)[0] || '');
+    const patch = { inference: { ...inference, activeProviderId, providers } };
+    try {
+      updateSettings(patch);
+    } catch {
+      writeJson('settings.json', { ...base, ...patch });
+    }
+  } catch { /* ignore */ }
+}
+
+function readModelPreferences() {
+  const list = readJson('model-preferences.json', []);
+  return Array.isArray(list) ? list : [];
+}
+
+function writeModelPreferences(list) {
+  writeJson('model-preferences.json', list);
+  const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+  win?.webContents.send('chat-model-preference:changed', list);
+}
+
+function normalizePreference(item) {
+  if (!item || typeof item !== 'object') return null;
+  const modelKey = typeof item.modelKey === 'string' ? item.modelKey.trim() : '';
+  if (!modelKey || modelKey.length > 256) return null;
+  const visible = item.visible === true;
+  const contextWindow = (item.contextWindow === null || item.contextWindow === undefined || typeof item.contextWindow === 'number')
+    ? (item.contextWindow ?? null)
+    : null;
+  const reasoningEffort = (item.reasoningEffort === null || item.reasoningEffort === undefined || typeof item.reasoningEffort === 'string')
+    ? (item.reasoningEffort ?? null)
+    : null;
+  return { modelKey, visible, contextWindow, reasoningEffort };
+}
+
+// Shell model IPC hangs forever without the CLI daemon; electronMain races it and
+// falls back to this local catalog. Sources: active minitok-system provider,
+// byok-configs.json, then legacy userData settings from older app-name installs.
+function providerModelNames(provider) {
+  if (!provider || typeof provider !== 'object') return [];
+  const names = [];
+  if (Array.isArray(provider.models)) {
+    for (const m of provider.models) {
+      const name = typeof m === 'string' ? m : (m && (m.model || m.id)) || '';
+      if (name) names.push(String(name));
+    }
+  }
+  if (provider.defaultModel) names.push(String(provider.defaultModel));
+  return [...new Set(names.filter((n) => n.length > 0))];
+}
+
+function makeLocalModel(providerId, providerLabel, name) {
+  const selectionKey = 'byok:' + encodeURIComponent(providerId) + '/' + encodeURIComponent(name);
+  return {
+    id: selectionKey,
+    selectionKey,
+    key: selectionKey,
+    providerKey: providerId,
+    providerDisplayName: providerLabel,
+    modelKey: name,
+    modelDisplayName: name,
+    displayName: name,
+    description: '',
+    typeKey: null,
+    typeDisplayName: '',
+    source: 'user',
+    status: 'ready',
+    enabled: true,
+    isDefault: false,
+    isNew: false,
+    isVision: false,
+    isReasoning: false,
+    efforts: [],
+    supportsDisabled: false,
+    tags: [],
+    priceFactor: null,
+    originalPriceFactor: null,
+    maxInputTokens: 128000,
+    maxOutputTokens: null,
+    availableContextWindows: [128000],
+    defaultContextWindow: 128000,
+    updatedAt: 0,
+    authType: null,
+    byok: {
+      profileId: providerId,
+      modelKey: name,
+      providerKey: providerId,
+      providerDisplayName: providerLabel,
+      executionScope: 'local-builtin-minitok',
+      status: 'ready',
+      isVision: false,
+      isReasoning: false,
+    },
+  };
+}
+
+function readLegacyInference() {
+  try {
+    const legacyPath = path.join(app.getPath('appData'), 'minitok-desktop', 'settings.json');
+    const parsed = JSON.parse(fs.readFileSync(legacyPath, 'utf8'));
+    return parsed?.inference && typeof parsed.inference === 'object' ? parsed.inference : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildLocalModels() {
+  try {
+    const seen = new Set();
+    const out = [];
+    const addFromProvider = (providerId, providerLabel, provider) => {
+      const id = String(providerId || provider?.id || 'minitok');
+      const label = String(providerLabel || provider?.label || id);
+      for (const name of providerModelNames(provider)) {
+        const key = id + '/' + name;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(makeLocalModel(id, label, name));
+      }
+    };
+
+    try {
+      const active = getActiveProvider();
+      const settings = readJson('settings.json', null);
+      const activeId = settings?.inference?.activeProviderId || active?.id;
+      if (active) addFromProvider(activeId, active.label, active);
+    } catch { /* ignore */ }
+
+    for (const cfg of readByokConfigs()) {
+      if (!cfg || typeof cfg !== 'object') continue;
+      addFromProvider(cfg.providerId || cfg.id, cfg.label, {
+        models: cfg.models,
+        defaultModel: cfg.model,
+      });
+    }
+
+    const legacy = readLegacyInference();
+    if (legacy?.providers && typeof legacy.providers === 'object') {
+      const provider = (legacy.activeProviderId && legacy.providers[legacy.activeProviderId])
+        || Object.values(legacy.providers)[0];
+      if (provider) addFromProvider(legacy.activeProviderId || provider.id, provider.label, provider);
+    }
+
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+globalThis.__minitokLocalModels = buildLocalModels;
+
+function installLocalByokFallbacks() {
+  for (const ch of FALLBACK_CHANNELS) {
+    try { nativeRemoveHandler(ch); } catch { /* not registered */ }
+  }
+
+  nativeHandle('byok:providers-list', () => {
+    const fromSettings = [];
+    try {
+      const s = readJson('settings.json', null);
+      const providers = s?.inference?.providers || {};
+      for (const [id, prov] of Object.entries(providers)) {
+        fromSettings.push({
+          id,
+          label: prov?.label || id,
+          keyless: prov?.mode === 'local',
+        });
+      }
+    } catch { /* ignore */ }
+    const seen = new Set();
+    const merged = [];
+    for (const p of [...BYOK_PROVIDERS, ...fromSettings]) {
+      if (!p || seen.has(p.id)) continue;
+      seen.add(p.id);
+      merged.push(p);
+    }
+    return merged;
+  });
+
+  nativeHandle('byok:configs-list', () => readByokConfigs());
+
+  nativeHandle('byok:config-create', (_e, input) => {
+    const list = readByokConfigs();
+    const now = Date.now();
+    const rawModels = Array.isArray(input?.models) ? input.models : [];
+    const models = rawModels
+      .map((m) => (typeof m === 'string' ? m : (m && (m.model || m.id)) || ''))
+      .filter(Boolean);
+    const model = input?.model ? String(input.model) : (models[0] || '');
+    if (model && !models.includes(model)) models.unshift(model);
+    const cfg = {
+      id: `byok-${now}-${Math.random().toString(36).slice(2, 8)}`,
+      providerId: String(input?.providerId || input?.connection?.providerKey || 'custom'),
+      label: String(input?.label || input?.displayName || input?.connection?.providerKey || 'Untitled'),
+      baseUrl: input?.baseUrl ? String(input.baseUrl) : undefined,
+      model: model || undefined,
+      models,
+      createdAt: now,
+      updatedAt: now,
+    };
+    if (input && typeof input === 'object' && input.connection) {
+      const conn = input.connection;
+      cfg.providerId = String(conn.providerKey || conn.kind || cfg.providerId);
+      if (conn.baseUrl) cfg.baseUrl = String(conn.baseUrl);
+      if (conn.typeKey) cfg.typeKey = String(conn.typeKey);
+      if (typeof input.apiKey === 'string' && input.apiKey) {
+        cfg.hasApiKey = true;
+      }
+    }
+    list.push(cfg);
+    writeByokConfigs(list);
+    syncProvidersIntoSettings(list);
+    return cfg;
+  });
+
+  nativeHandle('byok:config-update', (_e, a, b) => {
+    const list = readByokConfigs();
+    let id, patch;
+    if (a && typeof a === 'object' && !Array.isArray(a)) {
+      id = a.id;
+      patch = a.patch || a;
+    } else {
+      id = a;
+      patch = b;
+    }
+    const cfg = list.find((c) => c.id === String(id));
+    if (!cfg) return null;
+    if (patch?.label !== undefined) cfg.label = String(patch.label);
+    if (patch?.baseUrl !== undefined) cfg.baseUrl = String(patch.baseUrl);
+    if (patch?.model !== undefined) cfg.model = String(patch.model);
+    if (patch?.models !== undefined && Array.isArray(patch.models)) {
+      cfg.models = patch.models.map((m) => (typeof m === 'string' ? m : (m && (m.model || m.id)) || '')).filter(Boolean);
+    }
+    if (patch?.providerId !== undefined) cfg.providerId = String(patch.providerId);
+    cfg.updatedAt = Date.now();
+    writeByokConfigs(list);
+    syncProvidersIntoSettings(list);
+    return cfg;
+  });
+
+  nativeHandle('byok:config-delete', (_e, id) => {
+    const list = readByokConfigs();
+    const idx = list.findIndex((c) => c.id === String(id));
+    if (idx < 0) return false;
+    list.splice(idx, 1);
+    writeByokConfigs(list);
+    syncProvidersIntoSettings(list);
+    return true;
+  });
+
+  nativeHandle('byok:catalog-update-resolve', () => ({ providers: BYOK_PROVIDERS, at: Date.now() }));
+
+  nativeHandle('chat-model-preference:get', () => readModelPreferences());
+
+  nativeHandle('chat-model-preference:save', (_e, payload) => {
+    const items = payload && Array.isArray(payload.preferences)
+      ? payload.preferences
+      : (payload && Array.isArray(payload) ? payload : []);
+    const normalized = [];
+    const seen = new Set();
+    for (const raw of items) {
+      const n = normalizePreference(raw);
+      if (!n || seen.has(n.modelKey)) continue;
+      seen.add(n.modelKey);
+      normalized.push(n);
+    }
+    if (normalized.length === 0) throw new Error('模型设置请求无效。');
+    writeModelPreferences(normalized);
+    return normalized;
+  });
+
+  console.log('[minitok-bridge] local BYOK/model-pref fallbacks installed');
+}
+
+export function registerMinitokSystems() {
+  console.log('[minitok-bridge] registering minitok systems');
+  try {
+    registerSettingsIpc();
+    registerKeychainIpc();
+    registerChatIpc();
+    registerAgentIpc(() => workspaceState);
+    console.log('[minitok-bridge] minitok systems registered');
+  } catch (err) {
+    console.error('[minitok-bridge] registration failed:', err);
+  }
+}
+
+export function updateWorkspaceState(state) {
+  workspaceState = state;
+}
+
+// Bundled minitok CLI (resources/minitok-cli). Shell resolves provider "minitok"
+// via MINITOKCLI_PATH first (Lyn), then PATH commandName "minitokcli".
+function bundledCliJs() {
+  const roots = [];
+  if (app.isPackaged) {
+    roots.push(path.join(process.resourcesPath, 'minitok-cli'));
+    roots.push(path.join(process.resourcesPath, 'app.asar', 'resources', 'minitok-cli'));
+    roots.push(path.join(app.getAppPath(), 'resources', 'minitok-cli'));
+  } else {
+    roots.push(path.join(app.getAppPath(), 'resources', 'minitok-cli'));
+    roots.push(path.join(app.getAppPath(), '..', 'resources', 'minitok-cli'));
+  }
+  for (const root of roots) {
+    const bin = path.join(root, 'bin', 'minitok.js');
+    try {
+      if (fs.existsSync(bin)) return bin;
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function installBundledCliEnv() {
+  try {
+    const bin = bundledCliJs();
+    if (!bin) {
+      console.log('[minitok-bridge] bundled minitok-cli not found');
+      return;
+    }
+    process.env.MINITOKCLI_PATH = bin;
+    const dir = path.dirname(bin);
+    const pathKey = process.platform === 'win32' ? 'Path' : 'PATH';
+    const parts = (process.env[pathKey] || process.env.PATH || '').split(path.delimiter).filter(Boolean);
+    if (!parts.includes(dir)) {
+      process.env[pathKey] = [dir, ...parts].join(path.delimiter);
+      if (pathKey !== 'PATH') process.env.PATH = process.env[pathKey];
+    }
+    if (process.platform === 'win32') {
+      const cmd = path.join(dir, 'minitokcli.cmd');
+      if (!fs.existsSync(cmd)) {
+        fs.writeFileSync(cmd, '@echo off\r\nnode "%~dp0minitok.js" %*\r\n', 'utf8');
+      }
+    }
+    console.log('[minitok-bridge] MINITOKCLI_PATH=' + bin);
+  } catch (err) {
+    console.error('[minitok-bridge] bundled CLI env failed:', err);
+  }
+}
+
+app.whenReady().then(() => {
+  installBundledCliEnv();
+  registerMinitokSystems();
+  // Fallbacks are installed only after the shell registers its own handlers
+  // (see ipcMain.handle wrapper above). Safety net if shell never does:
+  setTimeout(() => {
+    if (fallbacksInstalled) return;
+    try {
+      installLocalByokFallbacks();
+      fallbacksInstalled = true;
+      console.log('[minitok-bridge] fallbacks installed via safety timeout');
+    } catch (err) {
+      console.error('[minitok-bridge] BYOK fallback install failed:', err);
+    }
+  }, 5000);
+});

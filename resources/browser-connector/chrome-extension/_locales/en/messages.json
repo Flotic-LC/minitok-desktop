@@ -1,0 +1,323 @@
+{
+  "extName": {
+    "message": "Minitok Browser Connector"
+  },
+  "extDescription": {
+    "message": "Connect your Chrome browser to Minitok for AI-driven browser automation"
+  },
+  "labelRelay": {
+    "message": "Qoder:"
+  },
+  "labelThisTab": {
+    "message": "This tab:"
+  },
+  "statusChecking": {
+    "message": "Checking..."
+  },
+  "statusConnected": {
+    "message": "Connected"
+  },
+  "statusDisconnected": {
+    "message": "Disconnected"
+  },
+  "statusNotConnected": {
+    "message": "Not connected"
+  },
+  "statusNoActiveTab": {
+    "message": "No active tab"
+  },
+  "statusRestrictedPage": {
+    "message": "Restricted page"
+  },
+  "statusExtensionError": {
+    "message": "Extension error"
+  },
+  "statusError": {
+    "message": "Error"
+  },
+  "btnLoading": {
+    "message": "Loading..."
+  },
+  "btnConnectTab": {
+    "message": "Connect This Tab"
+  },
+  "btnConnectShort": {
+    "message": "Connect"
+  },
+  "btnDisconnectTab": {
+    "message": "Disconnect This Tab"
+  },
+  "btnCannotConnect": {
+    "message": "Cannot connect"
+  },
+  "btnNoActiveTab": {
+    "message": "No Active Tab"
+  },
+  "btnExtensionError": {
+    "message": "Extension Error"
+  },
+  "btnError": {
+    "message": "Error"
+  },
+  "cardTitle": {
+    "message": "Connection status"
+  },
+  "cardSubtitle": {
+    "message": "Relay & current tab"
+  },
+  "connectedTabs": {
+    "message": "Connected tabs:"
+  },
+  "notLoggedIn": {
+    "message": "Not logged in"
+  },
+  "operationFailed": {
+    "message": "Operation failed"
+  },
+  "retryConnection": {
+    "message": "Retry connection"
+  },
+  "sidepanelRetryDetection": {
+    "message": "Check again"
+  },
+  "sidepanelConnectorAriaLabel": {
+    "message": "Browser connector controls"
+  },
+  "sidepanelConnectorTitle": {
+    "message": "Minitok Browser Connector"
+  },
+  "sidepanelConnectorChecking": {
+    "message": "Checking connection status…"
+  },
+  "sidepanelConnectorLocalConnected": {
+    "message": "Connected to local Qoder and ready to use"
+  },
+  "sidepanelConnectorCloudConnected": {
+    "message": "Connected to cloud and ready for Qoder"
+  },
+  "sidepanelConnectorCloudConnecting": {
+    "message": "Connecting to cloud…"
+  },
+  "sidepanelConnectorCloudDisconnected": {
+    "message": "Cloud browser sharing is off"
+  },
+  "sidepanelCloudSharingManagementTitle": {
+    "message": "Cloud browser sharing"
+  },
+  "sidepanelCloudSharingAllowed": {
+    "message": "This browser is available to your Qoder Cloud account."
+  },
+  "sidepanelCloudSharingBlocked": {
+    "message": "Off by default. Qoder Cloud cannot connect to this browser."
+  },
+  "sidepanelCloudSharingAllowAction": {
+    "message": "Allow"
+  },
+  "sidepanelCloudSharingRemoveAction": {
+    "message": "Remove"
+  },
+  "sidepanelCloudSharingRetryRemoveAction": {
+    "message": "Retry removal"
+  },
+  "sidepanelCloudSharingRemoveConfirm": {
+    "message": "Remove this browser from your Qoder Cloud account? Cloud tasks will lose access immediately. Local Qoder connections are not affected."
+  },
+  "sidepanelCloudSharingRemoveFailed": {
+    "message": "Local cloud access was stopped, but the account record could not be removed. Retry when the network is available."
+  },
+  "sidepanelCloudSharingPrivacyEyebrow": {
+    "message": "Privacy control"
+  },
+  "sidepanelCloudSharingConsentTitle": {
+    "message": "Share this browser with Qoder Cloud?"
+  },
+  "sidepanelCloudSharingConsentDescription": {
+    "message": "Signing in does not grant browser access. Sharing stays off until you explicitly allow it."
+  },
+  "sidepanelCloudSharingConsentScope": {
+    "message": "Cloud tasks may inspect and operate browser tabs only under the permission selected for that task."
+  },
+  "sidepanelCloudSharingConsentControl": {
+    "message": "You can remove this browser from Qoder Cloud at any time. Local Qoder connections remain separate."
+  },
+  "sidepanelCloudSharingConsentAllow": {
+    "message": "Allow cloud browser sharing"
+  },
+  "sidepanelCloudSharingConsentNotNow": {
+    "message": "Not now — continue without sharing"
+  },
+  "sidepanelCloudSharingConsentFailed": {
+    "message": "Could not save the privacy setting. Try again."
+  },
+  "sidepanelEnvironmentChoiceTitle": {
+    "message": "Choose a Qoder version"
+  },
+  "sidepanelEnvironmentChoiceMultiple": {
+    "message": "Multiple signed-in versions were detected. Choose which environment to connect."
+  },
+  "sidepanelEnvironmentChoiceLogin": {
+    "message": "No signed-in version was detected. Choose which Qoder version to sign in to and connect."
+  },
+  "sidepanelEnvironmentSignedIn": {
+    "message": "Signed in"
+  },
+  "sidepanelEnvironmentGlobal": {
+    "message": "Global"
+  },
+  "sidepanelEnvironmentCn": {
+    "message": "China"
+  },
+  "sidepanelEnvironmentCurrent": {
+    "message": "Current version"
+  },
+  "sidepanelCloudConversationTitle": {
+    "message": "Minitok cloud conversation"
+  },
+  "sidepanelUnconfigured": {
+    "message": "No Qoder Web address is configured. Use a build that includes a trusted address."
+  },
+  "sidepanelWebLoading": {
+    "message": "Loading $ENVIRONMENT$…",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelWebInvalid": {
+    "message": "The Qoder Web configuration is invalid."
+  },
+  "sidepanelLoginOpened": {
+    "message": "Opened $ENVIRONMENT$ sign-in in a new tab. This panel will continue automatically when sign-in completes.",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelLoginOpenFailed": {
+    "message": "Could not open the $ENVIRONMENT$ sign-in page. Try again.",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelConnectionDetecting": {
+    "message": "Checking Qoder connection status…"
+  },
+  "sidepanelAuthenticationUnknown": {
+    "message": "Could not confirm the Qoder sign-in status. Check the network and try again."
+  },
+  "browserAgentConfirmClipboardRead": {
+    "message": "Read data from your browser clipboard"
+  },
+  "browserAgentConfirmClipboardReadText": {
+    "message": "Read text from your browser clipboard"
+  },
+  "browserAgentConfirmClipboardWrite": {
+    "message": "Replace data in your browser clipboard"
+  },
+  "browserAgentConfirmClipboardWriteText": {
+    "message": "Replace text in your browser clipboard"
+  },
+  "browserAgentConfirmHistory": {
+    "message": "Read your browser history"
+  },
+  "browserAgentConfirmOpenTabs": {
+    "message": "List existing browser tabs so Qoder can access one you choose"
+  },
+  "browserAgentConfirmTabContext": {
+    "message": "Read page content from an existing user tab"
+  },
+  "browserAgentConfirmWebMcp": {
+    "message": "Invoke a tool provided by the current webpage"
+  },
+  "browserAgentConfirmPageScript": {
+    "message": "Run a custom script in the current webpage"
+  },
+  "browserAgentConfirmLocatorScript": {
+    "message": "Run a custom script against matched webpage elements"
+  },
+  "browserAgentConfirmManagement": {
+    "message": "Change browser management state"
+  },
+  "browserAgentConfirmSensitiveNavigation": {
+    "message": "Navigate to a URL that transmits sensitive query data ($KEYS$)",
+    "placeholders": {
+      "keys": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmFileUpload": {
+    "message": "Upload $COUNT$ file(s) to the current webpage:\n$FILES$",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "files": { "content": "$2" }
+    }
+  },
+  "browserAgentConfirmAcceptDialog": {
+    "message": "Accept the current webpage dialog"
+  },
+  "browserAgentConfirmCloseTab": {
+    "message": "Close this browser tab"
+  },
+  "browserAgentConfirmCdpChange": {
+    "message": "Run the page-changing CDP command $METHOD$",
+    "placeholders": {
+      "method": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmSensitiveTransmission": {
+    "message": "Transmit $CATEGORY$ to this webpage field?\n\n$TARGET$",
+    "placeholders": {
+      "category": { "content": "$1" },
+      "target": { "content": "$2" }
+    }
+  },
+  "browserAgentConfirmFormSubmit": {
+    "message": "Submit the current webpage form?\n\n$TARGET$",
+    "placeholders": {
+      "target": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmConsequentialAction": {
+    "message": "Allow this webpage action?\n\n$TYPE$: $TARGET$",
+    "placeholders": {
+      "type": { "content": "$1" },
+      "target": { "content": "$2" }
+    }
+  },
+  "browserAgentUnnamedField": {
+    "message": "unnamed field"
+  },
+  "browserAgentFocusedControl": {
+    "message": "focused control"
+  },
+  "browserAgentElement": {
+    "message": "element"
+  },
+  "browserAgentUnnamedTarget": {
+    "message": "unnamed target"
+  },
+  "browserAgentSensitiveEmail": {
+    "message": "an email address"
+  },
+  "browserAgentSensitivePhone": {
+    "message": "a phone number"
+  },
+  "browserAgentSensitiveLocation": {
+    "message": "location or address data"
+  },
+  "browserAgentSensitiveIdentity": {
+    "message": "an identity number"
+  },
+  "browserAgentSensitiveHealth": {
+    "message": "health information"
+  },
+  "browserAgentSensitiveFinancial": {
+    "message": "financial information"
+  },
+  "browserAgentSensitivePersonal": {
+    "message": "personal information"
+  }
+}

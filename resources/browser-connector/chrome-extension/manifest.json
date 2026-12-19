@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.7.10",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "tabGroups",
+    "activeTab",
+    "scripting",
+    "webNavigation",
+    "storage",
+    "history",
+    "downloads",
+    "clipboardRead",
+    "clipboardWrite",
+    "alarms",
+    "nativeMessaging",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "externally_connectable": {
+    "matches": [
+      "http://127.0.0.1/*",
+      "http://localhost/*",
+      "https://minitok.dev/*",
+      "https://*.minitok.dev/*"
+    ]
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content-scripts/accessibility-tree.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content-scripts/page-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content-scripts/visual-indicator.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoxFVoEyrgCEZjUqSm9p/IJh1uOCyBUA5/rdw+ZgSilA8feGijdRZd5V51ZA9Zo2Kgc4CyLzkeUSNLC1EEPRSrLzbPyQ1zHm3r6g6icsfUkssik/nh0T4FrSibwkV+wu0Ayukdd1jaWtISR1mE4UI2cI5fFYZVtdNp2pEkXwzlr5coBnQxJADdrA40fpgdnnpnEUqjd6nvOAxSh15JFT9mTzJq0al7N+saNjX+eZ3DaTYKtRKPb5WKI8r0WzY7fA5OIcVXia5Owl18LpUG6yOL0TgEfbrevjnGAAva+BbGQjugtDfzu7UdJwnkviU6v4Bw9Q5BG2WOSfS1QiFNAtubQIDAQAB",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-src 'self' https://minitok.dev https://minitok.dev"
+  }
+}

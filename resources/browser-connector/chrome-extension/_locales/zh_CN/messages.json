@@ -1,0 +1,323 @@
+{
+  "extName": {
+    "message": "Qoder\u6d4f\u89c8\u5668\u8fde\u63a5\u5668"
+  },
+  "extDescription": {
+    "message": "\u5c06 Chrome \u6d4f\u89c8\u5668\u8fde\u63a5\u5230 Qoder\uff0c\u5b9e\u73b0 AI \u9a71\u52a8\u7684\u6d4f\u89c8\u5668\u81ea\u52a8\u5316"
+  },
+  "labelRelay": {
+    "message": "Qoder:"
+  },
+  "labelThisTab": {
+    "message": "\u5f53\u524d\u6807\u7b7e\u9875:"
+  },
+  "statusChecking": {
+    "message": "\u68c0\u67e5\u4e2d..."
+  },
+  "statusConnected": {
+    "message": "\u5df2\u8fde\u63a5"
+  },
+  "statusDisconnected": {
+    "message": "\u672a\u8fde\u63a5"
+  },
+  "statusNotConnected": {
+    "message": "\u672a\u8fde\u63a5"
+  },
+  "statusNoActiveTab": {
+    "message": "\u65e0\u6d3b\u52a8\u6807\u7b7e\u9875"
+  },
+  "statusRestrictedPage": {
+    "message": "\u53d7\u9650\u9875\u9762"
+  },
+  "statusExtensionError": {
+    "message": "\u6269\u5c55\u9519\u8bef"
+  },
+  "statusError": {
+    "message": "\u9519\u8bef"
+  },
+  "btnLoading": {
+    "message": "\u52a0\u8f7d\u4e2d..."
+  },
+  "btnConnectTab": {
+    "message": "\u8fde\u63a5\u5f53\u524d\u6807\u7b7e\u9875"
+  },
+  "btnConnectShort": {
+    "message": "\u8fde\u63a5"
+  },
+  "btnDisconnectTab": {
+    "message": "\u65ad\u5f00\u5f53\u524d\u6807\u7b7e\u9875"
+  },
+  "btnCannotConnect": {
+    "message": "\u65e0\u6cd5\u8fde\u63a5"
+  },
+  "btnNoActiveTab": {
+    "message": "\u65e0\u6d3b\u52a8\u6807\u7b7e\u9875"
+  },
+  "btnExtensionError": {
+    "message": "\u6269\u5c55\u9519\u8bef"
+  },
+  "btnError": {
+    "message": "\u9519\u8bef"
+  },
+  "cardTitle": {
+    "message": "\u8fde\u63a5\u72b6\u6001"
+  },
+  "cardSubtitle": {
+    "message": "Relay \u4e0e\u5f53\u524d\u6807\u7b7e\u9875"
+  },
+  "connectedTabs": {
+    "message": "\u5df2\u8fde\u63a5\u7684\u6807\u7b7e\u9875:"
+  },
+  "notLoggedIn": {
+    "message": "\u672a\u767b\u5f55"
+  },
+  "operationFailed": {
+    "message": "\u64cd\u4f5c\u5931\u8d25"
+  },
+  "retryConnection": {
+    "message": "\u91cd\u8bd5\u8fde\u63a5"
+  },
+  "sidepanelRetryDetection": {
+    "message": "\u91cd\u65b0\u68c0\u6d4b"
+  },
+  "sidepanelConnectorAriaLabel": {
+    "message": "浏览器连接器控制"
+  },
+  "sidepanelConnectorTitle": {
+    "message": "Qoder 浏览器连接器"
+  },
+  "sidepanelConnectorChecking": {
+    "message": "正在检测连接状态…"
+  },
+  "sidepanelConnectorLocalConnected": {
+    "message": "已连接本地 Qoder，可直接使用"
+  },
+  "sidepanelConnectorCloudConnected": {
+    "message": "已连接云端，可供 Qoder 使用"
+  },
+  "sidepanelConnectorCloudConnecting": {
+    "message": "正在连接云端…"
+  },
+  "sidepanelConnectorCloudDisconnected": {
+    "message": "云端浏览器共享已关闭"
+  },
+  "sidepanelCloudSharingManagementTitle": {
+    "message": "云端浏览器共享"
+  },
+  "sidepanelCloudSharingAllowed": {
+    "message": "本浏览器已共享给你的 Qoder 云端账号。"
+  },
+  "sidepanelCloudSharingBlocked": {
+    "message": "默认关闭，Qoder 云端无法连接本浏览器。"
+  },
+  "sidepanelCloudSharingAllowAction": {
+    "message": "允许共享"
+  },
+  "sidepanelCloudSharingRemoveAction": {
+    "message": "移除"
+  },
+  "sidepanelCloudSharingRetryRemoveAction": {
+    "message": "重试移除"
+  },
+  "sidepanelCloudSharingRemoveConfirm": {
+    "message": "要从你的 Qoder 云端账号中移除本浏览器吗？云端任务会立即失去访问权限，本地 Qoder 连接不受影响。"
+  },
+  "sidepanelCloudSharingRemoveFailed": {
+    "message": "已停止本机的云端访问，但未能删除账号中的浏览器记录。网络恢复后请重试。"
+  },
+  "sidepanelCloudSharingPrivacyEyebrow": {
+    "message": "隐私控制"
+  },
+  "sidepanelCloudSharingConsentTitle": {
+    "message": "要把本浏览器共享给 Qoder 云端吗？"
+  },
+  "sidepanelCloudSharingConsentDescription": {
+    "message": "登录不代表授权访问浏览器。只有你在这里明确允许后，云端共享才会开启。"
+  },
+  "sidepanelCloudSharingConsentScope": {
+    "message": "云端任务只能按该任务选择的权限读取或操作浏览器标签页。"
+  },
+  "sidepanelCloudSharingConsentControl": {
+    "message": "你可以随时从 Qoder 云端移除本浏览器；本地 Qoder 连接与它相互独立。"
+  },
+  "sidepanelCloudSharingConsentAllow": {
+    "message": "允许云端共享本浏览器"
+  },
+  "sidepanelCloudSharingConsentNotNow": {
+    "message": "暂不开启，继续但不共享"
+  },
+  "sidepanelCloudSharingConsentFailed": {
+    "message": "无法保存隐私设置，请重试。"
+  },
+  "sidepanelEnvironmentChoiceTitle": {
+    "message": "选择 Qoder 版本"
+  },
+  "sidepanelEnvironmentChoiceMultiple": {
+    "message": "检测到多个已登录版本，请选择本次要连接的环境。"
+  },
+  "sidepanelEnvironmentChoiceLogin": {
+    "message": "尚未检测到登录状态，请先选择要登录和连接的 Qoder 版本。"
+  },
+  "sidepanelEnvironmentSignedIn": {
+    "message": "已登录"
+  },
+  "sidepanelEnvironmentGlobal": {
+    "message": "Global"
+  },
+  "sidepanelEnvironmentCn": {
+    "message": "中国版"
+  },
+  "sidepanelEnvironmentCurrent": {
+    "message": "当前版本"
+  },
+  "sidepanelCloudConversationTitle": {
+    "message": "Qoder 云端对话"
+  },
+  "sidepanelUnconfigured": {
+    "message": "尚未配置 Qoder Web 地址，请使用包含受信任地址的构建版本。"
+  },
+  "sidepanelWebLoading": {
+    "message": "正在加载 $ENVIRONMENT$…",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelWebInvalid": {
+    "message": "Qoder Web 配置无效。"
+  },
+  "sidepanelLoginOpened": {
+    "message": "已在新标签页打开 $ENVIRONMENT$ 登录，完成后将自动继续。",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelLoginOpenFailed": {
+    "message": "无法打开 $ENVIRONMENT$ 登录页，请重试。",
+    "placeholders": {
+      "environment": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidepanelConnectionDetecting": {
+    "message": "正在检测 Qoder 连接状态…"
+  },
+  "sidepanelAuthenticationUnknown": {
+    "message": "暂时无法确认 Qoder 登录状态，请检查网络后重试。"
+  },
+  "browserAgentConfirmClipboardRead": {
+    "message": "读取浏览器剪贴板中的数据"
+  },
+  "browserAgentConfirmClipboardReadText": {
+    "message": "读取浏览器剪贴板中的文本"
+  },
+  "browserAgentConfirmClipboardWrite": {
+    "message": "替换浏览器剪贴板中的数据"
+  },
+  "browserAgentConfirmClipboardWriteText": {
+    "message": "替换浏览器剪贴板中的文本"
+  },
+  "browserAgentConfirmHistory": {
+    "message": "读取浏览器历史记录"
+  },
+  "browserAgentConfirmOpenTabs": {
+    "message": "列出已有浏览器标签页，以便 Qoder 访问你选择的页面"
+  },
+  "browserAgentConfirmTabContext": {
+    "message": "读取已有用户标签页的页面内容"
+  },
+  "browserAgentConfirmWebMcp": {
+    "message": "调用当前网页提供的工具"
+  },
+  "browserAgentConfirmPageScript": {
+    "message": "在当前网页中运行自定义脚本"
+  },
+  "browserAgentConfirmLocatorScript": {
+    "message": "对匹配的网页元素运行自定义脚本"
+  },
+  "browserAgentConfirmManagement": {
+    "message": "更改浏览器管理状态"
+  },
+  "browserAgentConfirmSensitiveNavigation": {
+    "message": "导航到会传输敏感查询数据的 URL（$KEYS$）",
+    "placeholders": {
+      "keys": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmFileUpload": {
+    "message": "向当前网页上传 $COUNT$ 个文件：\n$FILES$",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "files": { "content": "$2" }
+    }
+  },
+  "browserAgentConfirmAcceptDialog": {
+    "message": "接受当前网页对话框"
+  },
+  "browserAgentConfirmCloseTab": {
+    "message": "关闭此浏览器标签页"
+  },
+  "browserAgentConfirmCdpChange": {
+    "message": "运行会改变页面的 CDP 命令 $METHOD$",
+    "placeholders": {
+      "method": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmSensitiveTransmission": {
+    "message": "要向此网页字段传输$CATEGORY$吗？\n\n$TARGET$",
+    "placeholders": {
+      "category": { "content": "$1" },
+      "target": { "content": "$2" }
+    }
+  },
+  "browserAgentConfirmFormSubmit": {
+    "message": "要提交当前网页表单吗？\n\n$TARGET$",
+    "placeholders": {
+      "target": { "content": "$1" }
+    }
+  },
+  "browserAgentConfirmConsequentialAction": {
+    "message": "要允许此网页操作吗？\n\n$TYPE$：$TARGET$",
+    "placeholders": {
+      "type": { "content": "$1" },
+      "target": { "content": "$2" }
+    }
+  },
+  "browserAgentUnnamedField": {
+    "message": "未命名字段"
+  },
+  "browserAgentFocusedControl": {
+    "message": "当前聚焦控件"
+  },
+  "browserAgentElement": {
+    "message": "元素"
+  },
+  "browserAgentUnnamedTarget": {
+    "message": "未命名目标"
+  },
+  "browserAgentSensitiveEmail": {
+    "message": "电子邮箱地址"
+  },
+  "browserAgentSensitivePhone": {
+    "message": "电话号码"
+  },
+  "browserAgentSensitiveLocation": {
+    "message": "位置或地址数据"
+  },
+  "browserAgentSensitiveIdentity": {
+    "message": "身份号码"
+  },
+  "browserAgentSensitiveHealth": {
+    "message": "健康信息"
+  },
+  "browserAgentSensitiveFinancial": {
+    "message": "财务信息"
+  },
+  "browserAgentSensitivePersonal": {
+    "message": "个人信息"
+  }
+}
