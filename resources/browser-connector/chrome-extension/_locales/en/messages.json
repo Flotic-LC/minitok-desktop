@@ -6,7 +6,7 @@
     "message": "Connect your Chrome browser to Minitok for AI-driven browser automation"
   },
   "labelRelay": {
-    "message": "Qoder:"
+    "message": "Minitok:"
   },
   "labelThisTab": {
     "message": "This tab:"
@@ -90,10 +90,10 @@
     "message": "Checking connection status…"
   },
   "sidepanelConnectorLocalConnected": {
-    "message": "Connected to local Qoder and ready to use"
+    "message": "Connected to local Minitok and ready to use"
   },
   "sidepanelConnectorCloudConnected": {
-    "message": "Connected to cloud and ready for Qoder"
+    "message": "Connected to cloud and ready for Minitok"
   },
   "sidepanelConnectorCloudConnecting": {
     "message": "Connecting to cloud…"
@@ -105,10 +105,10 @@
     "message": "Cloud browser sharing"
   },
   "sidepanelCloudSharingAllowed": {
-    "message": "This browser is available to your Qoder Cloud account."
+    "message": "This browser is available to your Minitok Cloud account."
   },
   "sidepanelCloudSharingBlocked": {
-    "message": "Off by default. Qoder Cloud cannot connect to this browser."
+    "message": "Off by default. Minitok Cloud cannot connect to this browser."
   },
   "sidepanelCloudSharingAllowAction": {
     "message": "Allow"
@@ -120,7 +120,7 @@
     "message": "Retry removal"
   },
   "sidepanelCloudSharingRemoveConfirm": {
-    "message": "Remove this browser from your Qoder Cloud account? Cloud tasks will lose access immediately. Local Qoder connections are not affected."
+    "message": "Remove this browser from your Minitok Cloud account? Cloud tasks will lose access immediately. Local Minitok connections are not affected."
   },
   "sidepanelCloudSharingRemoveFailed": {
     "message": "Local cloud access was stopped, but the account record could not be removed. Retry when the network is available."
@@ -129,7 +129,7 @@
     "message": "Privacy control"
   },
   "sidepanelCloudSharingConsentTitle": {
-    "message": "Share this browser with Qoder Cloud?"
+    "message": "Share this browser with Minitok Cloud?"
   },
   "sidepanelCloudSharingConsentDescription": {
     "message": "Signing in does not grant browser access. Sharing stays off until you explicitly allow it."
@@ -138,7 +138,7 @@
     "message": "Cloud tasks may inspect and operate browser tabs only under the permission selected for that task."
   },
   "sidepanelCloudSharingConsentControl": {
-    "message": "You can remove this browser from Qoder Cloud at any time. Local Qoder connections remain separate."
+    "message": "You can remove this browser from Minitok Cloud at any time. Local Minitok connections remain separate."
   },
   "sidepanelCloudSharingConsentAllow": {
     "message": "Allow cloud browser sharing"
@@ -150,13 +150,13 @@
     "message": "Could not save the privacy setting. Try again."
   },
   "sidepanelEnvironmentChoiceTitle": {
-    "message": "Choose a Qoder version"
+    "message": "Choose a Minitok version"
   },
   "sidepanelEnvironmentChoiceMultiple": {
     "message": "Multiple signed-in versions were detected. Choose which environment to connect."
   },
   "sidepanelEnvironmentChoiceLogin": {
-    "message": "No signed-in version was detected. Choose which Qoder version to sign in to and connect."
+    "message": "No signed-in version was detected. Choose which Minitok version to sign in to and connect."
   },
   "sidepanelEnvironmentSignedIn": {
     "message": "Signed in"
@@ -174,7 +174,7 @@
     "message": "Minitok cloud conversation"
   },
   "sidepanelUnconfigured": {
-    "message": "No Qoder Web address is configured. Use a build that includes a trusted address."
+    "message": "No Minitok Web address is configured. Use a build that includes a trusted address."
   },
   "sidepanelWebLoading": {
     "message": "Loading $ENVIRONMENT$…",
@@ -185,7 +185,7 @@
     }
   },
   "sidepanelWebInvalid": {
-    "message": "The Qoder Web configuration is invalid."
+    "message": "The Minitok Web configuration is invalid."
   },
   "sidepanelLoginOpened": {
     "message": "Opened $ENVIRONMENT$ sign-in in a new tab. This panel will continue automatically when sign-in completes.",
@@ -204,10 +204,10 @@
     }
   },
   "sidepanelConnectionDetecting": {
-    "message": "Checking Qoder connection status…"
+    "message": "Checking Minitok connection status…"
   },
   "sidepanelAuthenticationUnknown": {
-    "message": "Could not confirm the Qoder sign-in status. Check the network and try again."
+    "message": "Could not confirm the Minitok sign-in status. Check the network and try again."
   },
   "browserAgentConfirmClipboardRead": {
     "message": "Read data from your browser clipboard"
@@ -225,7 +225,7 @@
     "message": "Read your browser history"
   },
   "browserAgentConfirmOpenTabs": {
-    "message": "List existing browser tabs so Qoder can access one you choose"
+    "message": "List existing browser tabs so Minitok can access one you choose"
   },
   "browserAgentConfirmTabContext": {
     "message": "Read page content from an existing user tab"

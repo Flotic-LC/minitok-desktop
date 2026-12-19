@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Qoder\u6d4f\u89c8\u5668\u8fde\u63a5\u5668"
+    "message": "Minitok\u6d4f\u89c8\u5668\u8fde\u63a5\u5668"
   },
   "extDescription": {
-    "message": "\u5c06 Chrome \u6d4f\u89c8\u5668\u8fde\u63a5\u5230 Qoder\uff0c\u5b9e\u73b0 AI \u9a71\u52a8\u7684\u6d4f\u89c8\u5668\u81ea\u52a8\u5316"
+    "message": "\u5c06 Chrome \u6d4f\u89c8\u5668\u8fde\u63a5\u5230 Minitok\uff0c\u5b9e\u73b0 AI \u9a71\u52a8\u7684\u6d4f\u89c8\u5668\u81ea\u52a8\u5316"
   },
   "labelRelay": {
-    "message": "Qoder:"
+    "message": "Minitok:"
   },
   "labelThisTab": {
     "message": "\u5f53\u524d\u6807\u7b7e\u9875:"
@@ -84,16 +84,16 @@
     "message": "浏览器连接器控制"
   },
   "sidepanelConnectorTitle": {
-    "message": "Qoder 浏览器连接器"
+    "message": "Minitok 浏览器连接器"
   },
   "sidepanelConnectorChecking": {
     "message": "正在检测连接状态…"
   },
   "sidepanelConnectorLocalConnected": {
-    "message": "已连接本地 Qoder，可直接使用"
+    "message": "已连接本地 Minitok，可直接使用"
   },
   "sidepanelConnectorCloudConnected": {
-    "message": "已连接云端，可供 Qoder 使用"
+    "message": "已连接云端，可供 Minitok 使用"
   },
   "sidepanelConnectorCloudConnecting": {
     "message": "正在连接云端…"
@@ -105,10 +105,10 @@
     "message": "云端浏览器共享"
   },
   "sidepanelCloudSharingAllowed": {
-    "message": "本浏览器已共享给你的 Qoder 云端账号。"
+    "message": "本浏览器已共享给你的 Minitok 云端账号。"
   },
   "sidepanelCloudSharingBlocked": {
-    "message": "默认关闭，Qoder 云端无法连接本浏览器。"
+    "message": "默认关闭，Minitok 云端无法连接本浏览器。"
   },
   "sidepanelCloudSharingAllowAction": {
     "message": "允许共享"
@@ -120,7 +120,7 @@
     "message": "重试移除"
   },
   "sidepanelCloudSharingRemoveConfirm": {
-    "message": "要从你的 Qoder 云端账号中移除本浏览器吗？云端任务会立即失去访问权限，本地 Qoder 连接不受影响。"
+    "message": "要从你的 Minitok 云端账号中移除本浏览器吗？云端任务会立即失去访问权限，本地 Minitok 连接不受影响。"
   },
   "sidepanelCloudSharingRemoveFailed": {
     "message": "已停止本机的云端访问，但未能删除账号中的浏览器记录。网络恢复后请重试。"
@@ -129,7 +129,7 @@
     "message": "隐私控制"
   },
   "sidepanelCloudSharingConsentTitle": {
-    "message": "要把本浏览器共享给 Qoder 云端吗？"
+    "message": "要把本浏览器共享给 Minitok 云端吗？"
   },
   "sidepanelCloudSharingConsentDescription": {
     "message": "登录不代表授权访问浏览器。只有你在这里明确允许后，云端共享才会开启。"
@@ -138,7 +138,7 @@
     "message": "云端任务只能按该任务选择的权限读取或操作浏览器标签页。"
   },
   "sidepanelCloudSharingConsentControl": {
-    "message": "你可以随时从 Qoder 云端移除本浏览器；本地 Qoder 连接与它相互独立。"
+    "message": "你可以随时从 Minitok 云端移除本浏览器；本地 Minitok 连接与它相互独立。"
   },
   "sidepanelCloudSharingConsentAllow": {
     "message": "允许云端共享本浏览器"
@@ -150,13 +150,13 @@
     "message": "无法保存隐私设置，请重试。"
   },
   "sidepanelEnvironmentChoiceTitle": {
-    "message": "选择 Qoder 版本"
+    "message": "选择 Minitok 版本"
   },
   "sidepanelEnvironmentChoiceMultiple": {
     "message": "检测到多个已登录版本，请选择本次要连接的环境。"
   },
   "sidepanelEnvironmentChoiceLogin": {
-    "message": "尚未检测到登录状态，请先选择要登录和连接的 Qoder 版本。"
+    "message": "尚未检测到登录状态，请先选择要登录和连接的 Minitok 版本。"
   },
   "sidepanelEnvironmentSignedIn": {
     "message": "已登录"
@@ -171,10 +171,10 @@
     "message": "当前版本"
   },
   "sidepanelCloudConversationTitle": {
-    "message": "Qoder 云端对话"
+    "message": "Minitok 云端对话"
   },
   "sidepanelUnconfigured": {
-    "message": "尚未配置 Qoder Web 地址，请使用包含受信任地址的构建版本。"
+    "message": "尚未配置 Minitok Web 地址，请使用包含受信任地址的构建版本。"
   },
   "sidepanelWebLoading": {
     "message": "正在加载 $ENVIRONMENT$…",
@@ -185,7 +185,7 @@
     }
   },
   "sidepanelWebInvalid": {
-    "message": "Qoder Web 配置无效。"
+    "message": "Minitok Web 配置无效。"
   },
   "sidepanelLoginOpened": {
     "message": "已在新标签页打开 $ENVIRONMENT$ 登录，完成后将自动继续。",
@@ -204,10 +204,10 @@
     }
   },
   "sidepanelConnectionDetecting": {
-    "message": "正在检测 Qoder 连接状态…"
+    "message": "正在检测 Minitok 连接状态…"
   },
   "sidepanelAuthenticationUnknown": {
-    "message": "暂时无法确认 Qoder 登录状态，请检查网络后重试。"
+    "message": "暂时无法确认 Minitok 登录状态，请检查网络后重试。"
   },
   "browserAgentConfirmClipboardRead": {
     "message": "读取浏览器剪贴板中的数据"
@@ -225,7 +225,7 @@
     "message": "读取浏览器历史记录"
   },
   "browserAgentConfirmOpenTabs": {
-    "message": "列出已有浏览器标签页，以便 Qoder 访问你选择的页面"
+    "message": "列出已有浏览器标签页，以便 Minitok 访问你选择的页面"
   },
   "browserAgentConfirmTabContext": {
     "message": "读取已有用户标签页的页面内容"
