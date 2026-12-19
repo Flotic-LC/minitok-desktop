@@ -4186,17 +4186,18 @@ button:focus-visible { outline: none; box-shadow: var(--ring); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 .workbench { background: var(--bg-base); }
-.workbench-activity-bar { background: var(--bg-elev-1); border-right: 1px solid var(--separator); }
+.workbench-activity-bar { background: var(--bg-elev-1); border-right: none; box-shadow: inset -1px 0 0 color-mix(in srgb, var(--separator) 55%, transparent); }
 .activity-btn { color: var(--text-3); }
 .activity-btn:hover { background: var(--bg-elev-2); color: var(--text-1); }
-.workbench-sidebar { background: var(--bg-elev-1); border-right: 1px solid var(--separator); }
-.sidebar-header { color: var(--text-2); border-bottom: 1px solid var(--separator); }
-.tree-node { border-radius: var(--r-sm); margin: 0 6px; }
+.workbench-sidebar { background: var(--bg-elev-1); border-right: none; box-shadow: inset -1px 0 0 color-mix(in srgb, var(--separator) 55%, transparent); }
+.sidebar-header { color: var(--text-2); border-bottom: none; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--separator) 55%, transparent); }
+.tree-node { border-radius: 6px; margin: 1px 6px; }
 .tree-node:hover { background: var(--bg-elev-2); }
 .icon-folder { color: var(--tint-orange); }
 .workspace-root-head.active {
   color: var(--tint-blue);
-  border-left-color: var(--tint-blue);
+  border-left-color: transparent;
+  box-shadow: inset 2px 0 0 var(--tint-blue);
   background: color-mix(in srgb, var(--tint-blue) 10%, transparent);
 }
 
