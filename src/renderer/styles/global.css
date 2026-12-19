@@ -2914,7 +2914,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
 }
 .disc-status-pill.open { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
-.disc-status-pill.closed { color: var(--text-3); background: rgba(107, 114, 128, 0.18); }
+.disc-status-pill.closed { color: var(--text-3); background: color-mix(in srgb, var(--text-3) 18%, transparent); }
 
 .disc-back {
   display: flex;
@@ -3287,7 +3287,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
-.dynamic-island.busy { border-color: rgba(245, 158, 11, 0.5); }
+.dynamic-island.busy { border-color: color-mix(in srgb, var(--tint-orange) 50%, transparent); }
 .island-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tint-green); }
 .island-dot.busy { background: var(--tint-orange); animation: island-pulse 1s infinite; }
 @keyframes island-pulse { 50% { opacity: 0.35; } }
@@ -3553,7 +3553,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   color: var(--text-3);
 }
 .disc-status-pill.open { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
-.disc-status-pill.closed { color: var(--text-3); background: rgba(107, 114, 128, 0.15); }
+.disc-status-pill.closed { color: var(--text-3); background: color-mix(in srgb, var(--text-3) 15%, transparent); }
 .disc-detail {
   background: var(--bg-base);
   overflow: hidden;
@@ -3812,7 +3812,7 @@ button:focus-visible {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
-.dynamic-island.busy { border-color: rgba(245, 158, 11, 0.5); }
+.dynamic-island.busy { border-color: color-mix(in srgb, var(--tint-orange) 50%, transparent); }
 .island-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tint-green); }
 .island-dot.busy { background: var(--tint-orange); animation: island-pulse 1s infinite; }
 @keyframes island-pulse { 50% { opacity: 0.35; } }
