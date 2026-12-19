@@ -935,29 +935,34 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 }
 .settings-provider-actions button:hover {
   background: var(--bg-elev-1);
-  border-color: var(--separator);
+  border-color: transparent;
   color: var(--text-1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 .settings-provider-add {
   margin-top: 6px;
   font-size: 12px;
   background: transparent;
-  border: 1px dashed var(--separator-strong);
+  border: 1px dashed color-mix(in srgb, var(--separator-strong) 60%, transparent);
   color: var(--text-2);
+  border-radius: 8px;
+  padding: 6px 12px;
 }
 .settings-provider-add:hover {
   border-color: var(--tint-blue);
   color: var(--tint-blue);
+  background: color-mix(in srgb, var(--tint-blue) 6%, transparent);
 }
 .settings-provider-form {
   margin-top: 8px;
   padding: 12px;
   background: var(--bg-elev-2);
-  border: 1px solid var(--separator);
-  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .settings-role-grid {
