@@ -849,24 +849,27 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   background: var(--bg-elev-2);
-  border: 1px solid var(--separator);
-  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  border-radius: 10px;
   cursor: pointer;
-  transition: border-color var(--duration-short) var(--ease-decel),
-              background var(--duration-short) var(--ease-decel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: box-shadow var(--duration-short) var(--ease-decel),
+              background var(--duration-short) var(--ease-decel),
+              border-color var(--duration-short) var(--ease-decel);
 }
 .settings-provider-item:hover {
-  border-color: var(--separator-strong);
   background: var(--bg-elev-3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .settings-provider-item.editing {
-  border-color: color-mix(in srgb, var(--tint-blue) 55%, var(--separator));
+  border-color: color-mix(in srgb, var(--tint-blue) 40%, transparent);
   background: color-mix(in srgb, var(--tint-blue) 6%, var(--bg-elev-2));
 }
 .settings-provider-item.active {
-  box-shadow: inset 2px 0 0 var(--tint-green);
+  /* Selected: soft fill, no left rail */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint-green) 40%, transparent);
 }
 .settings-provider-main {
   flex: 1;
@@ -1071,11 +1074,13 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   padding: 6px 10px;
   background: transparent;
   border: none;
-  border-radius: var(--r-xs);
+  border-radius: 6px;
+  margin: 0 4px;
   color: var(--text-2);
   font-size: 12px;
   text-align: left;
   justify-content: flex-start;
+  transition: background var(--duration-short) var(--ease-decel);
 }
 .settings-recent-item:hover { background: var(--bg-elev-2); }
 .settings-recent-path {
@@ -1921,7 +1926,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   gap: 8px;
   flex-shrink: 0;
 }
-.hunk-item { border: 1px solid var(--separator); border-radius: var(--r-xs); overflow: hidden; }
+.hunk-item { border: 1px solid transparent; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
 .hunk-head {
   display: flex;
   align-items: center;
@@ -2327,10 +2332,15 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  padding: 8px;
+  padding: 10px 12px;
   background: var(--bg-base);
-  border: 1px solid var(--separator);
-  border-radius: var(--r-xs);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: box-shadow var(--duration-short) var(--ease-decel);
+}
+.goal-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .goal-item.done { opacity: 0.6; }
 .goal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -3827,7 +3837,7 @@ button:active:not(:disabled) {
   box-shadow: none;
 }
 
-/* Micro-interactions: cards */
+/* Micro-interactions: cards — implicit elevation, no drawn outline */
 .settings-section,
 .hook-item,
 .goal-item,
@@ -3836,9 +3846,10 @@ button:active:not(:disabled) {
 .archive-item,
 .memory-item {
   background: var(--sys-bg-card);
-  border: 1px solid var(--sys-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  transition: all 0.22s var(--ease-system);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: box-shadow 0.22s var(--ease-system), background-color 0.22s var(--ease-system);
 }
 
 .settings-section:hover,
@@ -3848,8 +3859,7 @@ button:active:not(:disabled) {
 .plugin-item:hover,
 .archive-item:hover,
 .memory-item:hover {
-  border-color: var(--sys-border-strong);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 /* Micro-interactions: modals */
@@ -4255,14 +4265,14 @@ button:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .goal-item, .issue-item, .plugin-item, .archive-item, .memory-item, .hook-item, .ckpt-item, .wt-item, .team-row {
   background: var(--bg-elev-1);
-  border: 1px solid var(--separator);
-  border-radius: var(--r-md);
-  transition: border-color var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: box-shadow var(--t-med) var(--ease-out);
 }
 .goal-item:hover, .issue-item:hover, .plugin-item:hover, .archive-item:hover,
 .memory-item:hover, .hook-item:hover, .ckpt-item:hover, .wt-item:hover, .team-row:hover {
-  border-color: var(--separator-strong);
-  box-shadow: var(--shadow-1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .goal-title, .issue-title, .plugin-name, .archive-label, .ckpt-label { color: var(--text-1); font-weight: 600; letter-spacing: -0.01em; }
 .goal-desc, .issue-desc, .plugin-desc, .archive-meta, .ckpt-meta, .goal-meta { color: var(--text-2); }
@@ -4304,7 +4314,7 @@ button:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .doc-toolbar, .diff-toolbar, .pdf-bar { background: var(--bg-elev-1); border-bottom: 1px solid var(--separator); }
 .diff-hunks { background: var(--bg-elev-1); border-bottom: 1px solid var(--separator); }
-.hunk-item { border: 1px solid var(--separator); border-radius: var(--r-sm); }
+.hunk-item { border: 1px solid transparent; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
 .hunk-head { background: var(--bg-elev-2); }
 .hunk-lines { background: var(--bg-base); font-family: var(--font-mono); }
 

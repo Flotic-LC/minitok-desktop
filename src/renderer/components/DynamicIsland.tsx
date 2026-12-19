@@ -50,7 +50,8 @@ export function DynamicIsland() {
     <>
       <motion.div
         className={cn(
-          'fixed top-2 left-1/2 z-50 -translate-x-1/2 cursor-pointer rounded-full border border-separator px-4 py-1.5 shadow-popover backdrop-blur-md transition-colors',
+          'fixed top-2 left-1/2 z-50 -translate-x-1/2 cursor-pointer rounded-full px-4 py-1.5 backdrop-blur-md transition-colors',
+          'border border-transparent shadow-[0_2px_8px_rgba(0,0,0,0.08)]',
           stateColors[state.type],
         )}
         initial={{ opacity: 0, y: -20, scale: 0.9 }}
