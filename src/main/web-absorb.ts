@@ -167,6 +167,28 @@ function parseDdgHtml(html: string): WebSearchHit[] {
   return hits;
 }
 
+function parseBingHtml(html: string): WebSearchHit[] {
+  const hits: WebSearchHit[] = [];
+  const algoRe = /<li[^>]+class="[^"]*b_algo[^"]*"[^>]*>([\s\S]*?)<\/li>/gi;
+  let am: RegExpExecArray | null;
+  while ((am = algoRe.exec(html)) && hits.length < MAX_SEARCH_RESULTS) {
+    const block = am[1];
+    const linkM = /<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(block);
+    if (!linkM) continue;
+    let href = decodeHtmlEntities(linkM[1]);
+    const title = stripHtml(decodeHtmlEntities(linkM[2])).trim();
+    if (!title) continue;
+    try {
+      const u = new URL(href);
+      if (isBlockedHost(u.hostname)) continue;
+    } catch { continue; }
+    const snippetM = /<p[^>]*>([\s\S]*?)<\/p>/i.exec(block);
+    const snippet = snippetM ? stripHtml(decodeHtmlEntities(snippetM[1])).slice(0, 300) : '';
+    hits.push({ title, url: href, snippet });
+  }
+  return hits;
+}
+
 export async function webSearch(
   query: string,
   signal?: AbortSignal,
@@ -180,21 +202,44 @@ export async function webSearch(
   const onParentAbort = () => controller.abort();
   signal?.addEventListener('abort', onParentAbort, { once: true });
   try {
-    const endpoint = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`;
-    const res = await fetch(endpoint, {
-      signal: controller.signal,
-      redirect: 'follow',
-      headers: {
-        'user-agent': USER_AGENT,
-        accept: 'text/html,application/xhtml+xml',
-        'accept-language': 'en-US,en;q=0.9',
-      },
-    });
-    if (!res.ok) {
-      return { ok: false, output: `Error: search HTTP ${res.status} ${res.statusText}` };
+    let hits: WebSearchHit[] = [];
+    try {
+      const endpoint = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`;
+      const res = await fetch(endpoint, {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'user-agent': USER_AGENT,
+          accept: 'text/html,application/xhtml+xml',
+          'accept-language': 'en-US,en;q=0.9',
+        },
+      });
+      if (res.ok) {
+        const html = await res.text();
+        hits = parseDdgHtml(html);
+      }
+    } catch {
+      /* DDG failed, try Bing */
     }
-    const html = await res.text();
-    const hits = parseDdgHtml(html);
+    if (hits.length === 0) {
+      try {
+        const bingRes = await fetch(`https://www.bing.com/search?q=${encodeURIComponent(q)}&setlang=en`, {
+          signal: controller.signal,
+          redirect: 'follow',
+          headers: {
+            'user-agent': USER_AGENT,
+            accept: 'text/html',
+            'accept-language': 'en-US,en;q=0.9',
+          },
+        });
+        if (bingRes.ok) {
+          const bingHtml = await bingRes.text();
+          hits = parseBingHtml(bingHtml);
+        }
+      } catch {
+        /* Bing also failed */
+      }
+    }
     if (hits.length === 0) {
       return {
         ok: true,
