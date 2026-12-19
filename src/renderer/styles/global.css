@@ -94,7 +94,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   border: 1px solid var(--separator);
   border-radius: var(--r-xs);
 }
-.condition .name { color: #aaa; }
+.condition .name { color: var(--text-2); }
 .condition .pass { font-weight: 600; }
 .condition .pass.true { color: var(--tint-green); }
 .condition .pass.false { color: var(--tint-red); }
@@ -198,7 +198,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #888;
+  color: var(--text-2);
   border-bottom: 1px solid var(--separator);
 }
 .sidebar-header button {
@@ -275,7 +275,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   gap: 8px;
   padding: 8px 12px;
   font-size: 12px;
-  color: #888;
+  color: var(--text-2);
   cursor: pointer;
   border-right: 1px solid var(--separator);
   white-space: nowrap;
@@ -362,8 +362,8 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 
 .chat-model-select {
   background: var(--bg-elev-2);
-  color: #ccc;
-  border: 1px solid #333;
+  color: var(--text-1);
+  border: 1px solid var(--separator);
   border-radius: var(--r-xs);
   height: var(--ctl-h);
   padding: 0 8px;
@@ -418,7 +418,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 
 .chat-msg-role {
   font-size: 11px;
-  color: #777;
+  color: var(--text-3);
   margin-bottom: 3px;
   text-transform: uppercase;
 }
@@ -506,7 +506,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .chat-input {
   flex: 1;
   background: var(--bg-elev-1);
-  border: 1px solid #333;
+  border: 1px solid var(--separator);
   border-radius: var(--r-xs);
   color: var(--text-1);
   padding: 8px 10px;
@@ -516,7 +516,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   outline: none;
 }
 
-.chat-input:focus { border-color: #555; }
+.chat-input:focus { border-color: var(--tint-blue); }
 
 .chat-btn {
   display: flex;
@@ -599,7 +599,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   overflow: auto;
 }
 
-.mcp-result-title { font-size: 11px; color: #888; text-transform: uppercase; margin-bottom: 6px; }
+.mcp-result-title { font-size: 11px; color: var(--text-2); text-transform: uppercase; margin-bottom: 6px; }
 
 .mcp-result pre {
   margin: 0;
@@ -763,12 +763,12 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #888;
+  color: var(--text-2);
 }
 
 .settings-label {
   font-size: 12px;
-  color: #b0b0b0;
+  color: var(--text-2);
   margin-top: 4px;
 }
 
@@ -1636,7 +1636,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #888;
+  color: var(--text-2);
   padding: 4px 0;
 }
 .git-group-head button {
@@ -1702,7 +1702,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   resize: vertical;
   outline: none;
 }
-.git-commit-input:focus { border-color: #444; }
+.git-commit-input:focus { border-color: var(--tint-blue); }
 .git-commit-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .git-commit-actions button {
   display: flex;
@@ -1913,7 +1913,7 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #888;
+  color: var(--text-2);
 }
 .sc-section-head button {
   background: transparent;
@@ -3857,8 +3857,8 @@ button:focus-visible {
   padding: 5px 12px;
   border: 1px solid var(--separator);
 }
-.mobile-start { background: #14361f; color: #86efac; border-color: #1d4d2c; }
-.mobile-stop { background: #3a1616; color: #fca5a5; border-color: #5a2323; }
+.mobile-start { background: color-mix(in srgb, var(--tint-green) 18%, var(--bg-elev-1)); color: var(--tint-green); border-color: color-mix(in srgb, var(--tint-green) 40%, transparent); }
+.mobile-stop { background: color-mix(in srgb, var(--tint-red) 16%, var(--bg-elev-1)); color: var(--tint-red); border-color: color-mix(in srgb, var(--tint-red) 40%, transparent); }
 .mobile-pill {
   font-size: 11px;
   text-transform: uppercase;
