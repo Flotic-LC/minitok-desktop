@@ -42,7 +42,7 @@ monaco.editor.defineTheme('minitok-dark', {
     { token: 'regexp', foreground: 'ff453a' },
     { token: 'type', foreground: '64d2ff' },
     { token: 'class', foreground: '64d2ff' },
-    { token: 'function', foreground: 'bf5af2' },
+    { token: 'function', foreground: '0a84ff' },
     { token: 'tag', foreground: 'ff375f' },
     { token: 'attribute.name', foreground: 'ff9f0a' },
     { token: 'attribute.value', foreground: '30d158' },

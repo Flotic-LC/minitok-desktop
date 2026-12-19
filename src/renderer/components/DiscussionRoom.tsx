@@ -23,15 +23,15 @@ interface SessionInfo {
 }
 
 const roleColors = {
-  agent: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  user: 'bg-green-500/20 text-green-400 border-green-500/30',
-  moderator: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+  agent: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
+  user: 'bg-green-500/15 text-green-400 border-green-500/25',
+  moderator: 'bg-gray-500/15 text-gray-300 border-gray-500/25',
 };
 
 const roleBadge = {
   agent: 'bg-blue-500',
   user: 'bg-green-500',
-  moderator: 'bg-purple-500',
+  moderator: 'bg-gray-400',
 };
 
 export function DiscussionRoom() {

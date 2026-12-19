@@ -50,7 +50,7 @@ export function TerminalPanel() {
           green: '#30d158',
           yellow: '#ff9f0a',
           blue: '#0a84ff',
-          magenta: '#bf5af2',
+          magenta: '#da8fff',
           cyan: '#64d2ff',
           white: '#f5f5f7',
           brightBlack: '#636366',
