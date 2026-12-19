@@ -51,7 +51,7 @@ export function TerminalPanel() {
           green: '#34c759',
           yellow: '#ff9500',
           blue: '#007aff',
-          magenta: '#af52de',
+          magenta: '#ff2d55',
           cyan: '#5ac8fa',
           white: '#f5f5f7',
           brightBlack: '#8e8e93',
@@ -59,7 +59,7 @@ export function TerminalPanel() {
           brightGreen: '#32d74b',
           brightYellow: '#ffd60a',
           brightBlue: '#409cff',
-          brightMagenta: '#bf5af2',
+          brightMagenta: '#ff6482',
           brightCyan: '#70d7ff',
           brightWhite: '#ffffff',
         } : {
