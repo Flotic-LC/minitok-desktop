@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain, session } from 'electron';
+import { BrowserWindow, ipcMain, session, nativeTheme } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { app } from 'electron';
@@ -60,6 +60,7 @@ export function registerInAppBrowserIpc(mainWindow: BrowserWindow): void {
         width: 900,
         height: 700,
         show: false,
+        backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#ffffff',
         webPreferences: {
           session: ses,
           contextIsolation: true,
