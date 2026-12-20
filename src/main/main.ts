@@ -121,6 +121,9 @@ let petDrag: { cursorX: number; cursorY: number; winX: number; winY: number } | 
 let lastPetStatus: Record<string, unknown> | null = null;
 const PET_WIN_WIDTH = 240;
 const PET_WIN_HEIGHT = 150;
+// 'floating' (Electron's default level) makes it park the window behind the
+// taskbar, which drops WS_EX_TOPMOST when the taskbar itself is not topmost.
+const PET_TOPMOST_LEVEL = 'screen-saver';
 let tray: Tray | null = null;
 const terminalManager = new TerminalManager();
 const MAX_OPEN_BYTES = 2 * 1024 * 1024;
@@ -357,14 +360,14 @@ function createPetWindow(): void {
     frame: false, transparent: true, backgroundColor: '#00000000',
     hasShadow: false, resizable: false, movable: true,
     minimizable: false, maximizable: false, fullscreenable: false,
-    skipTaskbar: true, alwaysOnTop: true, show: false,
+    skipTaskbar: true, show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'index.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: false,
       backgroundThrottling: false,
     },
   });
-  petWindow.setAlwaysOnTop(true);
+  petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
   if (process.platform !== 'win32') {
     try { petWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch { /* unsupported platform */ }
   }
@@ -376,10 +379,10 @@ function createPetWindow(): void {
   petWindow.once('ready-to-show', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
     petWindow.showInactive();
-    petWindow.setAlwaysOnTop(true);
+    petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
   });
   petWindow.on('show', () => {
-    if (petWindow && !petWindow.isDestroyed()) petWindow.setAlwaysOnTop(true);
+    if (petWindow && !petWindow.isDestroyed()) petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
   });
   petWindow.webContents.on('did-finish-load', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
