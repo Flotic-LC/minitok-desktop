@@ -35,6 +35,17 @@ export function emitStatus(update: AppStatus): void {
   }
 }
 
+export function replaceStatus(update: AppStatus): void {
+  current = { ...update };
+  for (const listener of listeners) {
+    try {
+      listener(current);
+    } catch {
+      /* ignore listener errors */
+    }
+  }
+}
+
 export function onStatus(listener: Listener): () => void {
   listeners.add(listener);
   listener(current);
