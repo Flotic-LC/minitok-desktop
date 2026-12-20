@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones, Paperclip, Plus } from 'lucide-react';
 import { startRecording, RecordingHandle } from '../../lib/recorder';
-import { onRunGoal } from '../../lib/goalBus';
+import { onRunGoal, runGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
 import { startActivity, finishActivity } from '../../lib/activityBus';
 import { emitLiveVoiceToggle } from '../../lib/liveVoice';
@@ -82,7 +82,7 @@ export function ChatPanel() {
     setActiveSessionId(id);
   }, []);
 
-  const createSession = useCallback((overrides: Partial<ChatSession> = {}): string => {
+  const createSession = useCallback((overrides: Partial<ChatSession> = {}, select = true): string => {
     const current = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current) ?? sessionsRef.current[0];
     const id = newSessionId();
     const session = makeSession(id, {
@@ -94,8 +94,10 @@ export function ChatPanel() {
     const next = [...sessionsRef.current, session];
     sessionsRef.current = next;
     setSessions(next);
-    activeSessionIdRef.current = id;
-    setActiveSessionId(id);
+    if (select) {
+      activeSessionIdRef.current = id;
+      setActiveSessionId(id);
+    }
     return id;
   }, []);
 
@@ -544,14 +546,59 @@ export function ChatPanel() {
   const sendAgentRef = useRef(sendAgentFor);
   sendAgentRef.current = sendAgentFor;
 
-  useEffect(() => onRunGoal((task) => {
+  useEffect(() => onRunGoal((task, opts) => {
+    const goalId = opts.goalId ?? null;
+    if (opts.autonomous && goalId) {
+      const alreadyRunning = sessionsRef.current.some(
+        (s) => s.goalId === goalId && (s.streaming || s.thinking),
+      );
+      if (alreadyRunning) return;
+    }
     const active = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current);
-    const sid = active && !active.streaming && active.messages.length === 0 && active.agentBlocks.length === 0
+    const canReuseActive = Boolean(!opts.autonomous && active && !active.streaming
+      && active.messages.length === 0 && active.agentBlocks.length === 0);
+    const activeBusy = Boolean(active && (active.streaming || active.thinking || active.input.trim().length > 0));
+    const sid = canReuseActive && active
       ? active.id
-      : createSession({ mode: 'agent', input: '' });
-    patchSession(sid, { mode: 'agent', input: '', pickedSkill: null });
+      : createSession({
+          mode: 'agent',
+          input: '',
+          goalId,
+          ...(opts.title ? { title: opts.title } : {}),
+          ...(opts.autonomous ? { allowWrite: true } : {}),
+        }, !opts.autonomous || !activeBusy);
+    const overrides: Partial<ChatSession> = { mode: 'agent', input: '', pickedSkill: null };
+    if (opts.title) overrides.title = opts.title;
+    if (opts.autonomous) overrides.allowWrite = true;
+    patchSession(sid, overrides);
+    const session = sessionsRef.current.find((s) => s.id === sid);
+    if (session && !session.model) {
+      const fallback = preferredModelRef.current;
+      if (fallback) patchSession(sid, { model: fallback });
+    }
+    const ready = sessionsRef.current.find((s) => s.id === sid);
+    if (!ready?.model) {
+      patchSession(sid, (cur) => ({
+        agentBlocks: cur.agentBlocks.length
+          ? cur.agentBlocks
+          : [{ id: uid(), type: 'text', text: '⚠ 모델이 설정되지 않아 작업을 시작할 수 없습니다.' }],
+        updatedAt: Date.now(),
+      }));
+      if (opts.title) {
+        void window.minitok.notifications?.show?.('Minitok', `작업 실패: ${opts.title} (모델이 설정되지 않음)`).catch(() => { /* ignore */ });
+      }
+      return;
+    }
     void sendAgentRef.current(sid, task);
   }), [createSession, patchSession]);
+
+  useEffect(() => {
+    const off = window.minitok.goals.onAutonomousRun((ev) => {
+      runGoal(ev.task, { goalId: ev.goalId, title: ev.title, autonomous: true });
+    });
+    void window.minitok.goals.ready().catch(() => { /* ignore */ });
+    return off;
+  }, []);
 
   useEffect(() => {
     const handler = (e: Event) => {

@@ -2430,6 +2430,40 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
 .goal-status.active { color: var(--tint-green); background: color-mix(in srgb, var(--tint-green) 12%, transparent); }
 .goal-status.done { color: color-mix(in srgb, var(--tint-blue) 70%, white); background: color-mix(in srgb, var(--tint-blue) 14%, transparent); }
 .goal-status.paused { color: var(--tint-orange); background: color-mix(in srgb, var(--tint-orange) 12%, transparent); }
+.goal-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--tint-green) 12%, transparent);
+  color: var(--tint-green);
+  white-space: nowrap;
+}
+.goal-schedule-pill.paused { background: var(--bg-elev-2); color: var(--text-3); }
+.goal-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--text-3);
+}
+.goal-schedule-row input {
+  flex: 1;
+  min-width: 0;
+  max-width: 220px;
+  background: var(--bg-base);
+  border: 1px solid var(--separator);
+  color: var(--text-1);
+  border-radius: var(--r-xs);
+  font-size: 11px;
+  padding: 3px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.goal-schedule-row input::placeholder { color: var(--text-3); }
+.goal-schedule-row input:focus-visible { outline: 2px solid var(--tint-blue); outline-offset: 1px; }
+.goal-schedule-row .git-file-btn:disabled { opacity: 0.4; cursor: default; }
 
 .issues-panel {
   display: flex;
