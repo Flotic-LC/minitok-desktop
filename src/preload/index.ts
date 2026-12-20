@@ -1,9 +1,16 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-if (new URLSearchParams(window.location.search).get('surface') === 'pet') {
-  const markPetSurface = () => document.documentElement?.setAttribute('data-surface', 'pet');
-  if (document.documentElement) markPetSurface();
-  else document.addEventListener('DOMContentLoaded', markPetSurface, { once: true });
+const preloadGlobal = globalThis as unknown as {
+  location?: { search?: string };
+  document?: {
+    documentElement?: { setAttribute(name: string, value: string): void } | null;
+    addEventListener(type: string, listener: () => void, options?: { once?: boolean }): void;
+  };
+};
+if (new URLSearchParams(preloadGlobal.location?.search ?? '').get('surface') === 'pet') {
+  const markPetSurface = () => preloadGlobal.document?.documentElement?.setAttribute('data-surface', 'pet');
+  if (preloadGlobal.document?.documentElement) markPetSurface();
+  else preloadGlobal.document?.addEventListener('DOMContentLoaded', markPetSurface, { once: true });
 }
 
 interface WorkspaceState {

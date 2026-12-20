@@ -364,7 +364,7 @@ function createPetWindow(): void {
       backgroundThrottling: false,
     },
   });
-  petWindow.setAlwaysOnTop(true, 'floating');
+  petWindow.setAlwaysOnTop(true);
   if (process.platform !== 'win32') {
     try { petWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch { /* unsupported platform */ }
   }
@@ -376,10 +376,10 @@ function createPetWindow(): void {
   petWindow.once('ready-to-show', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
     petWindow.showInactive();
-    petWindow.setAlwaysOnTop(true, 'floating');
+    petWindow.setAlwaysOnTop(true);
   });
   petWindow.on('show', () => {
-    if (petWindow && !petWindow.isDestroyed()) petWindow.setAlwaysOnTop(true, 'floating');
+    if (petWindow && !petWindow.isDestroyed()) petWindow.setAlwaysOnTop(true);
   });
   petWindow.webContents.on('did-finish-load', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
