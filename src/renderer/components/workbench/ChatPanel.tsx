@@ -198,6 +198,8 @@ export function ChatPanel() {
         setStreaming(false);
       } else if (ev.type === 'done') {
         setStreaming(false);
+        setThinking(false);
+        setToolLabel(null);
         finishAllRunning('done');
         pendingActivityRef.current.clear();
         const text = textAccumRef.current.trim();
@@ -245,6 +247,7 @@ export function ChatPanel() {
     setInput('');
     setPickedSkill(null);
     setStreaming(true);
+    setThinking(true);
     const sentAttachments = attachments;
     setAttachments([]);
 
@@ -269,6 +272,7 @@ export function ChatPanel() {
           ? { ...m, content: `⚠ ${err instanceof Error ? err.message : String(err)}` }
           : m
       ));
+      setThinking(false);
       setStreaming(false);
     }
   }, [input, streaming, model, messages, pickedSkill, skills, attachments]);
@@ -294,6 +298,7 @@ export function ChatPanel() {
     setInput('');
     setPickedSkill(null);
     setStreaming(true);
+    setThinking(true);
 
     try {
       const { runId } = await window.minitok.agent.run({
@@ -308,6 +313,7 @@ export function ChatPanel() {
       setAgentBlocks(prev => prev.map(b =>
         b.id === textBlockId ? { ...b, text: `⚠ ${err instanceof Error ? err.message : String(err)}` } : b
       ));
+      setThinking(false);
       setStreaming(false);
     }
   }, [input, streaming, model, allowWrite, pickedSkill, skills]);
@@ -343,14 +349,20 @@ export function ChatPanel() {
   }, []);
 
   useEffect(() => {
-    emitStatus({ agentRunning: streaming });
-  }, [streaming]);
+    emitStatus({
+      agentRunning: streaming,
+      phase: thinking ? 'thinking' : streaming ? (toolLabel ? 'tool' : 'streaming') : 'idle',
+      message: toolLabel ?? undefined,
+    });
+  }, [streaming, thinking, toolLabel]);
 
   const stop = useCallback(() => {
     if (mode === 'chat') void window.minitok.chat.stop();
     else if (runIdRef.current) void window.minitok.agent.stop(runIdRef.current);
     finishAllRunning('done');
     pendingActivityRef.current.clear();
+    setThinking(false);
+    setToolLabel(null);
     setStreaming(false);
   }, [mode]);
 
@@ -532,7 +544,7 @@ export function ChatPanel() {
                   {mode === 'chat' ? (
                     <div className={`chat-msg chat-msg--${(item as ChatMessage).role}`}>
                       <div className="chat-msg-role">{(item as ChatMessage).role === 'user' ? 'You' : 'AI'}</div>
-                      <div className="chat-msg-content">{(item as ChatMessage).content || (streaming ? '▌' : '')}</div>
+                      <div className="chat-msg-content">{(item as ChatMessage).content}</div>
                     </div>
                   ) : (
                     (item as AgentBlock).type === 'tool' ? (
@@ -549,7 +561,7 @@ export function ChatPanel() {
                       <div className={`chat-msg chat-msg--${(item as AgentBlock).type === 'user' ? 'user' : 'assistant'}`}>
                         <div className="chat-msg-role">{(item as AgentBlock).type === 'user' ? 'You' : 'Agent'}</div>
                         <div className="chat-msg-content">
-                          {(item as AgentBlock).text || (streaming && item.id === activeTextIdRef.current ? '▌' : '')}
+                          {(item as AgentBlock).text}
                         </div>
                       </div>
                     )
@@ -557,6 +569,12 @@ export function ChatPanel() {
                 </div>
               );
             })}
+          </div>
+        )}
+        {thinking && (
+          <div className="chat-thinking" role="status" aria-live="polite">
+            <span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span>
+            <span>생각 중…</span>
           </div>
         )}
       </div>

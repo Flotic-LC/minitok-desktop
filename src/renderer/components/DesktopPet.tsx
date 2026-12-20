@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { onStatus } from '../lib/statusBus';
+import { onStatus, type AppStatus } from '../lib/statusBus';
 import { earnSticker } from '../lib/stickers';
 import idleUrl from '../assets/pet/idle.png';
 import runUrl from '../assets/pet/run.png';
@@ -15,12 +15,12 @@ const SPRITE_VARS = {
 } as CSSProperties;
 
 export function DesktopPet() {
-  const [agentRunning, setAgentRunning] = useState(false);
+  const [status, setStatus] = useState<AppStatus>({});
   const [happy, setHappy] = useState(false);
   const [sizePct, setSizePct] = useState(100);
   const happyTimer = useRef<number | null>(null);
 
-  useEffect(() => onStatus((s) => setAgentRunning(s.agentRunning === true)), []);
+  useEffect(() => onStatus(setStatus), []);
 
   useEffect(() => {
     const apply = (s: AppSettings | null) => {
@@ -46,6 +46,14 @@ export function DesktopPet() {
     happyTimer.current = window.setTimeout(() => setHappy(false), 1800);
   };
 
+  const agentRunning = status.agentRunning === true;
+  const phase = agentRunning ? status.phase ?? 'streaming' : 'idle';
+  const bubble =
+    phase === 'thinking' ? '생각 중…'
+    : phase === 'tool' ? `${status.message ?? '도구'} 실행 중…`
+    : phase === 'streaming' ? '작성 중…'
+    : null;
+
   const state: PetState = happy ? 'happy' : agentRunning ? 'working' : 'idle';
   const label = state === 'working' ? 'Desktop pet — agent is working' : 'Desktop pet — click to play';
 
@@ -60,6 +68,7 @@ export function DesktopPet() {
       aria-label={label}
     >
       <span className="pet-sprite" aria-hidden="true" />
+      {bubble && <span className="pet-bubble" role="status" aria-live="polite">{bubble}</span>}
     </button>
   );
 }
