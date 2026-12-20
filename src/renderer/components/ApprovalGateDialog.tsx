@@ -12,23 +12,25 @@ interface ApprovalRequest {
 }
 
 export function ApprovalGateDialog() {
-  const [pending, setPending] = useState<ApprovalRequest | null>(null);
+  const [queue, setQueue] = useState<ApprovalRequest[]>([]);
   const [responding, setResponding] = useState(false);
+  const pending = queue[0] ?? null;
 
   useEffect(() => {
     const off = window.minitok.agent.onApprovalRequest((req) => {
-      setPending(req);
+      setQueue((prev) => (prev.some((item) => item.gateId === req.gateId) ? prev : [...prev, req]));
     });
     return off;
   }, []);
 
   const respond = async (decision: 'approve' | 'deny' | 'always') => {
     if (!pending || responding) return;
+    const gateId = pending.gateId;
     setResponding(true);
     try {
-      await window.minitok.agent.approve(pending.gateId, decision);
+      await window.minitok.agent.approve(gateId, decision);
     } finally {
-      setPending(null);
+      setQueue((prev) => prev.filter((item) => item.gateId !== gateId));
       setResponding(false);
     }
   };

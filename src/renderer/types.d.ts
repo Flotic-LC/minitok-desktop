@@ -113,11 +113,11 @@ declare global {
       };
       chat: {
         send: (req: ChatRequest) => Promise<{ messageId: string }>;
-        stop: () => Promise<void>;
+        stop: (sessionId?: string) => Promise<void>;
         listModels: () => Promise<ModelInfo[]>;
         fetchModels: (req: { baseUrl: string; apiKey?: string; mode?: string }) => Promise<string[]>;
-        onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => () => void;
-        onError: (cb: (err: { messageId: string; error: string }) => void) => () => void;
+        onChunk: (cb: (chunk: { messageId: string; sessionId?: string; delta: string; done: boolean }) => void) => () => void;
+        onError: (cb: (err: { messageId: string; sessionId?: string; error: string }) => void) => () => void;
       };
       agent: {
         run: (req: AgentRunRequest) => Promise<{ runId: string }>;
@@ -794,6 +794,8 @@ declare global {
     model: string;
     messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
     system?: string;
+    sessionId?: string;
+    messageId?: string;
   }
 
   interface AgentHistoryMessage {
@@ -808,6 +810,7 @@ declare global {
     allowWrite?: boolean;
     maxRounds?: number;
     skillId?: string;
+    runId?: string;
   }
 
   interface SkillSummary {

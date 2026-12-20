@@ -7,6 +7,7 @@ export interface ChatMessage {
 
 export interface ChatStreamChunk {
   messageId: string;
+  sessionId?: string;
   delta: string;
   done: boolean;
 }
@@ -15,6 +16,8 @@ export interface ChatRequest {
   model: string;
   messages: Pick<ChatMessage, 'role' | 'content'>[];
   system?: string;
+  sessionId?: string;
+  messageId?: string;
 }
 
 export interface ModelInfo {
@@ -51,6 +54,7 @@ export interface AgentRunRequest {
   maxRounds?: number;
   skillId?: string;
   discussionId?: string;
+  runId?: string;
 }
 
 export type SkillScope = 'user' | 'workspace';

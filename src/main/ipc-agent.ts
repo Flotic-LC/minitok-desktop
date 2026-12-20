@@ -878,9 +878,13 @@ async function runAgentLoop(
     if (ev.type === 'tool-start') {
       island({ type: 'running', label: `${taskLabel} — ${ev.tool}`, detail: ev.args });
     } else if (ev.type === 'done') {
-      island({ type: 'success', label: 'Agent finished', detail: taskLabel });
       notifyAgentDone(taskLabel);
-      setTimeout(() => island({ type: 'idle', label: '' }), 2500);
+      if (agentAborts.size <= 1) {
+        island({ type: 'success', label: 'Agent finished', detail: taskLabel });
+        setTimeout(() => {
+          if (agentAborts.size === 0) island({ type: 'idle', label: '' });
+        }, 2500);
+      }
     } else if (ev.type === 'error') {
       island({ type: 'error', label: 'Agent error', detail: ev.error });
       notifyAgentError(String(ev.error ?? taskLabel));
@@ -1111,7 +1115,8 @@ export function registerAgentIpc(getWorkspace: () => { active: string | null; ro
     if (!req || typeof req.model !== 'string' || !req.model || typeof req.task !== 'string' || !req.task.trim()) {
       throw new Error('model and task are required');
     }
-    const runId = crypto.randomUUID();
+    let runId = typeof req.runId === 'string' && req.runId ? req.runId : crypto.randomUUID();
+    if (agentAborts.has(runId)) runId = crypto.randomUUID();
     void runAgentLoop(runId, req, getWorkspace(), win);
     return { runId };
   });

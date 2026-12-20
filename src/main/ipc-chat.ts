@@ -4,11 +4,16 @@ import { getActiveProvider } from './settings.js';
 import { buildMemoryPrompt, memoryStore } from './memory.js';
 import { streamChatCompletions, normalizeBaseUrl } from './inference/provider.js';
 
-let abortController: AbortController | null = null;
+const chatAborts = new Map<string, AbortController>();
 
 function getMainWindow(): BrowserWindow | null {
   const wins = BrowserWindow.getAllWindows();
   return wins.length > 0 ? wins[0] : null;
+}
+
+function sendToWindow(win: BrowserWindow, channel: string, payload: unknown): void {
+  if (win.isDestroyed() || win.webContents.isDestroyed()) return;
+  win.webContents.send(channel, payload);
 }
 
 export function registerChatIpc(): void {
@@ -43,7 +48,6 @@ export function registerChatIpc(): void {
     const provider = getActiveProvider();
     if (!provider) return [];
     if (provider.mode !== 'local') {
-      // OpenAI-compatible: expose stored model list, falling back to the configured default.
       if (provider.models && provider.models.length > 0) {
         return provider.models.map((name) => ({ name, size: 0, modified_at: '' }));
       }
@@ -65,14 +69,17 @@ export function registerChatIpc(): void {
     }
   });
 
-  ipcMain.handle('chat:send', async (_e, req: ChatRequest) => {
-    const win = getMainWindow();
+  ipcMain.handle('chat:send', async (event, req: ChatRequest) => {
+    const win = BrowserWindow.fromWebContents(event.sender) ?? getMainWindow();
     if (!win) throw new Error('No window');
 
-    abortController?.abort();
-    abortController = new AbortController();
-    const controller = abortController;
-    const messageId = crypto.randomUUID();
+    const messageId = typeof req.messageId === 'string' && req.messageId ? req.messageId : crypto.randomUUID();
+    const sessionId = typeof req.sessionId === 'string' && req.sessionId ? req.sessionId : undefined;
+    const streamKey = sessionId ?? messageId;
+
+    chatAborts.get(streamKey)?.abort();
+    const controller = new AbortController();
+    chatAborts.set(streamKey, controller);
 
     const lastUser = [...req.messages].reverse().find((m) => m.role === 'user')?.content ?? '';
     const memoryPrompt = buildMemoryPrompt(memoryStore().relevant(lastUser, 8));
@@ -86,8 +93,17 @@ export function registerChatIpc(): void {
 
     const provider = getActiveProvider();
     if (!provider) {
+      if (chatAborts.get(streamKey) === controller) chatAborts.delete(streamKey);
       throw new Error('No AI provider configured. Add one in Settings.');
     }
+
+    const meta = sessionId ? { sessionId } : {};
+    const sendChunk = (delta: string, done: boolean) => {
+      sendToWindow(win, 'chat:chunk', { messageId, ...meta, delta, done });
+    };
+    const sendError = (error: string) => {
+      sendToWindow(win, 'chat:error', { messageId, ...meta, error });
+    };
 
     (async () => {
       try {
@@ -99,33 +115,35 @@ export function registerChatIpc(): void {
         })) {
           if (chunk.delta) {
             fullContent += chunk.delta;
-            win.webContents.send('chat:chunk', { messageId, delta: chunk.delta, done: false });
+            sendChunk(chunk.delta, false);
           }
           if (chunk.done) {
-            win.webContents.send('chat:chunk', { messageId, delta: '', done: true });
+            sendChunk('', true);
             return;
           }
         }
-        win.webContents.send('chat:chunk', { messageId, delta: '', done: true });
+        sendChunk('', true);
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {
-          win.webContents.send('chat:chunk', { messageId, delta: '', done: true });
+          sendChunk('', true);
         } else {
-          win.webContents.send('chat:error', {
-            messageId,
-            error: err instanceof Error ? err.message : 'Stream failed',
-          });
+          sendError(err instanceof Error ? err.message : 'Stream failed');
         }
       } finally {
-        if (abortController === controller) abortController = null;
+        if (chatAborts.get(streamKey) === controller) chatAborts.delete(streamKey);
       }
     })();
 
     return { messageId };
   });
 
-  ipcMain.handle('chat:stop', async () => {
-    abortController?.abort();
-    abortController = null;
+  ipcMain.handle('chat:stop', async (_e, sessionId?: string) => {
+    if (typeof sessionId === 'string' && sessionId) {
+      chatAborts.get(sessionId)?.abort();
+      chatAborts.delete(sessionId);
+      return;
+    }
+    for (const controller of chatAborts.values()) controller.abort();
+    chatAborts.clear();
   });
 }

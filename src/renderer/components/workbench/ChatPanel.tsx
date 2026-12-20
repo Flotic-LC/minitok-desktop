@@ -1,71 +1,154 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones, Paperclip } from 'lucide-react';
+import { Send, Square, Bot, MessageSquare, Wrench, BookOpen, X, Mic, Loader2, Headphones, Paperclip, Plus } from 'lucide-react';
 import { startRecording, RecordingHandle } from '../../lib/recorder';
 import { onRunGoal } from '../../lib/goalBus';
 import { emitStatus } from '../../lib/statusBus';
-import { startActivity, finishActivity, finishAllRunning } from '../../lib/activityBus';
+import { startActivity, finishActivity } from '../../lib/activityBus';
 import { emitLiveVoiceToggle } from '../../lib/liveVoice';
 import { earnSticker } from '../../lib/stickers';
 import { Select } from '../ui/Select';
+import {
+  AgentBlock,
+  ChatAttachment,
+  ChatMessage,
+  ChatSession,
+  DEFAULT_SESSION_TITLE,
+  makeSession,
+  newSessionId,
+  parseSkillCommand,
+  titleFrom,
+  uid,
+} from './chatSession';
 
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-type Mode = 'chat' | 'agent';
-
-interface AgentBlock {
-  id: string;
-  type: 'user' | 'text' | 'tool';
-  text?: string;
-  tool?: string;
-  args?: string;
-  result?: string;
-  ok?: boolean;
-  running?: boolean;
-}
-
-const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-function parseSkillCommand(text: string, skills: SkillSummary[]): { skill: SkillSummary; task: string } | null {
-  const match = /^\/([A-Za-z0-9_-]+)\s+([\s\S]+)$/.exec(text);
-  if (!match) return null;
-  const skill = skills.find(s => s.id.toLowerCase() === match[1].toLowerCase());
-  return skill ? { skill, task: match[2].trim() } : null;
-}
+type ActivityKind = 'done' | 'error';
 
 export function ChatPanel() {
-  const [mode, setMode] = useState<Mode>('agent');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [agentBlocks, setAgentBlocks] = useState<AgentBlock[]>([]);
-  const [input, setInput] = useState('');
+  const initialSessionIdRef = useRef<string>('');
+  if (!initialSessionIdRef.current) initialSessionIdRef.current = newSessionId();
+  const initialSessionRef = useRef<ChatSession | null>(null);
+  if (!initialSessionRef.current) {
+    initialSessionRef.current = makeSession(initialSessionIdRef.current);
+  }
+
+  const [sessions, setSessions] = useState<ChatSession[]>(() => [initialSessionRef.current as ChatSession]);
+  const sessionsRef = useRef<ChatSession[]>(sessions);
+  const [activeSessionId, setActiveSessionId] = useState<string>(initialSessionIdRef.current);
+  const activeSessionIdRef = useRef<string>(activeSessionId);
+
   const [models, setModels] = useState<ModelInfo[]>([]);
-  const [model, setModel] = useState('');
-  const [streaming, setStreaming] = useState(false);
-  const [thinking, setThinking] = useState(false);
-  const [toolLabel, setToolLabel] = useState<string | null>(null);
-  const [currentTask, setCurrentTask] = useState<string>('');
-  const [allowWrite, setAllowWrite] = useState(false);
-  const sessionIdRef = useRef(`chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const runIdRef = useRef<string | null>(null);
-  const textAccumRef = useRef('');
-  const activeTextIdRef = useRef<string | null>(null);
-  const agentHistoryRef = useRef<AgentHistoryMessage[]>([]);
-  const pendingActivityRef = useRef<Map<string, string[]>>(new Map());
   const [skills, setSkills] = useState<SkillSummary[]>([]);
-  const [pickedSkill, setPickedSkill] = useState<SkillSummary | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerIndex, setPickerIndex] = useState(0);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
-  const [attachments, setAttachments] = useState<Array<{ path: string; dataUrl: string; name: string }>>([]);
+
+  const preferredModelRef = useRef('');
   const recorderRef = useRef<RecordingHandle | null>(null);
+  const recordingSessionRef = useRef<string | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const runOwnersRef = useRef<Map<string, string>>(new Map());
+  const messageOwnersRef = useRef<Map<string, string>>(new Map());
+  const pendingActivityRef = useRef<Map<string, Map<string, string[]>>>(new Map());
+
+  const patchSession = useCallback(
+    (id: string, patch: Partial<ChatSession> | ((session: ChatSession) => Partial<ChatSession>)) => {
+      const current = sessionsRef.current;
+      const index = current.findIndex((s) => s.id === id);
+      if (index < 0) return;
+      const resolved = typeof patch === 'function' ? patch(current[index]) : patch;
+      const next = current.slice();
+      next[index] = { ...current[index], ...resolved };
+      sessionsRef.current = next;
+      setSessions(next);
+    },
+    [],
+  );
+
+  const finishSessionActivities = useCallback((id: string, kind: ActivityKind) => {
+    const pending = pendingActivityRef.current.get(id);
+    if (!pending) return;
+    for (const stack of pending.values()) {
+      for (const activityId of stack) finishActivity(activityId, kind);
+    }
+    pendingActivityRef.current.delete(id);
+  }, []);
+
+  const selectSession = useCallback((id: string) => {
+    activeSessionIdRef.current = id;
+    setActiveSessionId(id);
+  }, []);
+
+  const createSession = useCallback((overrides: Partial<ChatSession> = {}): string => {
+    const current = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current) ?? sessionsRef.current[0];
+    const id = newSessionId();
+    const session = makeSession(id, {
+      mode: current?.mode ?? 'agent',
+      model: current?.model || preferredModelRef.current || '',
+      allowWrite: current?.allowWrite ?? false,
+      ...overrides,
+    });
+    const next = [...sessionsRef.current, session];
+    sessionsRef.current = next;
+    setSessions(next);
+    activeSessionIdRef.current = id;
+    setActiveSessionId(id);
+    return id;
+  }, []);
+
+  const closeSession = useCallback((id: string) => {
+    const current = sessionsRef.current;
+    const index = current.findIndex((s) => s.id === id);
+    if (index < 0) return;
+    const target = current[index];
+    if (target.streaming) {
+      if (target.mode === 'chat') void window.minitok.chat.stop(id);
+      else if (target.runId) void window.minitok.agent.stop(target.runId);
+      if (target.runId) runOwnersRef.current.delete(target.runId);
+      finishSessionActivities(id, 'done');
+    }
+    for (const [messageId, owner] of messageOwnersRef.current) {
+      if (owner === id) messageOwnersRef.current.delete(messageId);
+    }
+    const remaining = current.filter((s) => s.id !== id);
+    if (remaining.length === 0) {
+      const fresh = makeSession(newSessionId(), {
+        mode: target.mode,
+        model: target.model || preferredModelRef.current || '',
+        allowWrite: target.allowWrite,
+      });
+      sessionsRef.current = [fresh];
+      setSessions([fresh]);
+      activeSessionIdRef.current = fresh.id;
+      setActiveSessionId(fresh.id);
+      return;
+    }
+    sessionsRef.current = remaining;
+    setSessions(remaining);
+    if (activeSessionIdRef.current === id || !remaining.some((s) => s.id === activeSessionIdRef.current)) {
+      const nextActive = remaining[Math.min(index, remaining.length - 1)] ?? remaining[remaining.length - 1];
+      activeSessionIdRef.current = nextActive.id;
+      setActiveSessionId(nextActive.id);
+    }
+  }, [finishSessionActivities]);
+
+  const activeSession = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
+  const {
+    mode,
+    messages,
+    agentBlocks,
+    input,
+    model,
+    streaming,
+    thinking,
+    toolLabel,
+    allowWrite,
+    pickedSkill,
+    attachments,
+  } = activeSession;
 
   const chatItems = mode === 'chat' ? messages : agentBlocks;
   const virtualizer = useVirtualizer({
@@ -79,15 +162,25 @@ export function ChatPanel() {
     if (chatItems.length > 0) {
       virtualizer.scrollToIndex(chatItems.length - 1, { align: 'end' });
     }
-  }, [chatItems.length, streaming]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatItems.length, streaming, activeSessionId]);
 
   useEffect(() => () => { recorderRef.current?.cancel(); }, []);
 
   useEffect(() => {
+    let alive = true;
     void window.minitok.agentHistory.get()
-      .then((h) => { agentHistoryRef.current = h; })
+      .then((history) => {
+        if (!alive || !Array.isArray(history)) return;
+        const sid = initialSessionIdRef.current;
+        const current = sessionsRef.current.find((s) => s.id === sid);
+        if (current && current.agentHistory.length === 0) {
+          patchSession(sid, { agentHistory: history });
+        }
+      })
       .catch(() => { /* keep empty history */ });
-  }, []);
+    return () => { alive = false; };
+  }, [patchSession]);
 
   const refreshSkills = useCallback(async () => {
     try {
@@ -104,112 +197,169 @@ export function ChatPanel() {
         window.minitok.settings.get(),
       ]);
       setModels(ms);
-      if (ms.length === 0) {
-        setModel('');
-        return;
-      }
-      const active = st.inference?.providers?.[st.inference.activeProviderId];
+      const activeProvider = st.inference?.providers?.[st.inference.activeProviderId];
       const preferred =
-        active?.defaultModel && ms.some(m => m.name === active.defaultModel)
-          ? active.defaultModel
-          : st.defaultModel && ms.some(m => m.name === st.defaultModel)
-            ? st.defaultModel
-            : ms[0].name;
-      setModel(prev => {
-        // Keep an explicit user choice only while it still exists on the active provider.
-        if (prev && ms.some(m => m.name === prev)) {
-          if (active?.defaultModel && prev === active.defaultModel) return prev;
-          if (!active?.defaultModel) return prev;
-          // Active provider default changed → follow settings.
-          if (prev !== preferred && active.defaultModel) return preferred;
+        ms.length === 0
+          ? ''
+          : activeProvider?.defaultModel && ms.some((m) => m.name === activeProvider.defaultModel)
+            ? activeProvider.defaultModel
+            : st.defaultModel && ms.some((m) => m.name === st.defaultModel)
+              ? st.defaultModel
+              : ms[0].name;
+      preferredModelRef.current = preferred;
+      const resolveModel = (prev: string): string => {
+        if (ms.length === 0) return '';
+        if (prev && ms.some((m) => m.name === prev)) {
+          if (activeProvider?.defaultModel && prev === activeProvider.defaultModel) return prev;
+          if (!activeProvider?.defaultModel) return prev;
+          if (prev !== preferred && activeProvider.defaultModel) return preferred;
           return prev;
         }
         return preferred;
+      };
+      const current = sessionsRef.current;
+      let changed = false;
+      const next = current.map((s) => {
+        const resolved = resolveModel(s.model);
+        if (resolved === s.model) return s;
+        changed = true;
+        return { ...s, model: resolved };
       });
+      if (changed) {
+        sessionsRef.current = next;
+        setSessions(next);
+      }
     } catch { /* ignore refresh failures */ }
   }, []);
 
   useEffect(() => {
     void syncProviderModel();
-
     const onSettingsChanged = () => { void syncProviderModel(); };
     window.addEventListener('minitok:settings-changed', onSettingsChanged);
 
-    const offChunk = window.minitok.chat.onChunk(({ messageId, delta, done }) => {
-      setMessages(prev => prev.map(m =>
-        m.id === messageId ? { ...m, content: m.content + delta } : m
-      ));
-      if (delta) setThinking(false);
-      if (done) setStreaming(false);
+    const offChunk = window.minitok.chat.onChunk(({ messageId, sessionId, delta, done }) => {
+      const sid = sessionId ?? messageOwnersRef.current.get(messageId);
+      if (!sid) return;
+      const current = sessionsRef.current.find((s) => s.id === sid);
+      if (!current || !current.messages.some((m) => m.id === messageId)) return;
+      patchSession(sid, (s) => ({
+        messages: s.messages.map((m) => (m.id === messageId ? { ...m, content: m.content + delta } : m)),
+        thinking: delta ? false : s.thinking,
+        streaming: done ? false : s.streaming,
+        updatedAt: done ? Date.now() : s.updatedAt,
+      }));
+      if (done) messageOwnersRef.current.delete(messageId);
     });
 
-    const offError = window.minitok.chat.onError(({ messageId, error }) => {
-      setMessages(prev => prev.map(m =>
-        m.id === messageId ? { ...m, content: `${m.content}\n\n⚠ ${error}` } : m
-      ));
-      setThinking(false);
-      setStreaming(false);
+    const offError = window.minitok.chat.onError(({ messageId, sessionId, error }) => {
+      const sid = sessionId ?? messageOwnersRef.current.get(messageId);
+      if (!sid) return;
+      const current = sessionsRef.current.find((s) => s.id === sid);
+      if (!current) return;
+      messageOwnersRef.current.delete(messageId);
+      const hasMessage = current.messages.some((m) => m.id === messageId);
+      patchSession(sid, (s) => ({
+        messages: hasMessage
+          ? s.messages.map((m) => (m.id === messageId ? { ...m, content: `${m.content}\n\n⚠ ${error}` } : m))
+          : [...s.messages, { id: messageId, role: 'assistant', content: `⚠ ${error}` }],
+        thinking: false,
+        streaming: false,
+        updatedAt: Date.now(),
+      }));
     });
 
     const offAgent = window.minitok.agent.onEvent((ev) => {
-      if (!runIdRef.current || ev.runId !== runIdRef.current) return;
+      const sid = runOwnersRef.current.get(ev.runId);
+      if (!sid) return;
+      const current = sessionsRef.current.find((s) => s.id === sid);
+      if (!current) {
+        runOwnersRef.current.delete(ev.runId);
+        finishSessionActivities(sid, 'done');
+        return;
+      }
       if (ev.type === 'text' && ev.delta) {
-        setThinking(false);
-        textAccumRef.current += ev.delta;
-        const id = activeTextIdRef.current;
-        setAgentBlocks(prev => prev.map(b => (b.id === id ? { ...b, text: (b.text ?? '') + ev.delta } : b)));
+        const delta = ev.delta;
+        patchSession(sid, (s) => ({
+          thinking: false,
+          textAccum: s.textAccum + delta,
+          agentBlocks: s.agentBlocks.map((b) =>
+            b.id === s.activeTextId ? { ...b, text: (b.text ?? '') + delta } : b,
+          ),
+        }));
       } else if (ev.type === 'tool-start') {
         const toolName = ev.tool ?? 'tool';
-        const aid = startActivity(`${toolName}${ev.args && ev.args !== '{}' ? ` ${ev.args.slice(0, 60)}` : ''}`);
-        const stack = pendingActivityRef.current.get(toolName) ?? [];
-        stack.push(aid);
-        pendingActivityRef.current.set(toolName, stack);
-        setThinking(false);
-        setToolLabel(toolName);
-        setAgentBlocks(prev => [...prev, { id: uid(), type: 'tool', tool: toolName, args: ev.args, running: true }]);
-      } else if (ev.type === 'tool-result') {
-        setToolLabel(null);
-        setThinking(true);
-        const toolName = ev.tool ?? 'tool';
-        const stack = pendingActivityRef.current.get(toolName);
-        if (stack && stack.length > 0) {
-          const aid = stack.shift()!;
-          if (stack.length === 0) pendingActivityRef.current.delete(toolName);
-          finishActivity(aid, ev.ok ? 'done' : 'error');
+        const activityId = startActivity(`${toolName}${ev.args && ev.args !== '{}' ? ` ${ev.args.slice(0, 60)}` : ''}`);
+        let pending = pendingActivityRef.current.get(sid);
+        if (!pending) {
+          pending = new Map();
+          pendingActivityRef.current.set(sid, pending);
         }
-        setAgentBlocks(prev => {
-          for (let i = prev.length - 1; i >= 0; i--) {
-            const b = prev[i];
+        const stack = pending.get(toolName) ?? [];
+        stack.push(activityId);
+        pending.set(toolName, stack);
+        patchSession(sid, (s) => ({
+          thinking: false,
+          toolLabel: toolName,
+          updatedAt: Date.now(),
+          agentBlocks: [...s.agentBlocks, { id: uid(), type: 'tool', tool: toolName, args: ev.args, running: true }],
+        }));
+      } else if (ev.type === 'tool-result') {
+        const toolName = ev.tool ?? 'tool';
+        const pending = pendingActivityRef.current.get(sid);
+        const stack = pending?.get(toolName);
+        if (stack && stack.length > 0) {
+          const activityId = stack.shift()!;
+          if (stack.length === 0) pending!.delete(toolName);
+          finishActivity(activityId, ev.ok ? 'done' : 'error');
+        }
+        patchSession(sid, (s) => {
+          const blocks = [...s.agentBlocks];
+          for (let i = blocks.length - 1; i >= 0; i--) {
+            const b = blocks[i];
             if (b.type === 'tool' && b.running && b.tool === toolName) {
-              const next = [...prev];
-              next[i] = { ...b, running: false, ok: ev.ok, result: ev.result };
-              return next;
+              blocks[i] = { ...b, running: false, ok: ev.ok, result: ev.result };
+              return { toolLabel: null, thinking: true, updatedAt: Date.now(), agentBlocks: blocks };
             }
           }
-          return prev;
+          return { toolLabel: null, thinking: true, updatedAt: Date.now() };
         });
       } else if (ev.type === 'error') {
-        const id = activeTextIdRef.current;
-        setAgentBlocks(prev => prev.map(b =>
-          b.id === id ? { ...b, text: `${b.text ?? ''}\n\n⚠ ${ev.error ?? 'error'}` } : b
-        ));
-        finishAllRunning('error');
-        pendingActivityRef.current.clear();
-        setThinking(false);
-        setToolLabel(null);
-        setStreaming(false);
+        finishSessionActivities(sid, 'error');
+        runOwnersRef.current.delete(ev.runId);
+        patchSession(sid, (s) => ({
+          agentBlocks: s.agentBlocks.map((b) =>
+            b.id === s.activeTextId ? { ...b, text: `${b.text ?? ''}\n\n⚠ ${ev.error ?? 'error'}` } : b,
+          ),
+          thinking: false,
+          toolLabel: null,
+          streaming: false,
+          runId: null,
+          activeTextId: null,
+          textAccum: '',
+          updatedAt: Date.now(),
+        }));
       } else if (ev.type === 'done') {
-        setStreaming(false);
-        setThinking(false);
-        setToolLabel(null);
-        finishAllRunning('done');
-        pendingActivityRef.current.clear();
-        const text = textAccumRef.current.trim();
-        if (text) {
-          agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'assistant', content: text }];
-          void window.minitok.agentHistory.save(agentHistoryRef.current).catch(() => { /* ignore */ });
+        finishSessionActivities(sid, 'done');
+        runOwnersRef.current.delete(ev.runId);
+        const text = current.textAccum.trim();
+        const nextHistory = text
+          ? [...current.agentHistory.slice(-7), { role: 'assistant' as const, content: text }]
+          : current.agentHistory;
+        patchSession(sid, (s) => ({
+          streaming: false,
+          thinking: false,
+          toolLabel: null,
+          runId: null,
+          activeTextId: null,
+          textAccum: '',
+          updatedAt: Date.now(),
+          agentHistory: text
+            ? [...s.agentHistory.slice(-7), { role: 'assistant' as const, content: text }]
+            : s.agentHistory,
+        }));
+        if (text && sid === initialSessionIdRef.current) {
+          void window.minitok.agentHistory.save(nextHistory).catch(() => { /* ignore */ });
         }
-        textAccumRef.current = '';
       }
     });
 
@@ -219,24 +369,42 @@ export function ChatPanel() {
       offError();
       offAgent();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [finishSessionActivities, patchSession, syncProviderModel]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, agentBlocks]);
+  }, [activeSessionId, messages, agentBlocks]);
 
-  const sendChat = useCallback(async () => {
-    const parsed = pickedSkill ? { skill: pickedSkill, task: input.trim() } : parseSkillCommand(input, skills);
-    const text = parsed ? parsed.task : input.trim();
-    if (!text || streaming || !model) return;
+  const sendChatFor = useCallback(async (sid: string) => {
+    const session = sessionsRef.current.find((s) => s.id === sid);
+    if (!session) return;
+    const parsed = session.pickedSkill
+      ? { skill: session.pickedSkill, task: session.input.trim() }
+      : parseSkillCommand(session.input, skills);
+    const text = parsed ? parsed.task : session.input.trim();
+    if (!text || session.streaming || !session.model) return;
 
-    setCurrentTask(text.slice(0, 60));
+    const chosenModel = session.model;
     const displayText = parsed?.skill ? `/${parsed.skill.id} ${text}` : text;
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: displayText };
     const assistantId = uid();
     const assistantMsg: ChatMessage = { id: assistantId, role: 'assistant', content: '' };
-    const history = [...messages, userMsg];
+    const history = [...session.messages, userMsg];
+    const sentAttachments = session.attachments;
+
+    messageOwnersRef.current.set(assistantId, sid);
+    patchSession(sid, (cur) => ({
+      messages: [...history, assistantMsg],
+      input: '',
+      pickedSkill: null,
+      attachments: [],
+      streaming: true,
+      thinking: true,
+      toolLabel: null,
+      currentTask: text.slice(0, 60),
+      title: titleFrom(cur, displayText),
+      updatedAt: Date.now(),
+    }));
 
     let system: string | undefined;
     if (parsed?.skill) {
@@ -245,157 +413,230 @@ export function ChatPanel() {
         system = `Active skill "${detail.name}":\n\n${detail.content}`;
       } catch { /* ignore skill load failure */ }
     }
-
-    setMessages([...history, assistantMsg]);
-    setInput('');
-    setPickedSkill(null);
-    setStreaming(true);
-    setThinking(true);
-    const sentAttachments = attachments;
-    setAttachments([]);
+    if (!sessionsRef.current.some((s) => s.id === sid)) return;
 
     try {
       const { messageId } = await window.minitok.chat.send({
-        model,
-        messages: history.filter(m => m.content !== '').map(({ role, content }) => ({
-          role,
-          content: sentAttachments.length > 0 && role === 'user' && content === displayText
-            ? `${content}\n\n${sentAttachments.map((a) => `[첨부: ${a.name}]`).join('\n')}`
-            : content,
-        })),
+        model: chosenModel,
+        messages: history
+          .filter((m) => m.content !== '')
+          .map(({ role, content }) => ({
+            role,
+            content:
+              sentAttachments.length > 0 && role === 'user' && content === displayText
+                ? `${content}\n\n${sentAttachments.map((a) => `[첨부: ${a.name}]`).join('\n')}`
+                : content,
+          })),
         system,
+        sessionId: sid,
+        messageId: assistantId,
       });
       void earnSticker('chatFirstSend');
+      if (!sessionsRef.current.some((s) => s.id === sid)) {
+        void window.minitok.chat.stop(sid);
+        return;
+      }
       if (messageId !== assistantId) {
-        setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, id: messageId } : m));
+        messageOwnersRef.current.delete(assistantId);
+        messageOwnersRef.current.set(messageId, sid);
+        patchSession(sid, (cur) => ({
+          messages: cur.messages.map((m) => (m.id === assistantId ? { ...m, id: messageId } : m)),
+        }));
       }
     } catch (err) {
-      setMessages(prev => prev.map(m =>
-        m.id === assistantId
-          ? { ...m, content: `⚠ ${err instanceof Error ? err.message : String(err)}` }
-          : m
-      ));
-      setThinking(false);
-      setStreaming(false);
+      if (!sessionsRef.current.some((s) => s.id === sid)) return;
+      patchSession(sid, (cur) => ({
+        messages: cur.messages.map((m) =>
+          m.id === assistantId ? { ...m, content: `⚠ ${err instanceof Error ? err.message : String(err)}` } : m,
+        ),
+        thinking: false,
+        streaming: false,
+        updatedAt: Date.now(),
+      }));
     }
-  }, [input, streaming, model, messages, pickedSkill, skills, attachments]);
+  }, [patchSession, skills]);
 
-  const sendAgent = useCallback(async (override?: string) => {
-    const base = override ?? input;
-    const parsed = pickedSkill ? { skill: pickedSkill, task: base.trim() } : parseSkillCommand(base, skills);
+  const sendAgentFor = useCallback(async (sid: string, override?: string) => {
+    const session = sessionsRef.current.find((s) => s.id === sid);
+    if (!session) return;
+    const base = override ?? session.input;
+    const parsed = session.pickedSkill
+      ? { skill: session.pickedSkill, task: base.trim() }
+      : parseSkillCommand(base, skills);
     const task = parsed ? parsed.task : base.trim();
-    if (!task || streaming || !model) return;
+    if (!task || session.streaming || !session.model) return;
 
-    setCurrentTask(task.slice(0, 60));
-    const history = agentHistoryRef.current.slice(-8);
-    agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'user', content: task }];
-    void window.minitok.agentHistory.save(agentHistoryRef.current).catch(() => { /* ignore */ });
-
+    const chosenModel = session.model;
+    const writeAllowed = session.allowWrite;
     const textBlockId = uid();
-    textAccumRef.current = '';
-    activeTextIdRef.current = textBlockId;
-    setAgentBlocks(prev => [
-      ...prev,
-      { id: uid(), type: 'user', text: parsed?.skill ? `/${parsed.skill.id} ${task}` : task },
-      { id: textBlockId, type: 'text', text: '' },
-    ]);
-    setInput('');
-    setPickedSkill(null);
-    setStreaming(true);
-    setThinking(true);
+    const runId = crypto.randomUUID();
+    runOwnersRef.current.set(runId, sid);
+    const history = session.agentHistory.slice(-8);
+    const nextHistory = [...session.agentHistory.slice(-7), { role: 'user' as const, content: task }];
+
+    patchSession(sid, (cur) => ({
+      agentBlocks: [
+        ...cur.agentBlocks,
+        { id: uid(), type: 'user', text: parsed?.skill ? `/${parsed.skill.id} ${task}` : task },
+        { id: textBlockId, type: 'text', text: '' },
+      ],
+      input: '',
+      pickedSkill: null,
+      streaming: true,
+      thinking: true,
+      toolLabel: null,
+      currentTask: task.slice(0, 60),
+      title: titleFrom(cur, task),
+      agentHistory: nextHistory,
+      runId,
+      activeTextId: textBlockId,
+      textAccum: '',
+      updatedAt: Date.now(),
+    }));
+    if (sid === initialSessionIdRef.current) {
+      void window.minitok.agentHistory.save(nextHistory).catch(() => { /* ignore */ });
+    }
 
     try {
-      const { runId } = await window.minitok.agent.run({
-        model,
+      const res = await window.minitok.agent.run({
+        model: chosenModel,
         task,
         history,
-        allowWrite,
+        allowWrite: writeAllowed,
         skillId: parsed?.skill.id,
+        runId,
       });
-      runIdRef.current = runId;
+      if (!sessionsRef.current.some((s) => s.id === sid)) {
+        runOwnersRef.current.delete(res.runId);
+        void window.minitok.agent.stop(res.runId);
+        return;
+      }
+      if (res.runId !== runId) {
+        runOwnersRef.current.delete(runId);
+        runOwnersRef.current.set(res.runId, sid);
+        patchSession(sid, (cur) => (cur.runId === runId ? { runId: res.runId } : {}));
+      }
     } catch (err) {
-      setAgentBlocks(prev => prev.map(b =>
-        b.id === textBlockId ? { ...b, text: `⚠ ${err instanceof Error ? err.message : String(err)}` } : b
-      ));
-      setThinking(false);
-      setStreaming(false);
+      runOwnersRef.current.delete(runId);
+      if (!sessionsRef.current.some((s) => s.id === sid)) return;
+      patchSession(sid, (cur) => (cur.runId !== runId ? {} : {
+        agentBlocks: cur.agentBlocks.map((b) =>
+          b.id === textBlockId ? { ...b, text: `⚠ ${err instanceof Error ? err.message : String(err)}` } : b,
+        ),
+        thinking: false,
+        streaming: false,
+        runId: null,
+        activeTextId: null,
+        textAccum: '',
+        updatedAt: Date.now(),
+      }));
     }
-  }, [input, streaming, model, allowWrite, pickedSkill, skills]);
+  }, [patchSession, skills]);
 
   const send = useCallback(() => {
-    if (mode === 'agent') void sendAgent();
-    else void sendChat();
-  }, [mode, sendAgent, sendChat]);
+    const sid = activeSessionIdRef.current;
+    const current = sessionsRef.current.find((s) => s.id === sid);
+    if (!current) return;
+    if (current.mode === 'agent') void sendAgentFor(sid);
+    else void sendChatFor(sid);
+  }, [sendAgentFor, sendChatFor]);
 
-  const sendAgentRef = useRef(sendAgent);
-  sendAgentRef.current = sendAgent;
+  const sendAgentRef = useRef(sendAgentFor);
+  sendAgentRef.current = sendAgentFor;
 
   useEffect(() => onRunGoal((task) => {
-    setMode('agent');
-    setInput(task);
-    setPickedSkill(null);
-    void sendAgentRef.current(task);
-  }), []);
+    const active = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current);
+    const sid = active && !active.streaming && active.messages.length === 0 && active.agentBlocks.length === 0
+      ? active.id
+      : createSession({ mode: 'agent', input: '' });
+    patchSession(sid, { mode: 'agent', input: '', pickedSkill: null });
+    void sendAgentRef.current(sid, task);
+  }), [createSession, patchSession]);
 
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<{ user?: string; reply?: string }>).detail;
       if (!detail?.user && !detail?.reply) return;
       const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setMessages(prev => [
-        ...prev,
-        ...(detail.user ? [{ id: `v-${stamp}-u`, role: 'user' as const, content: detail.user }] : []),
-        ...(detail.reply ? [{ id: `v-${stamp}-a`, role: 'assistant' as const, content: detail.reply }] : []),
-      ]);
+      const sid = activeSessionIdRef.current;
+      patchSession(sid, (cur) => ({
+        messages: [
+          ...cur.messages,
+          ...(detail.user ? [{ id: `v-${stamp}-u`, role: 'user' as const, content: detail.user }] : []),
+          ...(detail.reply ? [{ id: `v-${stamp}-a`, role: 'assistant' as const, content: detail.reply }] : []),
+        ],
+        title: detail.user ? titleFrom(cur, detail.user) : cur.title,
+        updatedAt: Date.now(),
+      }));
     };
     window.addEventListener('minitok:voice-transcript', handler);
     return () => window.removeEventListener('minitok:voice-transcript', handler);
-  }, []);
+  }, [patchSession]);
+
+  const runningCount = sessions.filter((s) => s.streaming || s.thinking).length;
+  const statusKey = sessions
+    .map((s) => `${s.id}\u0001${s.title}\u0001${s.currentTask}\u0001${s.streaming ? 1 : 0}\u0001${s.thinking ? 1 : 0}\u0001${s.toolLabel ?? ''}`)
+    .join('\u0002');
 
   useEffect(() => {
-    const phase = thinking ? 'thinking' : streaming ? (toolLabel ? 'tool' : 'streaming') : 'idle';
-    const summary =
-      phase === 'tool' ? `${toolLabel} 실행 중…`
-      : phase === 'streaming' ? '작성 중…'
-      : phase === 'thinking' ? '생각 중…'
-      : '';
+    type RowPhase = 'idle' | 'thinking' | 'streaming' | 'tool';
+    const phaseOf = (s: ChatSession): RowPhase =>
+      s.thinking ? 'thinking' : s.streaming ? (s.toolLabel ? 'tool' : 'streaming') : 'idle';
+    const rows: Array<{ id: string; title: string; phase: RowPhase; summary: string; at: number }> = [];
+    for (const s of sessionsRef.current) {
+      const phase = phaseOf(s);
+      const summary =
+        phase === 'tool' ? `${s.toolLabel} 실행 중…`
+        : phase === 'streaming' ? '작성 중…'
+        : phase === 'thinking' ? '생각 중…'
+        : '';
+      if (phase === 'idle' || !summary) continue;
+      rows.push({ id: s.id, title: s.currentTask || s.title, phase, summary, at: s.updatedAt });
+    }
+    const active = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current);
     emitStatus({
-      agentRunning: streaming,
-      phase,
-      message: toolLabel ?? undefined,
-      sessions: currentTask ? [{
-        id: sessionIdRef.current,
-        title: currentTask,
-        phase,
-        summary,
-        at: Date.now(),
-      }] : [],
+      agentRunning: sessionsRef.current.some((s) => s.streaming),
+      phase: active ? phaseOf(active) : 'idle',
+      message: active?.toolLabel ?? undefined,
+      sessions: rows,
     });
-  }, [streaming, thinking, toolLabel, currentTask]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusKey]);
 
-  const stop = useCallback(() => {
-    if (mode === 'chat') void window.minitok.chat.stop();
-    else if (runIdRef.current) void window.minitok.agent.stop(runIdRef.current);
-    finishAllRunning('done');
-    pendingActivityRef.current.clear();
-    setThinking(false);
-    setToolLabel(null);
-    setStreaming(false);
-  }, [mode]);
+  const stopSession = useCallback((sid: string) => {
+    const session = sessionsRef.current.find((s) => s.id === sid);
+    if (!session) return;
+    if (session.mode === 'chat') void window.minitok.chat.stop(sid);
+    else if (session.runId) {
+      void window.minitok.agent.stop(session.runId);
+      runOwnersRef.current.delete(session.runId);
+    }
+    finishSessionActivities(sid, 'done');
+    patchSession(sid, {
+      thinking: false,
+      toolLabel: null,
+      streaming: false,
+      runId: null,
+      activeTextId: null,
+      textAccum: '',
+      updatedAt: Date.now(),
+    });
+  }, [finishSessionActivities, patchSession]);
+
+  const stop = useCallback(() => stopSession(activeSessionIdRef.current), [stopSession]);
 
   const slashQuery = input.startsWith('/') && !/\s/.test(input) ? input.slice(1).toLowerCase() : null;
   const filteredSkills = slashQuery === null
     ? skills
-    : skills.filter(s =>
+    : skills.filter((s) =>
         s.id.toLowerCase().includes(slashQuery) ||
         s.name.toLowerCase().includes(slashQuery) ||
         s.description.toLowerCase().includes(slashQuery));
   const showPicker = slashQuery !== null || pickerOpen;
   const activeIdx = Math.min(pickerIndex, Math.max(0, filteredSkills.length - 1));
   const selectSkill = (s: SkillSummary) => {
-    setPickedSkill(s);
+    patchSession(activeSessionIdRef.current, { pickedSkill: s, input: '' });
     setPickerOpen(false);
-    setInput('');
     setPickerIndex(0);
   };
 
@@ -414,7 +655,7 @@ export function ChatPanel() {
       if (e.key === 'Escape') {
         e.preventDefault();
         setPickerOpen(false);
-        setInput('');
+        patchSession(activeSessionIdRef.current, { input: '' });
         return;
       }
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -442,8 +683,12 @@ export function ChatPanel() {
       try {
         const wav = await handle.stop();
         const res = await window.minitok.stt.transcribe(wav);
+        const sid = recordingSessionRef.current ?? activeSessionIdRef.current;
+        recordingSessionRef.current = null;
         if (res.ok && res.text) {
-          setInput(prev => (prev.trim() ? `${prev.trim()} ${res.text}` : res.text ?? ''));
+          patchSession(sid, (cur) => ({
+            input: cur.input.trim() ? `${cur.input.trim()} ${res.text}` : res.text ?? '',
+          }));
         } else {
           setVoiceError(res.error ?? 'Transcription failed');
         }
@@ -457,6 +702,7 @@ export function ChatPanel() {
     try {
       const handle = await startRecording();
       recorderRef.current = handle;
+      recordingSessionRef.current = activeSessionIdRef.current;
       setRecording(true);
       setVoiceError('');
     } catch (err) {
@@ -464,15 +710,67 @@ export function ChatPanel() {
     }
   };
 
+  const runningColor = runningCount > 0 ? 'running' : '';
+
   return (
     <div className="chat-panel">
+      <div className={`chat-sessions-bar ${runningColor}`}>
+        <div className="chat-session-tabs" role="tablist" aria-label="Chat sessions">
+          {sessions.map((s) => {
+            const isActive = s.id === activeSession.id;
+            const isRunning = s.streaming || s.thinking;
+            return (
+              <div key={s.id} className={`chat-session-tab ${isActive ? 'active' : ''} ${isRunning ? 'running' : ''}`}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className="chat-session-tab-main"
+                  title={s.title || DEFAULT_SESSION_TITLE}
+                  onClick={() => selectSession(s.id)}
+                >
+                  {isRunning && <span className="chat-session-spinner" aria-hidden="true" />}
+                  <span className="chat-session-tab-title">{s.title || DEFAULT_SESSION_TITLE}</span>
+                </button>
+                <button
+                  type="button"
+                  className="chat-session-tab-close"
+                  title="세션 닫기"
+                  aria-label={`${s.title || DEFAULT_SESSION_TITLE} 세션 닫기`}
+                  onClick={() => closeSession(s.id)}
+                >
+                  <X size={11} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="chat-sessions-actions">
+          {runningCount > 0 && (
+            <span className="chat-sessions-running" role="status">
+              <span className="chat-sessions-running-dot" aria-hidden="true" />
+              {runningCount}개 실행 중
+            </span>
+          )}
+          <button
+            type="button"
+            className="chat-session-new"
+            onClick={() => createSession()}
+            title="새 세션"
+            aria-label="새 세션"
+          >
+            <Plus size={14} />
+          </button>
+        </div>
+      </div>
+
       <div className="chat-header">
         <div className="chat-head-left">
           <span className="chat-title">{mode === 'agent' ? 'Agent' : 'AI Chat'}</span>
           <div className="chat-mode-toggle">
             <button
               className={mode === 'chat' ? 'active' : ''}
-              onClick={() => setMode('chat')}
+              onClick={() => patchSession(activeSession.id, { mode: 'chat' })}
               disabled={streaming}
               title="Plain chat"
               aria-pressed={mode === 'chat'}
@@ -481,7 +779,7 @@ export function ChatPanel() {
             </button>
             <button
               className={mode === 'agent' ? 'active' : ''}
-              onClick={() => setMode('agent')}
+              onClick={() => patchSession(activeSession.id, { mode: 'agent' })}
               disabled={streaming}
               title="Autonomous agent with workspace tools"
               aria-pressed={mode === 'agent'}
@@ -497,7 +795,7 @@ export function ChatPanel() {
               <input
                 type="checkbox"
                 checked={allowWrite}
-                onChange={(e) => setAllowWrite(e.target.checked)}
+                onChange={(e) => patchSession(activeSession.id, { allowWrite: e.target.checked })}
                 disabled={streaming}
               />
             </label>
@@ -521,7 +819,7 @@ export function ChatPanel() {
           <Select
             className="chat-model-select"
             value={model}
-            onChange={setModel}
+            onChange={(value) => patchSession(activeSession.id, { model: value })}
             disabled={streaming}
             aria-label="Model"
             options={
@@ -601,7 +899,13 @@ export function ChatPanel() {
           <div className="chat-skill-chip-row">
             <span className="chat-skill-chip">
               /{pickedSkill.id}
-              <button onClick={() => setPickedSkill(null)} title="Remove skill" aria-label={`Remove skill ${pickedSkill.id}`}><X size={12} /></button>
+              <button
+                onClick={() => patchSession(activeSession.id, { pickedSkill: null })}
+                title="Remove skill"
+                aria-label={`Remove skill ${pickedSkill.id}`}
+              >
+                <X size={12} />
+              </button>
             </span>
           </div>
         )}
@@ -640,74 +944,82 @@ export function ChatPanel() {
         {(recording || voiceError) && (
           <div className="voice-status">{recording ? 'Recording… click the mic to stop' : voiceError}</div>
         )}
-      {attachments.length > 0 && (
-        <div className="chat-attachment-strip">
-          {attachments.map((a, i) => (
-            <div key={`${a.path}-${i}`} className="chat-attachment-thumb">
-              <img src={a.dataUrl} alt={a.name} />
-              <button
-                type="button"
-                className="chat-attachment-remove"
-                onClick={() => setAttachments(prev => prev.filter((_, j) => j !== i))}
-                aria-label={`Remove ${a.name}`}
-              >
-                <X size={12} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="chat-input-area">
-        <button
-          className="chat-attach-btn"
-          onClick={async () => {
-            try {
-              const files = await window.minitok.chatAttachment.pick();
-              if (files.length > 0) setAttachments(prev => [...prev, ...files]);
-            } catch { /* ignore */ }
-          }}
-          title="이미지 첨부"
-          aria-label="Attach image"
-        >
-          <Paperclip size={18} />
-        </button>
-        <button
-          className={`chat-mic ${recording ? 'recording' : ''}`}
-          onClick={() => void toggleMic()}
-          disabled={transcribing}
-          title={recording ? 'Stop and transcribe' : 'Record voice input'}
-          aria-label={recording ? 'Stop recording' : 'Start voice input'}
-        >
-          {transcribing ? <Loader2 size={18} className="spin" /> : <Mic size={18} />}
-        </button>
-        <textarea
-          className="chat-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          aria-label="Message input"
-          aria-keyshortcuts="Enter"
-          placeholder={
-            models.length === 0
-              ? 'AI provider 미설정 — Settings에서 endpoint 추가 후 사용하세요'
-              : mode === 'agent'
-                ? '작업 지시… (예: "package.json 읽고 description 수정해줘")'
-                : '메시지 입력… (Enter 전송, Shift+Enter 줄바꿈)'
-          }
-          rows={3}
-          disabled={models.length === 0}
-        />
-        {streaming ? (
-          <button className="chat-btn chat-btn--stop" onClick={stop}>
-            <Square size={12} /> Stop
-          </button>
-        ) : (
-          <button className="chat-btn chat-btn--send" onClick={send} disabled={!input.trim() || !model}>
-            <Send size={12} /> {mode === 'agent' ? 'Run' : 'Send'}
-          </button>
+        {attachments.length > 0 && (
+          <div className="chat-attachment-strip">
+            {attachments.map((a, i) => (
+              <div key={`${a.path}-${i}`} className="chat-attachment-thumb">
+                <img src={a.dataUrl} alt={a.name} />
+                <button
+                  type="button"
+                  className="chat-attachment-remove"
+                  onClick={() => patchSession(activeSession.id, (cur) => ({
+                    attachments: cur.attachments.filter((_, j) => j !== i),
+                  }))}
+                  aria-label={`Remove ${a.name}`}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
         )}
-      </div>
+        <div className="chat-input-area">
+          <button
+            className="chat-attach-btn"
+            onClick={async () => {
+              try {
+                const files = await window.minitok.chatAttachment.pick();
+                if (files.length > 0) {
+                  patchSession(activeSessionIdRef.current, (cur) => ({
+                    attachments: [...cur.attachments, ...(files as ChatAttachment[])],
+                  }));
+                }
+              } catch { /* ignore */ }
+            }}
+            title="이미지 첨부"
+            aria-label="Attach image"
+          >
+            <Paperclip size={18} />
+          </button>
+          <button
+            className={`chat-mic ${recording ? 'recording' : ''}`}
+            onClick={() => void toggleMic()}
+            disabled={transcribing}
+            title={recording ? 'Stop and transcribe' : 'Record voice input'}
+            aria-label={recording ? 'Stop recording' : 'Start voice input'}
+          >
+            {transcribing ? <Loader2 size={18} className="spin" /> : <Mic size={18} />}
+          </button>
+          <textarea
+            className="chat-input"
+            value={input}
+            onChange={(e) => patchSession(activeSession.id, { input: e.target.value })}
+            onKeyDown={handleKeyDown}
+            aria-label="Message input"
+            aria-keyshortcuts="Enter"
+            placeholder={
+              models.length === 0
+                ? 'AI provider 미설정 — Settings에서 endpoint 추가 후 사용하세요'
+                : mode === 'agent'
+                  ? '작업 지시… (예: "package.json 읽고 description 수정해줘")'
+                  : '메시지 입력… (Enter 전송, Shift+Enter 줄바꿈)'
+            }
+            rows={3}
+            disabled={models.length === 0}
+          />
+          {streaming ? (
+            <button className="chat-btn chat-btn--stop" onClick={stop}>
+              <Square size={12} /> Stop
+            </button>
+          ) : (
+            <button className="chat-btn chat-btn--send" onClick={send} disabled={!input.trim() || !model}>
+              <Send size={12} /> {mode === 'agent' ? 'Run' : 'Send'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 }
+
+

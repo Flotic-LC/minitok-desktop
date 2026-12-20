@@ -195,18 +195,18 @@ const api = {
   },
   chat: {
     send: (req: unknown) => ipcRenderer.invoke('chat:send', req) as Promise<{ messageId: string }>,
-    stop: () => ipcRenderer.invoke('chat:stop') as Promise<void>,
+    stop: (sessionId?: string) => ipcRenderer.invoke('chat:stop', sessionId) as Promise<void>,
     listModels: () =>
       ipcRenderer.invoke('chat:list-models') as Promise<Array<{ name: string; size: number; modified_at: string }>>,
     fetchModels: (req: { baseUrl: string; apiKey?: string; mode?: string }) =>
       ipcRenderer.invoke('chat:fetch-models', req) as Promise<string[]>,
-    onChunk: (cb: (chunk: { messageId: string; delta: string; done: boolean }) => void) => {
-      const listener = (_e: unknown, chunk: { messageId: string; delta: string; done: boolean }) => cb(chunk);
+    onChunk: (cb: (chunk: { messageId: string; sessionId?: string; delta: string; done: boolean }) => void) => {
+      const listener = (_e: unknown, chunk: { messageId: string; sessionId?: string; delta: string; done: boolean }) => cb(chunk);
       ipcRenderer.on('chat:chunk', listener);
       return () => ipcRenderer.removeListener('chat:chunk', listener);
     },
-    onError: (cb: (err: { messageId: string; error: string }) => void) => {
-      const listener = (_e: unknown, err: { messageId: string; error: string }) => cb(err);
+    onError: (cb: (err: { messageId: string; sessionId?: string; error: string }) => void) => {
+      const listener = (_e: unknown, err: { messageId: string; sessionId?: string; error: string }) => cb(err);
       ipcRenderer.on('chat:error', listener);
       return () => ipcRenderer.removeListener('chat:error', listener);
     },
