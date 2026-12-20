@@ -31,6 +31,8 @@ export interface AppSettings {
   sttLanguage: string;
   desktopPet: boolean;
   desktopPetSizePercent: number;
+  desktopPetX?: number;
+  desktopPetY?: number;
   dynamicIsland: boolean;
   dynamicIslandAutoHideMs: number;
   companionActivity: boolean;
@@ -60,6 +62,14 @@ const DEFAULTS: AppSettings = {
 };
 
 let cache: AppSettings | null = null;
+
+type SettingsListener = (settings: AppSettings) => void;
+const settingsListeners = new Set<SettingsListener>();
+
+export function onSettingsUpdated(listener: SettingsListener): () => void {
+  settingsListeners.add(listener);
+  return () => settingsListeners.delete(listener);
+}
 
 function settingsFile(): string {
   return path.join(app.getPath('userData'), 'settings.json');
@@ -174,6 +184,11 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   next.sttLanguage = (next.sttLanguage ?? '').trim();
   next.desktopPet = next.desktopPet === true;
   next.desktopPetSizePercent = clampPercent(next.desktopPetSizePercent, 100);
+  for (const key of ['desktopPetX', 'desktopPetY'] as const) {
+    const v = next[key];
+    if (typeof v === 'number' && Number.isFinite(v)) next[key] = Math.round(v);
+    else delete next[key];
+  }
   next.dynamicIsland = next.dynamicIsland !== false;
   next.dynamicIslandAutoHideMs = clampNum(next.dynamicIslandAutoHideMs, 2000, 500, 15000);
   next.companionActivity = next.companionActivity === true;
@@ -187,6 +202,9 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
     fs.writeFileSync(settingsFile(), JSON.stringify(next, null, 2), 'utf-8');
   } catch { /* ignore write errors */ }
+  for (const listener of settingsListeners) {
+    try { listener({ ...next }); } catch { /* ignore listener errors */ }
+  }
   return { ...next };
 }
 

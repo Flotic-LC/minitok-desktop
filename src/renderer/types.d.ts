@@ -528,6 +528,18 @@ declare global {
           results: Array<{ name: string; url: string; ok: boolean; status?: number; ms: number; error?: string }>;
         }>;
       };
+      pet: {
+        dragStart: (cursorX: number, cursorY: number) => void;
+        dragMove: (cursorX: number, cursorY: number) => void;
+        dragEnd: () => void;
+        reportStatus: (status: unknown) => void;
+        windowState: () => Promise<{
+          open: boolean; alwaysOnTop: boolean; visible: boolean;
+          bounds: { x: number; y: number; width: number; height: number } | null;
+        }>;
+        onStatus: (cb: (status: unknown) => void) => () => void;
+        onSettings: (cb: (settings: { desktopPetSizePercent?: number }) => void) => () => void;
+      };
       tray: {
         onNavigate: (cb: (view: string) => void) => (() => void) | undefined;
       };

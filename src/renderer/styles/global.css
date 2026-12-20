@@ -3454,6 +3454,21 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Floating pet window surface: transparent, draggable sprite */
+html[data-surface='pet'],
+html[data-surface='pet'] body,
+html[data-surface='pet'] #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+html[data-surface='pet'] .desktop-pet {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-surface='pet'] .desktop-pet:active { cursor: grabbing; }
+
 @media (prefers-reduced-motion: reduce) {
   .desktop-pet { transition: none; transform: none; }
   .desktop-pet .pet-sprite {

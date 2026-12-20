@@ -19,7 +19,6 @@ import { QuickOpen } from './QuickOpen';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { CommandPalette } from './CommandPalette';
 import { DynamicIsland } from './DynamicIsland';
-import { DesktopPet } from './DesktopPet';
 import { OnboardingOverlay } from './OnboardingOverlay';
 import { CompanionActivity } from './CompanionActivity';
 import { LiveVoiceOverlay } from './LiveVoiceOverlay';
@@ -267,7 +266,6 @@ export function Workbench() {
       {uiPrefs.dynamicIsland && (
         <DynamicIsland />
       )}
-      {uiPrefs.desktopPet && <DesktopPet />}
       <LiveVoiceOverlay />
       <div className="workbench-activity-bar">
         {btn('chat', <MessageSquare size={20} />, 'AI Chat')}

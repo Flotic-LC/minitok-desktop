@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
+if (new URLSearchParams(window.location.search).get('surface') === 'pet') {
+  const markPetSurface = () => document.documentElement?.setAttribute('data-surface', 'pet');
+  if (document.documentElement) markPetSurface();
+  else document.addEventListener('DOMContentLoaded', markPetSurface, { once: true });
+}
+
 interface WorkspaceState {
   roots: string[];
   active: string | null;
@@ -758,6 +764,26 @@ const api = {
         ok: boolean;
         results: Array<{ name: string; url: string; ok: boolean; status?: number; ms: number; error?: string }>;
       }>,
+  },
+  pet: {
+    dragStart: (cursorX: number, cursorY: number) => ipcRenderer.send('pet:drag-start', cursorX, cursorY),
+    dragMove: (cursorX: number, cursorY: number) => ipcRenderer.send('pet:drag-move', cursorX, cursorY),
+    dragEnd: () => ipcRenderer.send('pet:drag-end'),
+    reportStatus: (status: unknown) => ipcRenderer.send('pet:status-report', status),
+    windowState: () => ipcRenderer.invoke('pet:window-state') as Promise<{
+      open: boolean; alwaysOnTop: boolean; visible: boolean;
+      bounds: { x: number; y: number; width: number; height: number } | null;
+    }>,
+    onStatus: (cb: (status: unknown) => void) => {
+      const listener = (_e: unknown, status: unknown) => cb(status);
+      ipcRenderer.on('pet:status', listener);
+      return () => ipcRenderer.removeListener('pet:status', listener);
+    },
+    onSettings: (cb: (settings: { desktopPetSizePercent?: number }) => void) => {
+      const listener = (_e: unknown, settings: { desktopPetSizePercent?: number }) => cb(settings);
+      ipcRenderer.on('pet:settings', listener);
+      return () => ipcRenderer.removeListener('pet:settings', listener);
+    },
   },
   tray: {
     onNavigate: (cb: (view: string) => void) => {

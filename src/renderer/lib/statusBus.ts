@@ -14,6 +14,9 @@ let current: AppStatus = {};
 
 export function emitStatus(update: AppStatus): void {
   current = { ...current, ...update, at: Date.now() };
+  if (typeof document === 'undefined' || document.documentElement.dataset.surface !== 'pet') {
+    try { window.minitok?.pet?.reportStatus?.(current); } catch { /* ignore */ }
+  }
   for (const listener of listeners) {
     try {
       listener(current);
