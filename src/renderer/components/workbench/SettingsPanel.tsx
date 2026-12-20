@@ -301,6 +301,8 @@ export function SettingsPanel() {
         sttModel: settings.sttModel,
         sttLanguage: settings.sttLanguage,
         desktopPet: settings.desktopPet === true,
+        desktopPetSizePercent: settings.desktopPetSizePercent ?? 100,
+        desktopPetKeepOnTop: settings.desktopPetKeepOnTop !== false,
         dynamicIsland: settings.dynamicIsland !== false,
         companionActivity: settings.companionActivity === true,
       });
@@ -913,6 +915,14 @@ export function SettingsPanel() {
                 type="checkbox"
                 checked={settings.desktopPet === true}
                 onChange={(e) => setSettings({ ...settings, desktopPet: e.target.checked })}
+              />
+            </label>
+            <label className="settings-check">
+              <span>Keep desktop pet on top</span>
+              <input
+                type="checkbox"
+                checked={settings.desktopPetKeepOnTop !== false}
+                onChange={(e) => setSettings({ ...settings, desktopPetKeepOnTop: e.target.checked })}
               />
             </label>
             <label className="settings-check">

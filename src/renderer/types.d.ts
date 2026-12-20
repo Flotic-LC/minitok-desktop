@@ -42,6 +42,8 @@ declare global {
           sttModel?: string;
           sttLanguage?: string;
           desktopPet?: boolean;
+          desktopPetSizePercent?: number;
+          desktopPetKeepOnTop?: boolean;
           dynamicIsland?: boolean;
           companionActivity?: boolean;
           onboardingCompleted?: boolean;

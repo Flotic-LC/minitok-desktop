@@ -638,7 +638,8 @@ export function ChatPanel() {
         : phase === 'thinking' ? '생각 중…'
         : '';
       if (phase === 'idle' || !summary) continue;
-      rows.push({ id: s.id, title: s.currentTask || s.title, phase, summary, at: s.updatedAt });
+      const displayTitle = s.title && s.title !== DEFAULT_SESSION_TITLE ? s.title : (s.currentTask || s.title);
+      rows.push({ id: s.id, title: displayTitle, phase, summary, at: s.updatedAt });
     }
     const active = sessionsRef.current.find((s) => s.id === activeSessionIdRef.current);
     emitStatus({
