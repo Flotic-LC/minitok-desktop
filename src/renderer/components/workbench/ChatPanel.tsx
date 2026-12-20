@@ -47,7 +47,9 @@ export function ChatPanel() {
   const [streaming, setStreaming] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [toolLabel, setToolLabel] = useState<string | null>(null);
+  const [currentTask, setCurrentTask] = useState<string>('');
   const [allowWrite, setAllowWrite] = useState(false);
+  const sessionIdRef = useRef(`chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const bottomRef = useRef<HTMLDivElement>(null);
   const runIdRef = useRef<string | null>(null);
   const textAccumRef = useRef('');
@@ -229,6 +231,7 @@ export function ChatPanel() {
     const text = parsed ? parsed.task : input.trim();
     if (!text || streaming || !model) return;
 
+    setCurrentTask(text.slice(0, 60));
     const displayText = parsed?.skill ? `/${parsed.skill.id} ${text}` : text;
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: displayText };
     const assistantId = uid();
@@ -283,6 +286,7 @@ export function ChatPanel() {
     const task = parsed ? parsed.task : base.trim();
     if (!task || streaming || !model) return;
 
+    setCurrentTask(task.slice(0, 60));
     const history = agentHistoryRef.current.slice(-8);
     agentHistoryRef.current = [...agentHistoryRef.current.slice(-7), { role: 'user', content: task }];
     void window.minitok.agentHistory.save(agentHistoryRef.current).catch(() => { /* ignore */ });
@@ -349,12 +353,25 @@ export function ChatPanel() {
   }, []);
 
   useEffect(() => {
+    const phase = thinking ? 'thinking' : streaming ? (toolLabel ? 'tool' : 'streaming') : 'idle';
+    const summary =
+      phase === 'tool' ? `${toolLabel} 실행 중…`
+      : phase === 'streaming' ? '작성 중…'
+      : phase === 'thinking' ? '생각 중…'
+      : '';
     emitStatus({
       agentRunning: streaming,
-      phase: thinking ? 'thinking' : streaming ? (toolLabel ? 'tool' : 'streaming') : 'idle',
+      phase,
       message: toolLabel ?? undefined,
+      sessions: currentTask ? [{
+        id: sessionIdRef.current,
+        title: currentTask,
+        phase,
+        summary,
+        at: Date.now(),
+      }] : [],
     });
-  }, [streaming, thinking, toolLabel]);
+  }, [streaming, thinking, toolLabel, currentTask]);
 
   const stop = useCallback(() => {
     if (mode === 'chat') void window.minitok.chat.stop();

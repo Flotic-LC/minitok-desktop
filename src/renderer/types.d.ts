@@ -537,6 +537,7 @@ declare global {
           open: boolean; alwaysOnTop: boolean; visible: boolean;
           bounds: { x: number; y: number; width: number; height: number } | null;
         }>;
+        contextMenu: () => void;
         onStatus: (cb: (status: unknown) => void) => () => void;
         onSettings: (cb: (settings: { desktopPetSizePercent?: number }) => void) => () => void;
       };
@@ -574,6 +575,7 @@ declare global {
     desktopPetSizePercent: number;
     desktopPetX?: number;
     desktopPetY?: number;
+    desktopPetKeepOnTop: boolean;
     dynamicIsland: boolean;
     dynamicIslandAutoHideMs: number;
     companionActivity: boolean;

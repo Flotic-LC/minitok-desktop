@@ -119,8 +119,23 @@ let mainWindow: BrowserWindow | null = null;
 let petWindow: BrowserWindow | null = null;
 let petDrag: { cursorX: number; cursorY: number; winX: number; winY: number } | null = null;
 let lastPetStatus: Record<string, unknown> | null = null;
+let lastPetStatusSenderId: number | null = null;
+const petReports = new Map<number, Record<string, unknown>>();
+const petReportWatchers = new Set<number>();
+let petBubbleExtra = 0;
 const PET_WIN_WIDTH = 240;
 const PET_WIN_HEIGHT = 150;
+const PET_BUBBLE_HEIGHT = 38;
+const PET_BUBBLE_GAP = 6;
+const PET_BUBBLE_HEADROOM = 32;
+
+interface PetSessionStatus {
+  id: string;
+  title: string;
+  phase: 'thinking' | 'streaming' | 'tool';
+  summary: string;
+  at: number;
+}
 // 'floating' (Electron's default level) makes it park the window behind the
 // taskbar, which drops WS_EX_TOPMOST when the taskbar itself is not topmost.
 const PET_TOPMOST_LEVEL = 'screen-saver';
@@ -322,18 +337,23 @@ function broadcast(channel: string, payload: unknown): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 }
 
-function clampPetPosition(x: number, y: number): { x: number; y: number } {
+function clampPetPosition(
+  x: number,
+  y: number,
+  width: number = PET_WIN_WIDTH,
+  height: number = PET_WIN_HEIGHT
+): { x: number; y: number } {
   const primary = screen.getPrimaryDisplay();
-  const cx = x + PET_WIN_WIDTH / 2;
-  const cy = y + PET_WIN_HEIGHT / 2;
+  const cx = x + width / 2;
+  const cy = y + height / 2;
   const display = screen.getAllDisplays().find((d) => (
     cx >= d.workArea.x && cx < d.workArea.x + d.workArea.width
     && cy >= d.workArea.y && cy < d.workArea.y + d.workArea.height
   )) ?? primary;
   const wa = display.workArea;
   return {
-    x: Math.min(Math.max(Math.round(x), wa.x), wa.x + wa.width - PET_WIN_WIDTH),
-    y: Math.min(Math.max(Math.round(y), wa.y), wa.y + wa.height - PET_WIN_HEIGHT),
+    x: Math.min(Math.max(Math.round(x), wa.x), Math.max(wa.x, wa.x + wa.width - width)),
+    y: Math.min(Math.max(Math.round(y), wa.y), Math.max(wa.y, wa.y + wa.height - height)),
   };
 }
 
@@ -347,10 +367,109 @@ function petWindowState(): { open: boolean; alwaysOnTop: boolean; visible: boole
   return { open: true, alwaysOnTop: petWindow.isAlwaysOnTop(), visible: petWindow.isVisible(), bounds: petWindow.getBounds() };
 }
 
+function applyPetAlwaysOnTop(): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  const keep = getSettings().desktopPetKeepOnTop !== false;
+  if (keep) petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
+  else petWindow.setAlwaysOnTop(false);
+}
+
+function petSessionsFromReports(): PetSessionStatus[] {
+  const out: PetSessionStatus[] = [];
+  for (const [senderId, status] of petReports) {
+    const rows = Array.isArray(status.sessions) ? status.sessions : [];
+    if (rows.length === 0) {
+      if (status.agentRunning !== true) continue;
+      const phase: PetSessionStatus['phase'] =
+        status.phase === 'thinking' ? 'thinking' : status.phase === 'tool' ? 'tool' : 'streaming';
+      const tool = typeof status.message === 'string' && status.message ? status.message : '도구';
+      out.push({
+        id: `${senderId}:legacy`,
+        title: '현재 작업',
+        phase,
+        summary: phase === 'thinking' ? '생각 중…' : phase === 'tool' ? `${tool} 실행 중…` : '작성 중…',
+        at: typeof status.at === 'number' && Number.isFinite(status.at) ? status.at : Date.now(),
+      });
+      continue;
+    }
+    for (const raw of rows) {
+      if (!raw || typeof raw !== 'object') continue;
+      const row = raw as Record<string, unknown>;
+      const phase =
+        row.phase === 'thinking' || row.phase === 'tool' || row.phase === 'streaming' ? row.phase : 'idle';
+      if (phase === 'idle') continue;
+      const summary = typeof row.summary === 'string' ? row.summary.trim() : '';
+      if (!summary) continue;
+      const title = typeof row.title === 'string' && row.title.trim() ? row.title.trim() : '현재 작업';
+      const rawId = typeof row.id === 'string' && row.id ? row.id : 'default';
+      out.push({
+        id: `${senderId}:${rawId}`,
+        title,
+        phase,
+        summary,
+        at: typeof row.at === 'number' && Number.isFinite(row.at) ? row.at : Date.now(),
+      });
+    }
+  }
+  out.sort((a, b) => a.at - b.at);
+  return out;
+}
+
+function petStatusPayload(): Record<string, unknown> {
+  return { ...(lastPetStatus ?? {}), sessions: petSessionsFromReports() };
+}
+
+function petBubbleExtraHeight(count: number): number {
+  if (count <= 0) return 0;
+  return Math.max(0, count * PET_BUBBLE_HEIGHT + (count - 1) * PET_BUBBLE_GAP - PET_BUBBLE_HEADROOM);
+}
+
+function applyPetBubbleHeight(count: number): void {
+  const nextExtra = petBubbleExtraHeight(count);
+  if (!petWindow || petWindow.isDestroyed()) {
+    petBubbleExtra = 0;
+    return;
+  }
+  if (nextExtra === petBubbleExtra) return;
+  const bounds = petWindow.getBounds();
+  const delta = nextExtra - petBubbleExtra;
+  petBubbleExtra = nextExtra;
+  petWindow.setBounds({
+    x: bounds.x,
+    y: bounds.y - delta,
+    width: bounds.width,
+    height: Math.max(PET_WIN_HEIGHT, bounds.height + delta),
+  });
+}
+
+function pushPetStatus(force = false): void {
+  const payload = petStatusPayload();
+  const sessions = Array.isArray(payload.sessions) ? payload.sessions.length : 0;
+  applyPetBubbleHeight(sessions);
+  if (petWindow && !petWindow.isDestroyed() && (force || !petWindow.webContents.isLoading())) {
+    petWindow.webContents.send('pet:status', payload);
+  }
+}
+
+function watchPetReportSender(sender: Electron.WebContents): void {
+  if (petReportWatchers.has(sender.id)) return;
+  petReportWatchers.add(sender.id);
+  sender.once('destroyed', () => {
+    petReportWatchers.delete(sender.id);
+    petReports.delete(sender.id);
+    if (lastPetStatusSenderId === sender.id) {
+      lastPetStatus = null;
+      lastPetStatusSenderId = null;
+    }
+    pushPetStatus();
+  });
+}
+
 function createPetWindow(): void {
   if (petWindow && !petWindow.isDestroyed()) return;
   const s = getSettings();
   if (s.desktopPet !== true) return;
+  petBubbleExtra = 0;
   const hasPos = typeof s.desktopPetX === 'number' && typeof s.desktopPetY === 'number';
   const fallback = defaultPetPosition();
   const pos = clampPetPosition(hasPos ? s.desktopPetX! : fallback.x, hasPos ? s.desktopPetY! : fallback.y);
@@ -367,7 +486,7 @@ function createPetWindow(): void {
       backgroundThrottling: false,
     },
   });
-  petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
+  applyPetAlwaysOnTop();
   if (process.platform !== 'win32') {
     try { petWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch { /* unsupported platform */ }
   }
@@ -379,17 +498,17 @@ function createPetWindow(): void {
   petWindow.once('ready-to-show', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
     petWindow.showInactive();
-    petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
+    applyPetAlwaysOnTop();
   });
   petWindow.on('show', () => {
-    if (petWindow && !petWindow.isDestroyed()) petWindow.setAlwaysOnTop(true, PET_TOPMOST_LEVEL);
+    if (petWindow && !petWindow.isDestroyed()) applyPetAlwaysOnTop();
   });
   petWindow.webContents.on('did-finish-load', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
     petWindow.webContents.send('pet:settings', { desktopPetSizePercent: getSettings().desktopPetSizePercent });
-    if (lastPetStatus) petWindow.webContents.send('pet:status', lastPetStatus);
+    pushPetStatus(true);
   });
-  petWindow.on('closed', () => { petWindow = null; petDrag = null; });
+  petWindow.on('closed', () => { petWindow = null; petDrag = null; petBubbleExtra = 0; });
   if (isDev && !useBuilt) void petWindow.loadURL(`${DEV_RENDERER_URL}?surface=pet`);
   else void petWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'), { query: { surface: 'pet' } });
 }
@@ -397,8 +516,11 @@ function createPetWindow(): void {
 function syncPetWindow(s: AppSettings = getSettings()): void {
   if (s.desktopPet === true) {
     createPetWindow();
-    if (petWindow && !petWindow.isDestroyed() && !petWindow.webContents.isLoading()) {
-      petWindow.webContents.send('pet:settings', { desktopPetSizePercent: s.desktopPetSizePercent });
+    if (petWindow && !petWindow.isDestroyed()) {
+      applyPetAlwaysOnTop();
+      if (!petWindow.webContents.isLoading()) {
+        petWindow.webContents.send('pet:settings', { desktopPetSizePercent: s.desktopPetSizePercent });
+      }
     }
     return;
   }
@@ -416,29 +538,73 @@ function registerIpc(): void {
   }));
   registerSettingsIpc();
   onSettingsUpdated((s) => syncPetWindow(s));
-  ipcMain.on('pet:status-report', (_e, status: unknown) => {
-    lastPetStatus = status && typeof status === 'object' ? status as Record<string, unknown> : null;
-    if (petWindow && !petWindow.isDestroyed()) petWindow.webContents.send('pet:status', lastPetStatus ?? {});
+  ipcMain.on('pet:status-report', (event, status: unknown) => {
+    watchPetReportSender(event.sender);
+    const senderId = event.sender.id;
+    if (status && typeof status === 'object') {
+      lastPetStatus = status as Record<string, unknown>;
+      lastPetStatusSenderId = senderId;
+      petReports.set(senderId, lastPetStatus);
+    } else {
+      petReports.delete(senderId);
+      if (lastPetStatusSenderId === senderId) {
+        lastPetStatus = null;
+        lastPetStatusSenderId = null;
+      }
+    }
+    pushPetStatus();
   });
-  ipcMain.on('pet:drag-start', (_e, cursorX: number, cursorY: number) => {
+  ipcMain.on('pet:drag-start', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
-    if (typeof cursorX !== 'number' || typeof cursorY !== 'number' || !Number.isFinite(cursorX) || !Number.isFinite(cursorY)) return;
+    const cursor = screen.getCursorScreenPoint();
     const [winX, winY] = petWindow.getPosition();
-    petDrag = { cursorX, cursorY, winX, winY };
+    petDrag = { cursorX: cursor.x, cursorY: cursor.y, winX, winY };
   });
-  ipcMain.on('pet:drag-move', (_e, cursorX: number, cursorY: number) => {
+  ipcMain.on('pet:drag-move', () => {
     if (!petWindow || petWindow.isDestroyed() || !petDrag) return;
-    if (typeof cursorX !== 'number' || typeof cursorY !== 'number' || !Number.isFinite(cursorX) || !Number.isFinite(cursorY)) return;
-    const next = clampPetPosition(petDrag.winX + (cursorX - petDrag.cursorX), petDrag.winY + (cursorY - petDrag.cursorY));
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = petWindow.getBounds();
+    const next = clampPetPosition(
+      petDrag.winX + (cursor.x - petDrag.cursorX),
+      petDrag.winY + (cursor.y - petDrag.cursorY),
+      bounds.width,
+      bounds.height
+    );
     petWindow.setPosition(next.x, next.y);
   });
   ipcMain.on('pet:drag-end', () => {
     petDrag = null;
     if (!petWindow || petWindow.isDestroyed()) return;
-    const [x, y] = petWindow.getPosition();
-    updateSettings({ desktopPetX: x, desktopPetY: y });
+    const bounds = petWindow.getBounds();
+    updateSettings({
+      desktopPetX: bounds.x,
+      desktopPetY: Math.round(bounds.y + petBubbleExtra),
+    });
   });
   ipcMain.handle('pet:window-state', () => petWindowState());
+  ipcMain.on('pet:context-menu', () => {
+    if (!petWindow || petWindow.isDestroyed()) return;
+    const keepOnTop = getSettings().desktopPetKeepOnTop !== false;
+    const template: Electron.MenuItemConstructorOptions[] = [
+      {
+        label: '유지하기',
+        type: 'checkbox',
+        checked: keepOnTop,
+        click: () => {
+          updateSettings({ desktopPetKeepOnTop: !keepOnTop });
+          applyPetAlwaysOnTop();
+        },
+      },
+      {
+        label: '숨기기',
+        click: () => {
+          updateSettings({ desktopPet: false });
+        },
+      },
+    ];
+    const menu = Menu.buildFromTemplate(template);
+    menu.popup({ window: petWindow });
+  });
 
   ipcMain.handle('window:minimize', () => { mainWindow?.minimize(); });
   ipcMain.handle('window:toggle-maximize', () => {

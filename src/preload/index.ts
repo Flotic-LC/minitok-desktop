@@ -781,6 +781,7 @@ const api = {
       open: boolean; alwaysOnTop: boolean; visible: boolean;
       bounds: { x: number; y: number; width: number; height: number } | null;
     }>,
+    contextMenu: () => ipcRenderer.send('pet:context-menu'),
     onStatus: (cb: (status: unknown) => void) => {
       const listener = (_e: unknown, status: unknown) => cb(status);
       ipcRenderer.on('pet:status', listener);

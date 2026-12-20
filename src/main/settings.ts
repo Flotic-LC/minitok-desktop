@@ -33,6 +33,7 @@ export interface AppSettings {
   desktopPetSizePercent: number;
   desktopPetX?: number;
   desktopPetY?: number;
+  desktopPetKeepOnTop: boolean;
   dynamicIsland: boolean;
   dynamicIslandAutoHideMs: number;
   companionActivity: boolean;
@@ -53,6 +54,7 @@ const DEFAULTS: AppSettings = {
   sttLanguage: '',
   desktopPet: false,
   desktopPetSizePercent: 100,
+  desktopPetKeepOnTop: true,
   dynamicIsland: true,
   dynamicIslandAutoHideMs: 2000,
   companionActivity: false,
@@ -184,6 +186,7 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   next.sttLanguage = (next.sttLanguage ?? '').trim();
   next.desktopPet = next.desktopPet === true;
   next.desktopPetSizePercent = clampPercent(next.desktopPetSizePercent, 100);
+  next.desktopPetKeepOnTop = next.desktopPetKeepOnTop !== false;
   for (const key of ['desktopPetX', 'desktopPetY'] as const) {
     const v = next[key];
     if (typeof v === 'number' && Number.isFinite(v)) next[key] = Math.round(v);

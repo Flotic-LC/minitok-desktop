@@ -3454,6 +3454,53 @@ input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+.pet-bubble-stack {
+  position: absolute;
+  right: 2px;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.pet-bubble-stack .pet-bubble {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+.pet-bubble-stack .pet-bubble::after { display: none; }
+.pet-bubble-stack .pet-bubble:last-child::after { display: block; }
+.pet-bubble-session {
+  box-sizing: border-box;
+  width: 208px;
+  max-width: 208px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 10px;
+  white-space: normal;
+}
+.pet-bubble-title {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pet-bubble-summary {
+  display: block;
+  font-size: 10px;
+  line-height: 13px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Floating pet window surface: transparent, draggable sprite */
 html[data-surface='pet'],
 html[data-surface='pet'] body,
@@ -4275,6 +4322,43 @@ input:focus, textarea:focus, select:focus {
   box-shadow: var(--ring);
 }
 button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* Desktop pet button: reset generic button chrome that would paint over the sprite */
+button.desktop-pet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  gap: 0;
+}
+button.desktop-pet:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: translateY(-3px) scale(calc(var(--pet-scale, 1) * 1.05));
+}
+button.desktop-pet:active:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: translateY(0) scale(calc(var(--pet-scale, 1) * 0.97));
+}
+button.desktop-pet:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--tint-blue);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  button.desktop-pet,
+  button.desktop-pet:hover:not(:disabled),
+  button.desktop-pet:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }

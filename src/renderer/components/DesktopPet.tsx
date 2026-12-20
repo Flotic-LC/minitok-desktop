@@ -51,8 +51,10 @@ export function DesktopPet() {
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0 || !window.minitok?.pet) return;
-    dragRef.current = { pointerId: e.pointerId, startX: e.screenX, startY: e.screenY, moved: false };
+    dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
     suppressClickRef.current = false;
+    // Main captures the OS cursor in DIP space; renderer screenX/screenY drift under DPI scaling.
+    window.minitok.pet.dragStart(0, 0);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
 
@@ -61,12 +63,11 @@ export function DesktopPet() {
     const pet = window.minitok?.pet;
     if (!drag || !pet || drag.pointerId !== e.pointerId) return;
     if (!drag.moved) {
-      if (Math.hypot(e.screenX - drag.startX, e.screenY - drag.startY) < 4) return;
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 4) return;
       drag.moved = true;
       setDragging(true);
-      pet.dragStart(drag.startX, drag.startY);
     }
-    pet.dragMove(e.screenX, e.screenY);
+    pet.dragMove(0, 0);
   };
 
   const endPointer = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -95,8 +96,17 @@ export function DesktopPet() {
     : phase === 'streaming' ? '작성 중…'
     : null;
 
-  const state: PetState = happy ? 'happy' : agentRunning ? 'working' : 'idle';
+  const sessions = status.sessions ?? [];
+  const sessionBubbles = sessions.filter(s => s.phase !== 'idle' && s.summary);
+  const working = agentRunning || sessionBubbles.length > 0;
+
+  const state: PetState = happy ? 'happy' : working ? 'working' : 'idle';
   const label = state === 'working' ? 'Desktop pet — agent is working' : 'Desktop pet — drag to move, click to play';
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.minitok?.pet?.contextMenu();
+  };
 
   return (
     <button
@@ -110,11 +120,23 @@ export function DesktopPet() {
       onPointerMove={onPointerMove}
       onPointerUp={endPointer}
       onPointerCancel={endPointer}
+      onContextMenu={handleContextMenu}
       title={label}
       aria-label={label}
     >
       <span className="pet-sprite" aria-hidden="true" />
-      {bubble && <span className="pet-bubble" role="status" aria-live="polite">{bubble}</span>}
+      {sessionBubbles.length > 0 ? (
+        <div className="pet-bubble-stack">
+          {sessionBubbles.map((s) => (
+            <span key={s.id} className="pet-bubble pet-bubble-session" role="status" aria-live="polite">
+              <span className="pet-bubble-title">{s.title}</span>
+              <span className="pet-bubble-summary">{s.summary}</span>
+            </span>
+          ))}
+        </div>
+      ) : bubble ? (
+        <span className="pet-bubble" role="status" aria-live="polite">{bubble}</span>
+      ) : null}
     </button>
   );
 }

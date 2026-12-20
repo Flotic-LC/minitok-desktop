@@ -1,3 +1,11 @@
+export interface SessionStatus {
+  id: string;
+  title: string;
+  phase: 'idle' | 'thinking' | 'streaming' | 'tool';
+  summary: string;
+  at: number;
+}
+
 export interface AppStatus {
   view?: string;
   agentRunning?: boolean;
@@ -5,6 +13,7 @@ export interface AppStatus {
   message?: string;
   tone?: 'info' | 'success' | 'warning' | 'error';
   at?: number;
+  sessions?: SessionStatus[];
 }
 
 type Listener = (status: AppStatus) => void;
