@@ -306,6 +306,12 @@ const api = {
     unschedule: (id: string) => ipcRenderer.invoke('goals:unschedule', id) as Promise<boolean>,
     schedules: () =>
       ipcRenderer.invoke('goals:schedules') as Promise<Array<{ id: string; expression: string; nextRunAt: number | null }>>,
+    ready: () => ipcRenderer.invoke('goals:ready') as Promise<{ ok: boolean }>,
+    onAutonomousRun: (cb: (ev: { goalId: string; title: string; task: string; scheduledAt: number }) => void) => {
+      const listener = (_e: unknown, ev: { goalId: string; title: string; task: string; scheduledAt: number }) => cb(ev);
+      ipcRenderer.on('goals:autonomous-run', listener);
+      return () => ipcRenderer.removeListener('goals:autonomous-run', listener);
+    },
   },
   issues: {
     list: (filter?: { status?: 'open' | 'closed'; label?: string; query?: string }) =>

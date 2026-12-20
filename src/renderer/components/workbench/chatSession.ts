@@ -40,6 +40,7 @@ export interface ChatSession {
   attachments: ChatAttachment[];
   agentHistory: AgentHistoryMessage[];
   runId: string | null;
+  goalId: string | null;
   activeTextId: string | null;
   textAccum: string;
   createdAt: number;
@@ -71,6 +72,7 @@ export function makeSession(id: string, overrides: Partial<ChatSession> = {}): C
     attachments: [],
     agentHistory: [],
     runId: null,
+    goalId: null,
     activeTextId: null,
     textAccum: '',
     createdAt: now,

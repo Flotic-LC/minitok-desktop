@@ -193,6 +193,8 @@ declare global {
         schedule: (id: string, expression: string) => Promise<{ ok: boolean; error?: string; nextRunAt?: number | null }>;
         unschedule: (id: string) => Promise<boolean>;
         schedules: () => Promise<Array<{ id: string; expression: string; nextRunAt: number | null }>>;
+        ready: () => Promise<{ ok: boolean }>;
+        onAutonomousRun: (cb: (ev: GoalAutonomousRunEvent) => void) => () => void;
       };
       issues: {
         list: (filter?: { status?: IssueStatus; label?: string; query?: string }) => Promise<Issue[]>;
@@ -601,6 +603,14 @@ declare global {
     updatedAt: number;
     runs: number;
     lastRunAt: number | null;
+    schedule?: string;
+  }
+
+  interface GoalAutonomousRunEvent {
+    goalId: string;
+    title: string;
+    task: string;
+    scheduledAt: number;
   }
 
   type IssueStatus = 'open' | 'closed';
