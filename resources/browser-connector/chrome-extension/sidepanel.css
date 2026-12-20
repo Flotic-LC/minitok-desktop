@@ -14,7 +14,7 @@
   --success: #73cd94;
   --error: #ff4d4f;
   --error-bg: #fff2f0;
-  --radius: 8px;
+  --radius: 6px;
   --radius-sm: 6px;
 }
 
@@ -177,7 +177,7 @@ main {
   grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   background: var(--fill-tertiary);
@@ -458,7 +458,7 @@ main {
   width: min(320px, calc(100% - 32px));
   padding: 24px;
   border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  border-radius:10px;
   background: #fff;
   box-shadow: 0 8px 24px rgb(0 0 0 / 6%);
 }
@@ -486,7 +486,7 @@ main {
   align-items: center;
   justify-content: space-between;
   border: 1px solid #d9d9d9;
-  border-radius: 8px;
+  border-radius:6px;
   padding: 10px 12px;
   color: #141414;
   background: #fff;
@@ -509,7 +509,7 @@ main {
 .cloud-sharing-consent {
   width: min(360px, calc(100% - 32px));
   border: 1px solid #dedbd5;
-  border-radius: 16px;
+  border-radius:14px;
   padding: 24px;
   background: #fff;
   box-shadow: 0 16px 48px rgb(0 0 0 / 10%);
@@ -557,7 +557,7 @@ main {
 .cloud-sharing-secondary {
   width: 100%;
   min-height: 42px;
-  border-radius: 8px;
+  border-radius:6px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;

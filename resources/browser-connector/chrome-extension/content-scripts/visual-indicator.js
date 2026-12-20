@@ -27,7 +27,7 @@
       background: ${h[e]};
       color: white;
       padding: 12px 20px;
-      border-radius: 8px;
+      border-radius:6px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -85,7 +85,7 @@
       background: #FAF9F5;
       color: #141413;
       border: 0.5px solid rgba(31, 30, 29, 0.4);
-      border-radius: 12px;
+      border-radius:10px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       font-weight: 600;
