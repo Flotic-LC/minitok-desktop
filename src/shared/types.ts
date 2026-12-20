@@ -215,6 +215,7 @@ export interface Goal {
   updatedAt: number;
   runs: number;
   lastRunAt: number | null;
+  schedule?: string;
 }
 
 export type IssueStatus = 'open' | 'closed';

@@ -64,7 +64,8 @@ import { docKindOf, readDocFile, registerDocsIpc } from './docs.js';
 import { applyHunk, getHunks, registerHunksIpc } from './hunks.js';
 import { registerSttIpc, transcribeBuffer } from './stt.js';
 import http from 'node:http';
-import { GoalStore, registerGoalsIpc, stopAllSchedules } from './goals.js';
+import { GoalStore, goalStore, registerGoalsIpc, restoreSchedules, stopAllSchedules } from './goals.js';
+import { buildGoalTask, type GoalAutonomousRunEvent } from '../shared/goals.js';
 import { AgentHistoryStore, registerAgentHistoryIpc } from './agent-history.js';
 import { IssueStore, registerIssuesIpc } from './issues.js';
 import { applyPluginHooks, PluginStore, registerPluginsIpc, runPluginCommand } from './plugins.js';
@@ -286,6 +287,9 @@ function createWindow(): void {
   mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
     console.error('[probe] did-fail-load', code, desc, url);
   });
+  mainWindow.webContents.on('did-start-loading', () => {
+    goalsRendererReady = false;
+  });
   mainWindow.webContents.on('did-finish-load', () => {
     console.log('[probe] did-finish-load');
   });
@@ -293,6 +297,7 @@ function createWindow(): void {
   win.on('closed', () => {
     if (mainWindow === win) {
       mainWindow = null;
+      goalsRendererReady = false;
       petDrag = null;
       if (livePetWindow()) petWindow?.close();
     }
@@ -336,6 +341,37 @@ function createTray(): void {
 
 function broadcast(channel: string, payload: unknown): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+}
+
+let goalsRendererReady = false;
+const pendingGoalRuns: GoalAutonomousRunEvent[] = [];
+const MAX_PENDING_GOAL_RUNS = 50;
+
+function dispatchAutonomousGoal(goalId: string): void {
+  const goal = goalStore().get(goalId);
+  if (!goal || goal.status !== 'active') return;
+  const event: GoalAutonomousRunEvent = {
+    goalId: goal.id,
+    title: goal.title,
+    task: buildGoalTask(goal),
+    scheduledAt: Date.now(),
+  };
+  if (!mainWindow || mainWindow.isDestroyed() || !goalsRendererReady) {
+    if (pendingGoalRuns.length < MAX_PENDING_GOAL_RUNS) pendingGoalRuns.push(event);
+    return;
+  }
+  mainWindow.webContents.send('goals:autonomous-run', event);
+}
+
+function flushPendingGoalRuns(): void {
+  if (!mainWindow || mainWindow.isDestroyed() || !goalsRendererReady) return;
+  while (pendingGoalRuns.length > 0) {
+    const event = pendingGoalRuns.shift();
+    if (!event) continue;
+    const goal = goalStore().get(event.goalId);
+    if (!goal || goal.status !== 'active') continue;
+    mainWindow.webContents.send('goals:autonomous-run', event);
+  }
 }
 
 function clampPetPosition(
@@ -1332,7 +1368,12 @@ app.whenReady().then(() => {
   registerHooksIpc();
   registerDocsIpc();
   registerSttIpc();
-  registerGoalsIpc();
+  registerGoalsIpc(dispatchAutonomousGoal);
+  ipcMain.handle('goals:ready', () => {
+    goalsRendererReady = true;
+    flushPendingGoalRuns();
+    return { ok: true };
+  });
   registerAgentHistoryIpc();
   registerIssuesIpc();
   registerPluginsIpc(() => ({ active: workspaceState.active, roots: workspaceState.roots }));
@@ -1431,6 +1472,13 @@ app.whenReady().then(() => {
 
   createWindow();
   createTray();
+  if (!process.argv.includes('--probe') && !process.argv.includes('--selftest')) {
+    try {
+      restoreSchedules(dispatchAutonomousGoal);
+    } catch (e) {
+      console.error('[goals] restoreSchedules failed', e);
+    }
+  }
   if (process.argv.includes('--probe') && mainWindow) {
     const wc = mainWindow.webContents;
     let settled = false;
