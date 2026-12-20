@@ -45,6 +45,8 @@ export function ChatPanel() {
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [model, setModel] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [toolLabel, setToolLabel] = useState<string | null>(null);
   const [allowWrite, setAllowWrite] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const runIdRef = useRef<string | null>(null);
@@ -135,6 +137,7 @@ export function ChatPanel() {
       setMessages(prev => prev.map(m =>
         m.id === messageId ? { ...m, content: m.content + delta } : m
       ));
+      if (delta) setThinking(false);
       if (done) setStreaming(false);
     });
 
@@ -142,12 +145,14 @@ export function ChatPanel() {
       setMessages(prev => prev.map(m =>
         m.id === messageId ? { ...m, content: `${m.content}\n\n⚠ ${error}` } : m
       ));
+      setThinking(false);
       setStreaming(false);
     });
 
     const offAgent = window.minitok.agent.onEvent((ev) => {
       if (!runIdRef.current || ev.runId !== runIdRef.current) return;
       if (ev.type === 'text' && ev.delta) {
+        setThinking(false);
         textAccumRef.current += ev.delta;
         const id = activeTextIdRef.current;
         setAgentBlocks(prev => prev.map(b => (b.id === id ? { ...b, text: (b.text ?? '') + ev.delta } : b)));
@@ -157,8 +162,12 @@ export function ChatPanel() {
         const stack = pendingActivityRef.current.get(toolName) ?? [];
         stack.push(aid);
         pendingActivityRef.current.set(toolName, stack);
+        setThinking(false);
+        setToolLabel(toolName);
         setAgentBlocks(prev => [...prev, { id: uid(), type: 'tool', tool: toolName, args: ev.args, running: true }]);
       } else if (ev.type === 'tool-result') {
+        setToolLabel(null);
+        setThinking(true);
         const toolName = ev.tool ?? 'tool';
         const stack = pendingActivityRef.current.get(toolName);
         if (stack && stack.length > 0) {
@@ -184,6 +193,8 @@ export function ChatPanel() {
         ));
         finishAllRunning('error');
         pendingActivityRef.current.clear();
+        setThinking(false);
+        setToolLabel(null);
         setStreaming(false);
       } else if (ev.type === 'done') {
         setStreaming(false);

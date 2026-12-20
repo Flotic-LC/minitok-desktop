@@ -1,6 +1,7 @@
 export interface AppStatus {
   view?: string;
   agentRunning?: boolean;
+  phase?: 'idle' | 'thinking' | 'streaming' | 'tool';
   message?: string;
   tone?: 'info' | 'success' | 'warning' | 'error';
   at?: number;
