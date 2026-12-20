@@ -572,6 +572,8 @@ declare global {
     sttLanguage: string;
     desktopPet: boolean;
     desktopPetSizePercent: number;
+    desktopPetX?: number;
+    desktopPetY?: number;
     dynamicIsland: boolean;
     dynamicIslandAutoHideMs: number;
     companionActivity: boolean;

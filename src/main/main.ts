@@ -101,7 +101,7 @@ import { extractPptxSlides } from '../shared/pptx.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import ExcelJS from 'exceljs';
-import { getSettings, updateSettings, registerKeychainIpc, registerSettingsIpc } from './settings.js';
+import { getSettings, updateSettings, registerKeychainIpc, registerSettingsIpc, onSettingsUpdated, type AppSettings } from './settings.js';
 import { initAutoUpdater, registerUpdaterIpc } from './updater.js';
 import { registerSkillArchiveIpc } from './skill-archive.js';
 import { TerminalManager } from './terminal/manager.js';
@@ -116,6 +116,11 @@ const hasBuiltRenderer = fs.existsSync(builtRenderer);
 const useBuilt = !isDev || hasBuiltRenderer;
 
 let mainWindow: BrowserWindow | null = null;
+let petWindow: BrowserWindow | null = null;
+let petDrag: { cursorX: number; cursorY: number; winX: number; winY: number } | null = null;
+let lastPetStatus: Record<string, unknown> | null = null;
+const PET_WIN_WIDTH = 240;
+const PET_WIN_HEIGHT = 150;
 let tray: Tray | null = null;
 const terminalManager = new TerminalManager();
 const MAX_OPEN_BYTES = 2 * 1024 * 1024;
@@ -265,10 +270,19 @@ function createWindow(): void {
   mainWindow.webContents.on('did-finish-load', () => {
     console.log('[probe] did-finish-load');
   });
+  const win = mainWindow;
+  win.on('closed', () => {
+    if (mainWindow === win) {
+      mainWindow = null;
+      petDrag = null;
+      if (petWindow && !petWindow.isDestroyed()) petWindow.close();
+    }
+  });
   mainWindow.on('maximize', () => broadcast('window:maximized', true));
   mainWindow.on('unmaximize', () => broadcast('window:maximized', false));
   if (isDev && !useBuilt) mainWindow.loadURL(DEV_RENDERER_URL);
   else mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  syncPetWindow();
 }
 
 function createTray(): void {
@@ -305,6 +319,83 @@ function broadcast(channel: string, payload: unknown): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 }
 
+function clampPetPosition(x: number, y: number): { x: number; y: number } {
+  const primary = screen.getPrimaryDisplay();
+  const cx = x + PET_WIN_WIDTH / 2;
+  const cy = y + PET_WIN_HEIGHT / 2;
+  const display = screen.getAllDisplays().find((d) => (
+    cx >= d.workArea.x && cx < d.workArea.x + d.workArea.width
+    && cy >= d.workArea.y && cy < d.workArea.y + d.workArea.height
+  )) ?? primary;
+  const wa = display.workArea;
+  return {
+    x: Math.min(Math.max(Math.round(x), wa.x), wa.x + wa.width - PET_WIN_WIDTH),
+    y: Math.min(Math.max(Math.round(y), wa.y), wa.y + wa.height - PET_WIN_HEIGHT),
+  };
+}
+
+function defaultPetPosition(): { x: number; y: number } {
+  const wa = screen.getPrimaryDisplay().workArea;
+  return { x: wa.x + wa.width - PET_WIN_WIDTH - 24, y: wa.y + wa.height - PET_WIN_HEIGHT - 24 };
+}
+
+function petWindowState(): { open: boolean; alwaysOnTop: boolean; visible: boolean; bounds: Electron.Rectangle | null } {
+  if (!petWindow || petWindow.isDestroyed()) return { open: false, alwaysOnTop: false, visible: false, bounds: null };
+  return { open: true, alwaysOnTop: petWindow.isAlwaysOnTop(), visible: petWindow.isVisible(), bounds: petWindow.getBounds() };
+}
+
+function createPetWindow(): void {
+  if (petWindow && !petWindow.isDestroyed()) return;
+  const s = getSettings();
+  if (s.desktopPet !== true) return;
+  const hasPos = typeof s.desktopPetX === 'number' && typeof s.desktopPetY === 'number';
+  const fallback = defaultPetPosition();
+  const pos = clampPetPosition(hasPos ? s.desktopPetX! : fallback.x, hasPos ? s.desktopPetY! : fallback.y);
+  petWindow = new BrowserWindow({
+    width: PET_WIN_WIDTH, height: PET_WIN_HEIGHT, x: pos.x, y: pos.y,
+    title: 'minitok pet',
+    frame: false, transparent: true, backgroundColor: '#00000000',
+    hasShadow: false, resizable: false, movable: true,
+    minimizable: false, maximizable: false, fullscreenable: false,
+    skipTaskbar: true, alwaysOnTop: true, show: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'preload', 'index.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: false,
+      backgroundThrottling: false,
+    },
+  });
+  petWindow.setAlwaysOnTop(true, 'floating');
+  try { petWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch { /* unsupported platform */ }
+  petWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  petWindow.webContents.on('will-navigate', (e, url) => {
+    const allowed = isDev && !useBuilt ? url.startsWith(DEV_RENDERER_URL) : url.startsWith('file://');
+    if (!allowed) e.preventDefault();
+  });
+  petWindow.once('ready-to-show', () => {
+    if (petWindow && !petWindow.isDestroyed()) petWindow.showInactive();
+  });
+  petWindow.webContents.on('did-finish-load', () => {
+    if (!petWindow || petWindow.isDestroyed()) return;
+    petWindow.webContents.send('pet:settings', { desktopPetSizePercent: getSettings().desktopPetSizePercent });
+    if (lastPetStatus) petWindow.webContents.send('pet:status', lastPetStatus);
+  });
+  petWindow.on('closed', () => { petWindow = null; petDrag = null; });
+  if (isDev && !useBuilt) void petWindow.loadURL(`${DEV_RENDERER_URL}?surface=pet`);
+  else void petWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'), { query: { surface: 'pet' } });
+}
+
+function syncPetWindow(s: AppSettings = getSettings()): void {
+  if (s.desktopPet === true) {
+    createPetWindow();
+    if (petWindow && !petWindow.isDestroyed() && !petWindow.webContents.isLoading()) {
+      petWindow.webContents.send('pet:settings', { desktopPetSizePercent: s.desktopPetSizePercent });
+    }
+    return;
+  }
+  petDrag = null;
+  if (petWindow && !petWindow.isDestroyed()) petWindow.close();
+}
+
 function registerIpc(): void {
   ipcMain.handle('app:getVersion', () => app.getVersion());
   ipcMain.handle('app:getInfo', () => ({
@@ -314,6 +405,30 @@ function registerIpc(): void {
     chrome: process.versions.chrome,
   }));
   registerSettingsIpc();
+  onSettingsUpdated((s) => syncPetWindow(s));
+  ipcMain.on('pet:status-report', (_e, status: unknown) => {
+    lastPetStatus = status && typeof status === 'object' ? status as Record<string, unknown> : null;
+    if (petWindow && !petWindow.isDestroyed()) petWindow.webContents.send('pet:status', lastPetStatus ?? {});
+  });
+  ipcMain.on('pet:drag-start', (_e, cursorX: number, cursorY: number) => {
+    if (!petWindow || petWindow.isDestroyed()) return;
+    if (typeof cursorX !== 'number' || typeof cursorY !== 'number' || !Number.isFinite(cursorX) || !Number.isFinite(cursorY)) return;
+    const [winX, winY] = petWindow.getPosition();
+    petDrag = { cursorX, cursorY, winX, winY };
+  });
+  ipcMain.on('pet:drag-move', (_e, cursorX: number, cursorY: number) => {
+    if (!petWindow || petWindow.isDestroyed() || !petDrag) return;
+    if (typeof cursorX !== 'number' || typeof cursorY !== 'number' || !Number.isFinite(cursorX) || !Number.isFinite(cursorY)) return;
+    const next = clampPetPosition(petDrag.winX + (cursorX - petDrag.cursorX), petDrag.winY + (cursorY - petDrag.cursorY));
+    petWindow.setPosition(next.x, next.y);
+  });
+  ipcMain.on('pet:drag-end', () => {
+    petDrag = null;
+    if (!petWindow || petWindow.isDestroyed()) return;
+    const [x, y] = petWindow.getPosition();
+    updateSettings({ desktopPetX: x, desktopPetY: y });
+  });
+  ipcMain.handle('pet:window-state', () => petWindowState());
 
   ipcMain.handle('window:minimize', () => { mainWindow?.minimize(); });
   ipcMain.handle('window:toggle-maximize', () => {
@@ -1102,7 +1217,7 @@ app.whenReady().then(() => {
     mainWindow.webContents.once('did-finish-load', () => { void runSelfTest(); });
     setTimeout(() => app.quit(), 60000);
   }
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  app.on('activate', () => { if (!mainWindow || mainWindow.isDestroyed()) createWindow(); });
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
