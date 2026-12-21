@@ -42,7 +42,7 @@ const REM_FIXES = [
 ];
 
 /* Focus ring + halo signature (item 9) — injected, baseline has no global rule */
-const FOCUS_RULE = 'button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid rgba(13,148,136,.5)!important;outline-offset:1px!important;box-shadow:0 0 0 4px rgba(13,148,136,.22)}';
+const FOCUS_RULE = 'button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid rgba(13,148,136,.5)!important;outline-offset:1px!important;box-shadow:0 0 0 4px rgba(13,148,136,.22)!important}';
 
 /* Fix A: win32 dark page-base paint (baseline has 0 win32 dark selectors) */
 const FIXA_RULE = 'html[data-theme$=-dark][data-platform=win32]:not([data-surface]),html[data-theme$=-dark][data-platform=win32]:not([data-surface]) body,html[data-theme$=-dark][data-platform=win32]:not([data-surface]) #root,html[data-theme$=-dark][data-platform=win32]:not([data-surface]) .loop-chrome-window{background:var(--q7862da)!important;background-color:var(--q5eeff6)!important}';
