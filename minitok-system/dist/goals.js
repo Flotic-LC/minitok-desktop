@@ -30,6 +30,7 @@ export class GoalStore {
                 updatedAt: typeof g.updatedAt === 'number' ? g.updatedAt : Date.now(),
                 runs: typeof g.runs === 'number' ? Math.max(0, Math.floor(g.runs)) : 0,
                 lastRunAt: typeof g.lastRunAt === 'number' ? g.lastRunAt : null,
+                ...(typeof g.schedule === 'string' && g.schedule.trim() ? { schedule: g.schedule.trim() } : {}),
             }))
                 .filter((g) => g.title.length > 0)
                 .slice(0, MAX_GOALS);
@@ -90,6 +91,18 @@ export class GoalStore {
         this.persist();
         return goal;
     }
+    setSchedule(id, expression) {
+        const goal = this.goals.find((g) => g.id === id);
+        if (!goal)
+            return null;
+        const next = typeof expression === 'string' ? expression.trim() : '';
+        if (next)
+            goal.schedule = next;
+        else
+            delete goal.schedule;
+        this.persist();
+        return goal;
+    }
     remove(id) {
         const before = this.goals.length;
         this.goals = this.goals.filter((g) => g.id !== id);
@@ -119,9 +132,12 @@ export function scheduleGoal(id, expression, onTick) {
     const goal = goalStore().get(id);
     if (!goal)
         return { ok: false, error: 'Unknown goal' };
+    const expr = String(expression ?? '').trim();
+    if (!expr)
+        return { ok: false, error: 'Cron expression is required' };
     try {
         unscheduleGoal(id);
-        const job = new Cron(expression, { maxRuns: Infinity }, () => {
+        const job = new Cron(expr, { maxRuns: Infinity }, () => {
             if (goalStore().get(id)?.status !== 'active') {
                 unscheduleGoal(id);
                 return;
@@ -129,7 +145,8 @@ export function scheduleGoal(id, expression, onTick) {
             goalStore().markRun(id);
             onTick(id);
         });
-        scheduledGoals.set(id, { job, expression });
+        scheduledGoals.set(id, { job, expression: expr });
+        goalStore().setSchedule(id, expr);
         return { ok: true, nextRunAt: job.nextRun()?.getTime() ?? null };
     }
     catch (err) {
@@ -155,6 +172,19 @@ export function stopAllSchedules() {
     for (const entry of scheduledGoals.values())
         entry.job.stop();
     scheduledGoals.clear();
+}
+export function restoreSchedules(onTick) {
+    let restored = 0;
+    for (const goal of goalStore().list()) {
+        if (goal.status !== 'active' || !goal.schedule)
+            continue;
+        const result = scheduleGoal(goal.id, goal.schedule, onTick);
+        if (result.ok)
+            restored += 1;
+        else
+            console.error(`[goals] failed to restore schedule for "${goal.title}": ${result.error}`);
+    }
+    return restored;
 }
 export function registerGoalsIpc(onScheduledRun) {
     ipcMain.handle('goals:schedule', (_e, id, expression) => scheduleGoal(String(id), String(expression), onScheduledRun ?? (() => { })));

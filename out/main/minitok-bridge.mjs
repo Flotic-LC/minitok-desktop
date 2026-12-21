@@ -4,6 +4,7 @@ import path from 'node:path';
 import { registerSettingsIpc, registerKeychainIpc, getActiveProvider, updateSettings } from '../../minitok-system/dist/settings.js';
 import { registerChatIpc } from '../../minitok-system/dist/ipc-chat.js';
 import { registerAgentIpc } from '../../minitok-system/dist/ipc-agent.js';
+import { registerGoalsIpc, restoreSchedules, stopAllSchedules, goalStore } from '../../minitok-system/dist/goals.js';
 
 // Exit diagnostics: capture why the main process dies ~3-4s after launch.
 process.on('exit', (code) => {
@@ -14,6 +15,9 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (reason) => {
   console.error('[minitok-bridge] unhandledRejection', (reason && reason.stack) || reason);
+});
+app.on('before-quit', () => {
+  try { stopAllSchedules(); } catch (e) { console.error('[minitok-bridge] stopAllSchedules failed', e); }
 });
 app.on('quit', (_e, code) => {
   console.log('[minitok-bridge] app quit code=' + code);
@@ -512,6 +516,47 @@ function installLocalByokFallbacks() {
   console.log('[minitok-bridge] local BYOK/model-pref fallbacks installed');
 }
 
+let goalsRendererReady = false;
+const pendingGoalRuns = [];
+const MAX_PENDING_GOAL_RUNS = 50;
+
+function buildGoalTask(goal) {
+  return [
+    `Goal: ${goal.title}`,
+    goal.description,
+    'Work until this goal is achieved. Inspect the workspace with tools, make the necessary changes, and finish with a concise report of what you did and any remaining work.',
+  ].filter(Boolean).join('\n\n');
+}
+
+function dispatchAutonomousGoal(goalId) {
+  const goal = goalStore().get(goalId);
+  if (!goal || goal.status !== 'active') return;
+  const event = {
+    goalId: goal.id,
+    title: goal.title,
+    task: buildGoalTask(goal),
+    scheduledAt: Date.now(),
+  };
+  const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+  if (!win || !goalsRendererReady) {
+    if (pendingGoalRuns.length < MAX_PENDING_GOAL_RUNS) pendingGoalRuns.push(event);
+    return;
+  }
+  win.webContents.send('goals:autonomous-run', event);
+}
+
+function flushPendingGoalRuns() {
+  const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
+  if (!win || !goalsRendererReady) return;
+  while (pendingGoalRuns.length > 0) {
+    const event = pendingGoalRuns.shift();
+    if (!event) continue;
+    const goal = goalStore().get(event.goalId);
+    if (!goal || goal.status !== 'active') continue;
+    win.webContents.send('goals:autonomous-run', event);
+  }
+}
+
 export function registerMinitokSystems() {
   console.log('[minitok-bridge] registering minitok systems');
   try {
@@ -519,6 +564,18 @@ export function registerMinitokSystems() {
     registerKeychainIpc();
     registerChatIpc();
     registerAgentIpc(() => workspaceState);
+    registerGoalsIpc(dispatchAutonomousGoal);
+    ipcMain.handle('goals:ready', () => {
+      goalsRendererReady = true;
+      flushPendingGoalRuns();
+      return { ok: true };
+    });
+    try {
+      const restored = restoreSchedules(dispatchAutonomousGoal);
+      console.log(`[minitok-bridge] restored ${restored} goal schedule(s)`);
+    } catch (e) {
+      console.error('[minitok-bridge] restoreSchedules failed', e);
+    }
     console.log('[minitok-bridge] minitok systems registered');
   } catch (err) {
     console.error('[minitok-bridge] registration failed:', err);
