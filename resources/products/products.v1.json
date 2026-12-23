@@ -18,7 +18,7 @@
         "stable": "com.minitok.desktop",
         "canary": "com.minitok.desktop.canary"
       },
-      "desktopUpdateDownloadBaseUrl": "https://download.minitok.dev/releases"
+      "desktopUpdateDownloadBaseUrl": "https://minitok.dev/releases"
     },
     {
       "id": "minitok-cn",
@@ -37,7 +37,7 @@
         "stable": "com.minitok.desktop",
         "canary": "com.minitok.desktop.canary"
       },
-      "desktopUpdateDownloadBaseUrl": "https://download.minitok.dev/releases"
+      "desktopUpdateDownloadBaseUrl": "https://minitok.dev/releases"
     }
   ]
 }

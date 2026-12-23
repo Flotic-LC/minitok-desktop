@@ -348,6 +348,99 @@ function readLegacyInference() {
   }
 }
 
+function configModelNames(cfg) {
+  if (!cfg || typeof cfg !== 'object') return [];
+  const names = [];
+  const seen = new Set();
+  const push = (n) => {
+    const name = typeof n === 'string' ? n : (n && (n.model || n.id)) || '';
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      names.push(name);
+    }
+  };
+  if (cfg.model) push(cfg.model);
+  if (Array.isArray(cfg.models)) cfg.models.forEach(push);
+  return names;
+}
+
+function settingsProviderIdFor(cfg) {
+  try {
+    const s = readJson('settings.json', null);
+    const providers = s?.inference?.providers || {};
+    const names = new Set(configModelNames(cfg));
+    const base = String(cfg.baseUrl || '');
+    const label = String(cfg.label || '');
+    for (const [id, p] of Object.entries(providers)) {
+      if (label && p.label && String(p.label) === label) return id;
+    }
+    let best = null;
+    let bestScore = 0;
+    for (const [id, p] of Object.entries(providers)) {
+      if (!base || !p.baseUrl || String(p.baseUrl) !== base) continue;
+      let score = 0;
+      for (const n of configModelNames({ model: p.defaultModel, models: p.models })) {
+        if (names.has(n)) score += 1;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = id;
+      }
+    }
+    if (best) return best;
+    const baseMatches = Object.entries(providers).filter(
+      ([, p]) => base && p.baseUrl && String(p.baseUrl) === base,
+    );
+    if (baseMatches.length === 1) return baseMatches[0][0];
+  } catch { /* ignore */ }
+  return String(cfg.providerId || cfg.id || 'custom');
+}
+
+function configToProfiles(cfg) {
+  const providerId = settingsProviderIdFor(cfg);
+  const providerDisplayName = String(cfg.label || providerId);
+  const names = configModelNames(cfg);
+  const maxInput = 128000;
+  const customModels = names.map((n) => ({
+    modelKey: n,
+    modelDisplayName: n,
+    maxInputTokens: maxInput,
+    maxOutputTokens: null,
+    isVision: false,
+    isReasoning: false,
+    efforts: [],
+  }));
+  return names.map((name) => {
+    const selectionKey = 'byok:' + encodeURIComponent(providerId) + '/' + encodeURIComponent(name);
+    return {
+      id: selectionKey,
+      selectionKey,
+      providerKey: providerId,
+      providerDisplayName,
+      modelKey: name,
+      modelDisplayName: name,
+      typeKey: null,
+      typeDisplayName: '',
+      status: 'ready',
+      isVision: false,
+      isReasoning: false,
+      maxInputTokens: maxInput,
+      efforts: [],
+      supportsDisabled: false,
+      configurationKind: 'custom-endpoint',
+      endpointUrl: cfg.baseUrl || null,
+      protocolStyle: null,
+      availableContextWindows: [maxInput],
+      defaultContextWindow: maxInput,
+      updatedAt: cfg.updatedAt || 0,
+      configReference: { kind: 'custom', providerId },
+      customModels,
+      maxOutputTokens: null,
+      authType: null,
+    };
+  });
+}
+
 function buildLocalModels() {
   try {
     const seen = new Set();
@@ -370,9 +463,27 @@ function buildLocalModels() {
       if (active) addFromProvider(activeId, active.label, active);
     } catch { /* ignore */ }
 
+    try {
+      const settings = readJson('settings.json', null);
+      for (const [id, prov] of Object.entries(settings?.inference?.providers || {})) {
+        if (settings?.inference?.activeProviderId === id) continue;
+        addFromProvider(id, prov?.label || id, {
+          models: prov?.models,
+          defaultModel: prov?.defaultModel,
+        });
+      }
+    } catch { /* ignore */ }
+
     for (const cfg of readByokConfigs()) {
       if (!cfg || typeof cfg !== 'object') continue;
-      addFromProvider(cfg.providerId || cfg.id, cfg.label, {
+      const sid = settingsProviderIdFor(cfg);
+      let label = cfg.label;
+      try {
+        const settings = readJson('settings.json', null);
+        const p = settings?.inference?.providers?.[sid];
+        if (p?.label) label = p.label;
+      } catch { /* ignore */ }
+      addFromProvider(sid, label, {
         models: cfg.models,
         defaultModel: cfg.model,
       });
@@ -399,29 +510,95 @@ function installLocalByokFallbacks() {
   }
 
   nativeHandle('byok:providers-list', () => {
-    const fromSettings = [];
+    const byPid = new Map();
+    const addModels = (pid, names) => {
+      if (!byPid.has(pid)) byPid.set(pid, new Set());
+      const set = byPid.get(pid);
+      for (const n of names) set.add(n);
+    };
+    for (const cfg of readByokConfigs()) {
+      if (!cfg || typeof cfg !== 'object') continue;
+      const names = configModelNames(cfg);
+      addModels(String(cfg.providerId || 'custom'), names);
+      addModels(settingsProviderIdFor(cfg), names);
+    }
     try {
       const s = readJson('settings.json', null);
-      const providers = s?.inference?.providers || {};
-      for (const [id, prov] of Object.entries(providers)) {
-        fromSettings.push({
-          id,
-          label: prov?.label || id,
-          keyless: prov?.mode === 'local',
-        });
+      for (const [id, prov] of Object.entries(s?.inference?.providers || {})) {
+        addModels(id, configModelNames({ model: prov?.defaultModel, models: prov?.models }));
       }
     } catch { /* ignore */ }
+
+    const toSummary = (id, label, keyless) => {
+      const names = [...(byPid.get(id) || [])];
+      return {
+        key: id,
+        displayName: String(label || id),
+        source: 'predefined',
+        supported: names.length > 0 || !!keyless,
+        unsupportedReason: names.length > 0 || keyless ? null : 'BYOK_PROVIDER_MODELS_UNAVAILABLE',
+        types: [],
+        models: names.map((n) => ({
+          key: n,
+          displayName: n,
+          typeKey: null,
+          typeDisplayName: '',
+          isVision: false,
+          isReasoning: false,
+          format: null,
+          maxInputTokens: 128000,
+          efforts: [],
+          supportsDisabled: false,
+        })),
+        keyless: !!keyless,
+      };
+    };
+
+    const providers = [];
     const seen = new Set();
-    const merged = [];
-    for (const p of [...BYOK_PROVIDERS, ...fromSettings]) {
-      if (!p || seen.has(p.id)) continue;
+    for (const p of BYOK_PROVIDERS) {
+      if (seen.has(p.id)) continue;
       seen.add(p.id);
-      merged.push(p);
+      providers.push(toSummary(p.id, p.label, p.keyless));
     }
-    return merged;
+    try {
+      const s = readJson('settings.json', null);
+      for (const [id, prov] of Object.entries(s?.inference?.providers || {})) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        providers.push(toSummary(id, prov?.label || id, prov?.mode === 'local'));
+      }
+    } catch { /* ignore */ }
+
+    return {
+      status: 'ready',
+      providers,
+      errorCode: null,
+      customEndpoint: {
+        status: 'ready',
+        protocols: ['openai', 'openai-responses', 'anthropic'],
+        supportsLoopbackHttp: true,
+        supportsLocalValidation: true,
+        supportsBatchValidation: true,
+        unsupportedReason: null,
+      },
+      accountAccess: { status: 'unknown' },
+    };
   });
 
-  nativeHandle('byok:configs-list', () => readByokConfigs());
+  nativeHandle('byok:configs-list', () => {
+    const profiles = [];
+    const seen = new Set();
+    for (const cfg of readByokConfigs()) {
+      if (!cfg || typeof cfg !== 'object') continue;
+      for (const p of configToProfiles(cfg)) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        profiles.push(p);
+      }
+    }
+    return profiles;
+  });
 
   nativeHandle('byok:config-create', (_e, input) => {
     const list = readByokConfigs();
@@ -454,7 +631,7 @@ function installLocalByokFallbacks() {
     list.push(cfg);
     writeByokConfigs(list);
     syncProvidersIntoSettings(list);
-    return cfg;
+    return configToProfiles(cfg);
   });
 
   nativeHandle('byok:config-update', (_e, a, b) => {
@@ -479,7 +656,7 @@ function installLocalByokFallbacks() {
     cfg.updatedAt = Date.now();
     writeByokConfigs(list);
     syncProvidersIntoSettings(list);
-    return cfg;
+    return configToProfiles(cfg);
   });
 
   nativeHandle('byok:config-delete', (_e, id) => {

@@ -23,7 +23,8 @@
     "verify:asar": "node scripts/verify-asar-brand.mjs",
     "dist:win": "node ../minitok-desktop/node_modules/electron-builder/cli.js --win nsis --x64",
     "dist:mac": "node ../minitok-desktop/node_modules/electron-builder/cli.js --mac dmg",
-    "dist:linux": "node ../minitok-desktop/node_modules/electron-builder/cli.js --linux AppImage"
+    "dist:linux": "node ../minitok-desktop/node_modules/electron-builder/cli.js --linux AppImage",
+    "verify:perm": "node scripts/verify-permission-modes.mjs"
   },
   "build": {
     "appId": "com.minitok.desktop",
@@ -55,6 +56,18 @@
       {
         "from": "resources/bundled-resources",
         "to": "bundled-resources"
+      },
+      {
+        "from": "resources/browser-connector",
+        "to": "browser-connector"
+      },
+      {
+        "from": "resources/launcher",
+        "to": "launcher"
+      },
+      {
+        "from": "resources/native-messaging-host",
+        "to": "native-messaging-host"
       }
     ],
     "asarUnpack": [
