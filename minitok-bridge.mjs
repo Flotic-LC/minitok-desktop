@@ -685,7 +685,7 @@ function installLocalByokFallbacks() {
       seen.add(n.modelKey);
       normalized.push(n);
     }
-    if (normalized.length === 0) throw new Error('模型设置请求无效。');
+    if (normalized.length === 0) throw new Error('Invalid model settings request.');
     writeModelPreferences(normalized);
     return normalized;
   });

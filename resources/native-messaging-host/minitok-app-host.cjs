@@ -15,7 +15,7 @@ function removeInvalidRecord(file) {
   try {
     fs.unlinkSync(file)
   } catch {
-    // 记录可能已经被所属进程刷新或删除。
+    // Record that the file may already have been refreshed or deleted by the owning process.
   }
 }
 
@@ -125,7 +125,7 @@ const timer = setInterval(() => {
 }, 1_000)
 process.stdin.on("end", () => {
   clearInterval(timer)
-  // 等待 stdout 完整输出，避免 Chrome 收到被截断的 Native Messaging 响应。
+  // Wait for full stdout output so Chrome does not receive a truncated Native Messaging response.
   process.stdout.end()
 })
 process.stdin.resume()

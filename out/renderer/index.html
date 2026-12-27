@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- localhost 子域只用于受控预览，原生门禁在文档加载前拒绝未登记给当前窗口的精确入口；其他来源策略保持不变。 -->
+    <!-- localhost subdomain is only for controlled previews; the native gate rejects unregistered exact entries before document load. Other origin policies remain unchanged. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; frame-src http://127.0.0.1:* http://*.localhost:* https://test.minitok.ai https://minitok.sh https://*.minitok.sh https://minitok.com https://*.minitok.com https://minitok.com.cn https://*.minitok.com.cn https://*.imm.aliyuncs.com https://ali-skill.alibaba-inc.com https://aiknowledge.alibaba-inc.com;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- 不声明文档标题：HTML 一旦带标题，Electron 就会忽略各窗口的 title，让所有产品和独立窗口共用同一个名字。 -->
+    <!-- Do not declare a document title: once the HTML has a title, Electron ignores each window's title and all products and separate windows share the same name. -->
     <style>
       :root {
         --minitok-boot-bg: var(--q5eeff6, Canvas);
@@ -33,8 +33,8 @@
         background: var(--minitok-boot-bg);
       }
 
-      /* 72px 标志的轮廓中心在 (34.5, 34.5)。两段加载画面共用布局补偿，
-         让可见轮廓向右下移动 1.5px，避免切换时跳动。 */
+      /* Outline center of the 72px logo is at (34.5, 34.5). Both splash phases share layout compensation,
+         moving the visible outline 1.5px down-right to avoid a jump on switch. */
       #minitok-boot-splash,
       [data-minitok-auth-restoring] {
         box-sizing: border-box;
@@ -203,7 +203,7 @@
     <link rel="stylesheet" crossorigin href="./assets/styles-DpMRqQsq.css">
   </head>
   <body>
-    <div id="minitok-boot-splash" role="status" aria-label="正在恢复登录状态">
+    <div id="minitok-boot-splash" role="status" aria-label="Restoring sign-in state">
       <div class="minitok-boot-logo" aria-hidden="true">
         <div class="minitok-boot-logo__base"></div>
         <div class="minitok-boot-logo__bottom-blur"></div>
