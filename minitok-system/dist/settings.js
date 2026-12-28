@@ -1,5 +1,6 @@
 import { app, ipcMain } from 'electron';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { storeApiKey, retrieveApiKey, deleteApiKey } from './keychain.js';
 const DEFAULTS = {
@@ -146,10 +147,74 @@ export function getActiveProvider() {
 export function getProviderForRole(role) {
     const s = getSettings();
     const roleProviderId = s.inference.roleProviders?.[role];
+    let provider;
     if (roleProviderId && s.inference.providers[roleProviderId]) {
-        return s.inference.providers[roleProviderId];
+        provider = s.inference.providers[roleProviderId];
+    } else {
+        provider = getActiveProvider();
     }
-    return getActiveProvider();
+    // Bridge: use roleModels from localStorage sync
+    const roleModel = s.inference.roleModels?.[role];
+    if (roleModel && provider) {
+        const modelName = extractModelFromKey(roleModel);
+        if (modelName) {
+            return { ...provider, defaultModel: modelName };
+        }
+    }
+    return provider;
+}
+function extractModelFromKey(key) {
+    const m = String(key).match(/^byok:[^/]+\/(.+)$/);
+    return m ? decodeURIComponent(m[1]) : key;
+}
+function extractProviderFromKey(key) {
+    const m = String(key).match(/^byok:([^/]+)\//);
+    return m ? decodeURIComponent(m[1]) : '';
+}
+function cliConfigFile() {
+    if (process.env.APPDATA)
+        return path.join(process.env.APPDATA, 'minitok', 'config.yml');
+    return path.join(os.homedir(), '.config', 'minitok', 'config.yml');
+}
+// Mirror roleModels into the CLI global config so pipeline roleOpts picks up
+// the same assignments the desktop Settings UI writes to localStorage.
+function syncCliRoleModels(roleModels) {
+    const file = cliConfigFile();
+    let text;
+    try {
+        text = fs.readFileSync(file, 'utf-8');
+    }
+    catch {
+        return;
+    }
+    const roles = ['plan', 'review', 'work', 'intel'];
+    const lines = text.split(/\r?\n/);
+    let start = lines.findIndex((l) => /^roles:\s*$/.test(l));
+    const block = [];
+    for (const role of roles) {
+        const key = roleModels?.[role];
+        if (!key)
+            continue;
+        const provider = extractProviderFromKey(key);
+        const model = extractModelFromKey(key);
+        if (!model)
+            continue;
+        block.push(`  ${role}: { provider: ${provider}, model: ${model} }`);
+    }
+    if (block.length === 0)
+        return;
+    if (start >= 0) {
+        let end = start + 1;
+        while (end < lines.length && (/^\s/.test(lines[end]) || lines[end].trim() === ''))
+            end++;
+        lines.splice(start, end - start, 'roles:', ...block);
+    }
+    else {
+        if (lines.length && lines[lines.length - 1].trim() !== '')
+            lines.push('');
+        lines.push('roles:', ...block);
+    }
+    fs.writeFileSync(file, lines.join('\n'), 'utf-8');
 }
 export function registerSettingsIpc() {
     ipcMain.handle('settings:get', () => ({
@@ -157,6 +222,20 @@ export function registerSettingsIpc() {
         envOverride: process.env.MINITOK_OLLAMA_URL ?? null,
     }));
     ipcMain.handle('settings:set', (_e, patch) => updateSettings(patch ?? {}));
+    // Bridge: sync roleModels from renderer localStorage
+    ipcMain.handle('roleModels:sync', (_e, roleModels) => {
+        const s = getSettings();
+        const next = { ...s, inference: { ...s.inference, roleModels } };
+        cache = next;
+        try {
+            fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+            fs.writeFileSync(settingsFile(), JSON.stringify(next, null, 2), 'utf-8');
+        } catch {}
+        try {
+            syncCliRoleModels(roleModels);
+        } catch {}
+        return { ok: true };
+    });
 }
 export function registerKeychainIpc() {
     ipcMain.handle('keychain:store', async (_e, providerId, apiKey) => {
