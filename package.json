@@ -38,7 +38,9 @@
     "files": [
       "out/**/*",
       "minitok-system/dist/**/*",
-      "resources/**/*"
+      "resources/**/*",
+      "!resources/**/*.pem",
+      "!**/.extension-private.pem"
     ],
     "extraResources": [
       {
@@ -59,7 +61,12 @@
       },
       {
         "from": "resources/browser-connector",
-        "to": "browser-connector"
+        "to": "browser-connector",
+        "filter": [
+          "**/*",
+          "!.extension-private.pem",
+          "!**/.extension-private.pem"
+        ]
       },
       {
         "from": "resources/launcher",
