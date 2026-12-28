@@ -601,19 +601,35 @@ class CustomProvider extends LLMProvider {
     }
     const apiPath = isResponses ? "/responses" : "/chat/completions";
     const requestHeaders = { ...headers, ...endpointTransport.headers };
-    const res = await fetchWithTimeout(`${endpointTransport.url}${apiPath}`, { method: "POST", headers: requestHeaders, body: JSON.stringify(body), signal: options.signal, timeout_ms: options.timeout_ms, ...(endpointTransport.dispatcher ? { dispatcher: endpointTransport.dispatcher } : {}) });
-    if (!res.ok) throw providerError(this.name, res.status, await providerErrorDetail(res));
-    const data = await res.json();
-    if (isResponses) {
-      const text = data.output_text || data.output?.flatMap(item => item.content || []).find(item => item.type === "output_text")?.text || "";
-      if (!text) throw providerError(this.name, 200, "the model returned no output text");
-      return { text, model: data.model || model, usage: data.usage || {}, tokens: _countTokens(data.usage), finish_reason: data.status || null, truncated: data.status === "incomplete" };
+    // Some OpenAI-compatible routers (e.g. dialagram) intermittently return
+    // 200 with finish_reason "stop" and an empty content field under load.
+    // fetchWithTimeout only retries 429/5xx, so an empty body must be
+    // retried here or a single flaky response kills the whole pipeline run.
+    const emptyTextRetries = 3;
+    let lastEmptyError = null;
+    for (let attempt = 0; attempt <= emptyTextRetries; attempt++) {
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 500 * attempt));
+      const res = await fetchWithTimeout(`${endpointTransport.url}${apiPath}`, { method: "POST", headers: requestHeaders, body: JSON.stringify(body), signal: options.signal, timeout_ms: options.timeout_ms, ...(endpointTransport.dispatcher ? { dispatcher: endpointTransport.dispatcher } : {}) });
+      if (!res.ok) throw providerError(this.name, res.status, await providerErrorDetail(res));
+      const data = await res.json();
+      if (isResponses) {
+        const text = data.output_text || data.output?.flatMap(item => item.content || []).find(item => item.type === "output_text")?.text || "";
+        if (!text) {
+          lastEmptyError = providerError(this.name, 200, "the model returned no output text");
+          continue;
+        }
+        return { text, model: data.model || model, usage: data.usage || {}, tokens: _countTokens(data.usage), finish_reason: data.status || null, truncated: data.status === "incomplete" };
+      }
+      const choice = data.choices?.[0];
+      const finishReason = choice?.finish_reason || null;
+      const text = choice?.message?.content || "";
+      if (!text && finishReason) {
+        lastEmptyError = providerError(this.name, 200, `the model returned no text (finish_reason: ${finishReason})`);
+        continue;
+      }
+      return { text, model: data.model || model, usage: data.usage || {}, tokens: _countTokens(data.usage), finish_reason: finishReason, truncated: finishReason === "length" };
     }
-    const choice = data.choices?.[0];
-    const finishReason = choice?.finish_reason || null;
-    const text = choice?.message?.content || "";
-    if (!text && finishReason) throw providerError(this.name, 200, `the model returned no text (finish_reason: ${finishReason})`);
-    return { text, model: data.model || model, usage: data.usage || {}, tokens: _countTokens(data.usage), finish_reason: finishReason, truncated: finishReason === "length" };
+    throw lastEmptyError;
   }
   static async fetchModels(baseUrl, apiKey, auth = {}, providerName = "custom") {
     if (!baseUrl) return [];

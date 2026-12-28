@@ -40,7 +40,7 @@ function terminalStatusFor(result = {}, options = {}) {
     ? result.cycles.at(-1)?.evidence || result.cycles.at(-1) || {}
     : Object.keys(evidence).length > 0 ? evidence : result;
   const state = result.state || options.state;
-  const explicit = result.terminal_status || options.terminal_status;
+  const explicit = options.terminal_status || result.terminal_status;
   if (explicit && TERMINAL_STATUSES.includes(explicit)) return explicit;
   if (state === "completed" && options.valid_evidence === true || result.completed === true && options.valid_evidence === true) return "completed";
   if (state === "timeout" || result.code === "ETIMEDOUT" || result.timed_out === true) return "timeout";
@@ -76,19 +76,21 @@ function terminalStatusFor(result = {}, options = {}) {
 
 function createTerminalResult(result = {}, options = {}) {
   const terminal_status = terminalStatusFor(result, options);
-  const failure_category = result.failure_category || terminalFailureCategory(terminal_status) || null;
-  const failure_stage = result.failure_stage !== undefined
-    ? result.failure_stage
+  // An explicit options.terminal_status is the final verdict; stale markers from an earlier pass must not pin it.
+  const source = options.terminal_status && options.terminal_status !== result.terminal_status ? {} : result;
+  const failure_category = source.failure_category || terminalFailureCategory(terminal_status) || null;
+  const failure_stage = source.failure_stage !== undefined
+    ? source.failure_stage
     : terminal_status === "completed"
       ? null
       : terminal_status === "model_output_invalid" && (result.plan || result.stage === "plan")
         ? "plan"
         : terminalFailureStage(terminal_status);
-  const recoverable = result.recoverable !== undefined
-    ? result.recoverable === true
+  const recoverable = source.recoverable !== undefined
+    ? source.recoverable === true
     : ["model_output_invalid", "planning_failed", "implementation_invalid", "implementation_apply_failed", "verification_failed", "review_rejected", "recovery_scheduled", "timeout", "stagnation", "repetition"].includes(terminal_status);
-  const human_escalation_required = result.human_escalation_required !== undefined
-    ? result.human_escalation_required === true
+  const human_escalation_required = source.human_escalation_required !== undefined
+    ? source.human_escalation_required === true
     : ["blocked", "escalated", "token_limit", "merge_failed", "unknown"].includes(terminal_status);
   const lastCycle = Array.isArray(result.cycles) ? result.cycles.at(-1) : null;
   const last_cycle_evidence_id = result.last_cycle_evidence_id || lastCycle?.evidence?.evidence_id || lastCycle?.evidence_id || null;

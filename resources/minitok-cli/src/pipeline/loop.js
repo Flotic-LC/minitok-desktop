@@ -1208,10 +1208,15 @@ async function runPipeline(task, opts = {}) {
       for (const record of result.recovery?.records || []) {
         if (record.recovery_status === "merge_pending") record.recovery_status = "completed";
       }
+    } else if (result.success && opts.dryRun) {
+      // Dry-run success: no merge to apply, but the run completed successfully.
+      // Record terminal_status=completed so the contract doesn't misleadingly
+      // show status=failed with failure_stage=environment.
+      Object.assign(result, createTerminalResult({ ...result, success: true }, { terminal_status: "completed", valid_evidence: true }));
     } else if (!result.success && result.terminal_status === "unknown") {
       Object.assign(result, createTerminalResult(result));
     }
-    const operatorStatus = result.success && applied && !opts.dryRun ? "completed" : result.terminal_status === "completed" ? "completed" : "failed";
+    const operatorStatus = result.success && (applied || opts.dryRun) ? "completed" : result.terminal_status === "completed" ? "completed" : "failed";
     mirrorContract({ status: operatorStatus, approved: result.approved === true, merged: applied });
     // Propagate run evidence out of the disposable clone — the default path
     // removes the isolated workspace, which would otherwise destroy
