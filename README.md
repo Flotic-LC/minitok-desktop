@@ -88,4 +88,4 @@ Settings are stored in `userData/settings.json`. API keys are saved to OS keycha
 
 ## License
 
-MIT
+Copyright (c) 2026 Flotic LC. All rights reserved. Proprietary commercial software — see [LICENSE](LICENSE).
