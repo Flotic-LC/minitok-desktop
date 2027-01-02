@@ -45,10 +45,14 @@ jobs:
       # No Apple Developer certificate on this account: CSC off keeps
       # electron-builder from hunting keychains; Gatekeeper will show the
       # usual unidentified-developer prompt for the unsigned dmg.
-      - name: Package dmg (unsigned, universal)
+      # Universal merge fails with npmRebuild:false — the x64 tree carries the
+      # identical arm64-only @lydell/node-pty-darwin-arm64/pty.node and
+      # @electron/universal rejects it. Ship arm64 (Apple Silicon) only; an
+      # x64 dmg would ship the wrong pty.node and break terminals on Intel.
+      - name: Package dmg (unsigned, arm64)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg --universal --publish never -c.artifactName='minitok-Setup-${version}.${ext}'
+        run: npx electron-builder --mac dmg --arm64 --publish never -c.artifactName='minitok-Setup-${version}.${ext}'
 
       - name: Upload to GitHub Release
         if: ${{ inputs.release_tag != '' }}
