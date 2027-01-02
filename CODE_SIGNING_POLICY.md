@@ -4,7 +4,7 @@ This project signs and distributes Windows release artifacts.
 
 ## Windows — SignPath Foundation (planned)
 
-We are applying to the SignPath Foundation program (free code signing for open source).
+We are applying to the SignPath Foundation program (free code signing).
 
 Required statement once approved: "Free code signing provided by SignPath.io, certificate by SignPath Foundation"
 
