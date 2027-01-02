@@ -1,0 +1,63 @@
+name: Release (macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to build (tag, branch, or SHA)
+        required: false
+        default: v0.2.0
+      release_tag:
+        description: Release tag to upload the dmg to (empty = artifact only)
+        required: false
+        default: v0.2.0
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Tags in this repo predate the version bump in package.json (v0.2.0
+      # still reads 0.1.0); sync the version to the release tag so the dmg
+      # matches the existing minitok-Setup-<version> release assets.
+      - name: Sync version to release tag
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          npm pkg set version="${TAG#v}"
+
+      - name: Build
+        run: npm run build
+
+      # No Apple Developer certificate on this account: CSC off keeps
+      # electron-builder from hunting keychains; Gatekeeper will show the
+      # usual unidentified-developer prompt for the unsigned dmg.
+      - name: Package dmg (unsigned, universal)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac dmg --universal --publish never -c.artifactName='minitok-Setup-${version}.${ext}'
+
+      - name: Upload to GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.release_tag }}" release/*.dmg --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: release/*.dmg
+          if-no-files-found: error
